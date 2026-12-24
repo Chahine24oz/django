@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 import importlib.util
 import os
 from pathlib import Path
+import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -142,7 +143,10 @@ else:
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-_database_url = os.environ.get('DATABASE_URL', '').strip()
+_database_url = (
+    os.environ.get('POSTGRES_URL')
+    or os.environ.get('DATABASE_URL', '')
+).strip()
 if _database_url:
     from urllib.parse import urlparse
     _u = urlparse(_database_url)
@@ -154,6 +158,9 @@ if _database_url:
             'PASSWORD': _u.password or '',
             'HOST': _u.hostname or '127.0.0.1',
             'PORT': str(_u.port or 5432),
+            'OPTIONS': {
+                'sslmode': 'require',
+            },
             'CONN_MAX_AGE': int(os.environ.get('DB_CONN_MAX_AGE', '60')),
         }
     }
