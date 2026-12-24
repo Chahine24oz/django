@@ -254,10 +254,17 @@ if importlib.util.find_spec('whitenoise'):
     }
 
 MEDIA_URL = '/media/'
+_is_readonly_host = bool(
+    os.environ.get('VERCEL')
+    or os.environ.get('VERCEL_ENV')
+    or os.environ.get('VERCEL_URL')
+    or str(BASE_DIR).startswith('/var/task')
+    or not os.access(BASE_DIR, os.W_OK)
+)
 _env_media_root = os.environ.get('DJANGO_MEDIA_ROOT', '').strip()
 if _env_media_root:
     MEDIA_ROOT = Path(_env_media_root)
-elif os.environ.get('VERCEL') or os.environ.get('VERCEL_ENV'):
+elif _is_readonly_host:
     MEDIA_ROOT = Path('/tmp/media')
 else:
     MEDIA_ROOT = BASE_DIR / 'media'
@@ -275,30 +282,33 @@ EMAIL_HOST_USER = 'your-email@gmail.com'
 EMAIL_HOST_PASSWORD = 'your-app-password'
 DEFAULT_FROM_EMAIL = 'noreply@coffedz.com'
 
-# Cloudinary configuration
-if os.environ.get('VERCEL'):
-
+# Cloudinary configuration (active only when all credentials are provided)
+_has_cloudinary = all([
+    os.environ.get('CLOUDINARY_CLOUD_NAME'),
+    os.environ.get('CLOUDINARY_API_KEY'),
+    os.environ.get('CLOUDINARY_API_SECRET'),
+])
+if _has_cloudinary:
     CLOUDINARY_STORAGE = {
         'CLOUD_NAME': os.environ.get('CLOUDINARY_CLOUD_NAME'),
         'API_KEY': os.environ.get('CLOUDINARY_API_KEY'),
         'API_SECRET': os.environ.get('CLOUDINARY_API_SECRET'),
     }
 
-    STORAGES = {
-        "default": {
-            "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
-        },
-        "staticfiles": {
-            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
-        },
-    }
-
-else:
-    STORAGES = {
-        "default": {
-            "BACKEND": "django.core.files.storage.FileSystemStorage",
-        },
-        "staticfiles": {
-            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
-        },
-    }
+_staticfiles_backend = (
+    'whitenoise.storage.CompressedStaticFilesStorage'
+    if importlib.util.find_spec('whitenoise')
+    else 'django.contrib.staticfiles.storage.StaticFilesStorage'
+)
+STORAGES = {
+    'default': {
+        'BACKEND': (
+            'cloudinary_storage.storage.MediaCloudinaryStorage'
+            if _has_cloudinary
+            else 'django.core.files.storage.FileSystemStorage'
+        ),
+    },
+    'staticfiles': {
+        'BACKEND': _staticfiles_backend,
+    },
+}
