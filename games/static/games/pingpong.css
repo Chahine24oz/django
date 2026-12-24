@@ -1,0 +1,405 @@
+/* ==========================================================================
+   CoffeDZ — Neon Ping Pong Arena (60fps Championship Table Tennis)
+   ========================================================================== */
+
+body:has(.pp-shell) footer {
+    display: none;
+}
+
+.pp-shell {
+    min-height: calc(100dvh - 62px);
+    display: flex;
+    flex-direction: column;
+    background:
+        radial-gradient(circle at 18% 12%, rgba(6, 182, 212, 0.2), transparent 36%),
+        radial-gradient(circle at 82% 16%, rgba(244, 63, 94, 0.18), transparent 36%),
+        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.16), transparent 44%),
+        #070b14;
+    color: #f8fafc;
+    overflow: hidden;
+    user-select: none;
+}
+
+/* Top Bar */
+.pp-topbar {
+    padding: 10px 18px;
+    background: rgba(10, 16, 30, 0.88);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.pp-top-left,
+.pp-top-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pp-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.pp-brand-orb {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #06b6d4, #f43f5e);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 1rem;
+    box-shadow: 0 6px 18px rgba(6, 182, 212, 0.4);
+}
+
+.pp-brand strong {
+    display: block;
+    font-size: 0.98rem;
+    font-weight: 800;
+}
+
+.pp-brand small {
+    display: block;
+    font-size: 0.7rem;
+    color: #94a3b8;
+}
+
+.pp-icon-btn {
+    height: 38px;
+    min-width: 38px;
+    padding: 0 11px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.06);
+    color: #f8fafc;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.pp-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(56, 189, 248, 0.55);
+    transform: translateY(-1px);
+}
+
+.pp-icon-btn.active {
+    background: rgba(6, 182, 212, 0.22);
+    border-color: rgba(6, 182, 212, 0.55);
+    color: #67e8f9;
+}
+
+[dir="rtl"] .pp-back-arrow {
+    transform: scaleX(-1);
+}
+
+/* Scoreboard Strip */
+.pp-hud {
+    width: min(1020px, 96vw);
+    margin: 12px auto 8px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    border-radius: 18px;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.pp-player-hud {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.pp-player-hud.p2 {
+    justify-content: flex-end;
+    text-align: end;
+}
+
+.pp-paddle-tag {
+    width: 10px;
+    height: 36px;
+    border-radius: 99px;
+}
+
+.pp-paddle-tag.p1 {
+    background: linear-gradient(180deg, #22d3ee, #0284c7);
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.8);
+}
+
+.pp-paddle-tag.p2 {
+    background: linear-gradient(180deg, #fb7185, #e11d48);
+    box-shadow: 0 0 14px rgba(244, 63, 94, 0.8);
+}
+
+.pp-player-meta strong {
+    display: block;
+    font-size: 0.92rem;
+}
+
+.pp-player-meta small {
+    font-size: 0.72rem;
+    color: #94a3b8;
+}
+
+.pp-score-num {
+    font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    min-width: 34px;
+    text-align: center;
+}
+
+.pp-score-num.p1 { color: #38bdf8; text-shadow: 0 0 16px rgba(56, 189, 248, 0.65); }
+.pp-score-num.p2 { color: #fb7185; text-shadow: 0 0 16px rgba(251, 113, 133, 0.65); }
+
+.pp-center-meta {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.pp-rally-pill {
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #fde68a;
+}
+
+.pp-target-lbl {
+    font-size: 0.68rem;
+    color: #94a3b8;
+}
+
+/* Main Arena Stage */
+.pp-stage-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 14px 16px;
+}
+
+.pp-table-frame {
+    position: relative;
+    width: min(1020px, 96vw, calc((100dvh - 210px) * 1.666));
+    aspect-ratio: 5 / 3;
+    border-radius: 22px;
+    padding: 6px;
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.45), rgba(16, 185, 129, 0.35), rgba(244, 63, 94, 0.45));
+    box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.68),
+        0 0 40px rgba(6, 182, 212, 0.18);
+    overflow: hidden;
+}
+
+.pp-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 17px;
+    background: #071923;
+    touch-action: none;
+    cursor: none;
+}
+
+/* Overlay Cards (Setup / Pause / Winner) */
+.pp-overlay {
+    position: absolute;
+    inset: 6px;
+    border-radius: 17px;
+    background: rgba(6, 11, 22, 0.84);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 15;
+    transition: opacity 0.22s ease;
+}
+
+.pp-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.pp-card {
+    width: min(460px, 100%);
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 22px;
+    padding: 22px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.pp-card h2 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #38bdf8, #fde047, #fb7185);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.pp-card p {
+    margin: 0;
+    font-size: 0.84rem;
+    color: #94a3b8;
+}
+
+.pp-opt-group {
+    text-align: start;
+}
+
+.pp-opt-label {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #94a3b8;
+    margin-bottom: 6px;
+}
+
+.pp-seg {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 4px;
+    border-radius: 12px;
+}
+
+.pp-seg-btn {
+    border: 0;
+    background: transparent;
+    color: #cbd5e1;
+    padding: 8px 6px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.16s ease;
+}
+
+.pp-seg-btn.active {
+    background: linear-gradient(135deg, #06b6d4, #0284c7);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(6, 182, 212, 0.4);
+}
+
+.pp-start-btn {
+    border: 0;
+    border-radius: 14px;
+    padding: 13px 20px;
+    background: linear-gradient(135deg, #06b6d4, #10b981);
+    color: #fff;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    box-shadow: 0 10px 26px rgba(6, 182, 212, 0.4);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pp-start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(16, 185, 129, 0.48);
+}
+
+.pp-controls-hint {
+    margin-top: 8px;
+    font-size: 0.78rem;
+    color: #94a3b8;
+    text-align: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+}
+
+.pp-controls-hint kbd {
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font-family: inherit;
+    font-weight: 700;
+    color: #e2e8f0;
+}
+
+@media (max-width: 860px) {
+    .pp-shell {
+        min-height: calc(100dvh - 116px - env(safe-area-inset-bottom, 0px));
+    }
+    .pp-topbar {
+        padding: 8px 10px;
+    }
+    .pp-brand small,
+    .pp-icon-btn span {
+        display: none;
+    }
+    .pp-hud {
+        padding: 7px 12px;
+        margin: 8px auto 6px;
+    }
+    .pp-player-meta small {
+        display: none;
+    }
+    .pp-table-frame {
+        width: min(98vw, calc((100dvh - 210px) * 1.666));
+        height: auto;
+    }
+    .pp-card {
+        padding: 16px;
+        gap: 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    .pp-hud {
+        gap: 6px;
+        padding: 6px 8px;
+    }
+    .pp-score-num {
+        font-size: 1.35rem;
+    }
+    .pp-table-frame {
+        width: min(99vw, calc((100dvh - 190px) * 1.666));
+        height: auto;
+    }
+}

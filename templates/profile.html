@@ -1,0 +1,1141 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load custom_filters %}
+
+{% block title %}CoffeDZ - {{ view_user.username|default:user.username }}{% endblock %}
+
+{% block content %}
+    <!-- Cover Image -->
+    <div class="profile-header">
+        {% with profile_user=view_user|default:user %}
+        {% if profile_user.profile.cover %}
+            <img src="{{ profile_user.profile.cover.url }}" class="cover-image" alt="Cover">
+        {% else %}
+            <div class="cover-image"></div>
+        {% endif %}
+
+        <div class="profile-info">
+            <div class="avatar-container">
+                {% if profile_user.profile.picture %}
+                    <img src="{{ profile_user.profile.picture.url }}" class="avatar" alt="{{ profile_user.username }}">
+                {% else %}
+                    <div class="avatar-placeholder">
+                        <i class="fas fa-user"></i>
+                    </div>
+                {% endif %}
+                <div class="user-details">
+                    <h2>{{ profile_user.username }}</h2>
+                    {% if is_own_profile or not view_user %}
+                        <p>{{ profile_user.email }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% if profile_user.profile.bio %}
+                <p class="bio-text">{{ profile_user.profile.bio }}</p>
+            {% endif %}
+            {% if user.is_authenticated and user != view_user and not is_own_profile %}
+            <div class="profile-actions">
+                <a href="{% url 'chat_view' view_user.username %}" class="btn btn-primary">
+                    <i class="fas fa-comment-dots"></i> {% if current_lang == 'ar' %}محادثة{% else %}{% trans "Chat" %}{% endif %}
+                </a>
+                {% if is_friend %}
+                    <form method="post" action="{% url 'remove_friend' view_user.username %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-secondary" onclick="return confirm('{% trans 'Remove this friend?' %}');">
+                            <i class="fas fa-user-minus"></i> {% trans "Remove Friend" %}
+                        </button>
+                    </form>
+                {% elif has_pending_request %}
+                    <button class="btn btn-secondary" disabled>
+                        <i class="fas fa-clock"></i> {% trans "Request Pending" %}
+                    </button>
+                {% elif has_received_request %}
+                    <form method="post" action="{% url 'accept_friend_request' received_request_id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check"></i> {% trans "Accept Friend Request" %}
+                        </button>
+                    </form>
+                {% else %}
+                    <form method="post" action="{% url 'send_friend_request' view_user.username %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-secondary">
+                            <i class="fas fa-user-plus"></i> {% trans "Add Friend" %}
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+        {% endwith %}
+    </div>
+
+    <!-- Facebook-style Stories Bar -->
+    <div class="stories-bar">
+        <div class="stories-scroll">
+            <!-- Add Story Button - only show for own profile -->
+            {% if is_own_profile or not view_user %}
+            <div class="story-item add-story-item" onclick="document.getElementById('storyUpload').click()">
+                <div class="story-ring-small">
+                    {% with profile_user=view_user|default:user %}
+                    {% if profile_user.profile.picture %}
+                        <img src="{{ profile_user.profile.picture.url }}" alt="Your profile">
+                    {% else %}
+                        <div class="default-avatar-small"><i class="fas fa-plus"></i></div>
+                    {% endif %}
+                    {% endwith %}
+                </div>
+                <span class="story-label">{% trans "Add Story" %}</span>
+                <form method="post" action="{% url 'create_story' %}" enctype="multipart/form-data" style="display:none;" id="storyForm">
+                    {% csrf_token %}
+                    <input type="file" id="storyUpload" name="image" accept="image/*" onchange="document.getElementById('storyForm').submit()">
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- User's Stories -->
+            {% for story in stories %}
+            <div class="story-item" onclick="viewStory({{ story.id }})">
+                <div class="story-ring-small active">
+                    {% if story.image %}
+                        <img src="{{ story.image.url }}" alt="{{ story.user.username }}">
+                    {% else %}
+                        <div class="default-avatar-small" style="background:{{ story.get_background_css }};font-size:0.75rem;padding:4px;text-align:center;overflow:hidden;">{{ story.text_content|truncatechars:14|default:story.user.username.0|upper }}</div>
+                    {% endif %}
+                </div>
+                <span class="story-label">{{ story.created_at|date:"H:i" }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('posts', this)">
+            <i class="fas fa-newspaper"></i> {% trans "Posts" %}
+        </button>
+        <button class="tab-btn" onclick="showTab('about', this)">
+            <i class="fas fa-user-cog"></i> {% trans "About" %}
+        </button>
+        {% if is_own_profile or not view_user %}
+        <button class="tab-btn" onclick="showTab('security', this)">
+            <i class="fas fa-shield-alt"></i> {% trans "Security" %}
+        </button>
+        {% endif %}
+    </div>
+
+    <!-- Posts Tab -->
+    <div id="posts" class="tab-content active">
+        {% if all_posts_data %}
+        <div class="feed">
+            {% for item in all_posts_data %}
+            <article class="post-item {% if item.is_repost %}repost-item{% endif %}">
+                {% if item.is_repost %}
+                {% with profile_user=item.reposted_by %}
+                <div class="repost-header">
+                    <a href="{% url 'user_profile' profile_user.username %}">
+                        {% if profile_user.profile.picture %}
+                            <img src="{{ profile_user.profile.picture.url }}" alt="{{ profile_user.username }}" class="reposter-avatar">
+                        {% else %}
+                            <div class="reposter-avatar reposter-placeholder">{{ profile_user.username.0|upper }}</div>
+                        {% endif %}
+                    </a>
+                    <a href="{% url 'user_profile' profile_user.username %}" class="reposter-name">{{ profile_user.username }}</a>
+                    <span class="repost-label">{% trans "reposted" %}</span>
+                    <span class="repost-time">{{ item.repost_time|timesince }} {% trans "ago" %}</span>
+                </div>
+                {% endwith %}
+                {% endif %}
+
+                <div class="post-author">
+                    {% if item.post.author.profile.picture %}
+                        <img src="{{ item.post.author.profile.picture.url }}" alt="{{ item.post.author.username }}" class="author-avatar">
+                    {% else %}
+                        <div class="author-avatar author-avatar-placeholder">{{ item.post.author.username.0|upper }}</div>
+                    {% endif %}
+                    <div class="author-info">
+                        <a href="{% url 'user_profile' item.post.author.username %}" class="author-name">{{ item.post.author.username }}</a>
+                        <span class="post-time">{{ item.post.created_at|timesince }} {% trans "ago" %}</span>
+                    </div>
+                    <div class="dropdown">
+                        <button class="post-menu-btn" onclick="toggleDropdown(this)">
+                            <i class="fas fa-ellipsis-h"></i>
+                        </button>
+                        <div class="dropdown-menu">
+                            {% if user.is_authenticated and user == item.post.author %}
+                                <a href="{% url 'edit_post' item.post.id %}" class="dropdown-item">
+                                    <i class="fas fa-edit"></i> {% trans "Edit" %}
+                                </a>
+                                <form method="post" action="{% url 'delete_post' item.post.id %}" onsubmit="return confirm('{% trans "Delete this post?" %}');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item delete">
+                                        <i class="fas fa-trash"></i> {% trans "Delete" %}
+                                    </button>
+                                </form>
+                            {% else %}
+                                <a href="{% url 'post_detail' item.post.id %}" class="dropdown-item">
+                                    <i class="fas fa-eye"></i> {% trans "View Details" %}
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                {% if item.post.media.exists %}
+                    <div class="post-media-grid">
+                        {% if item.post.media.count == 1 %}
+                            {% with item.post.media.first as media %}
+                                {% if media.media_type == 'video' %}
+                                    <video controls src="{{ media.file.url }}"></video>
+                                {% else %}
+                                    <img src="{{ media.file.url }}" alt="Post">
+                                {% endif %}
+                            {% endwith %}
+                        {% else %}
+                            <div class="media-gallery" data-count="{{ item.post.media.count }}">
+                            {% for media in item.post.media.all %}
+                                {% if media.media_type == 'video' %}
+                                    <video controls src="{{ media.file.url }}"></video>
+                                {% else %}
+                                    <img src="{{ media.file.url }}" alt="Post {{ forloop.counter }}">
+                                {% endif %}
+                            {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                {% include 'partials/post_styled_content.html' with post=item.post truncate=True %}
+
+                <div class="post-actions">
+                    {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'like_post' item.post.id %}" class="action-form">
+                        {% csrf_token %}
+                        <button type="submit" class="action-btn {% if item.post.id in liked_post_ids %}liked{% endif %}">
+                            <i class="{% if item.post.id in liked_post_ids %}fas{% else %}far{% endif %} fa-heart"></i>
+                            <span>{{ item.post.likes.count }}</span>
+                        </button>
+                    </form>
+                    {% else %}
+                    <button class="action-btn" onclick="alert('{% trans "You must be logged in to like." %}')">
+                        <i class="far fa-heart"></i>
+                        <span>{{ item.post.likes.count }}</span>
+                    </button>
+                    {% endif %}
+
+                    <a href="{% url 'post_detail' item.post.id %}#comment-section" class="action-btn">
+                        <i class="far fa-comment"></i>
+                        <span>{{ item.post.comments.count }}</span>
+                    </a>
+
+                    {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'repost' item.post.id %}" class="action-form">
+                        {% csrf_token %}
+                        <button type="submit" class="action-btn {% if item.post.id in reposted_post_ids %}reposted{% endif %}">
+                            <i class="fas fa-retweet"></i>
+                        </button>
+                    </form>
+                    {% else %}
+                    <button class="action-btn" onclick="alert('{% trans "You must be logged in to repost." %}')">
+                        <i class="fas fa-retweet"></i>
+                    </button>
+                    {% endif %}
+
+                    <a href="{% url 'post_detail' item.post.id %}" class="view-post-link">
+                        <i class="fas fa-external-link-alt"></i>
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-file-alt"></i>
+                <h2>{% trans "No posts yet" %}</h2>
+                <p>{% trans "You haven't created any posts yet." %}</p>
+                <a href="{% url 'create_post' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> {% trans "Create Post" %}
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- About Tab -->
+    <div id="about" class="tab-content">
+        {% if is_own_profile or not view_user %}
+        <div class="card">
+            <h2><i class="fas fa-user-edit"></i> {% trans "Profile Settings" %}</h2>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="update_profile" value="1">
+
+                <div class="form-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;">
+                    <div class="form-group">
+                        <label><i class="fas fa-image"></i> {% trans "Profile Picture" %}</label>
+                        <input type="file" name="picture" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-images"></i> {% trans "Cover Image" %}</label>
+                        <input type="file" name="cover" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="form-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> {% trans "First Name" %}</label>
+                        <input type="text" name="first_name" value="{{ user.first_name|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> {% trans "Last Name" %}</label>
+                        <input type="text" name="last_name" value="{{ user.last_name|default:'' }}">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> {% trans "Email" %}</label>
+                    <input type="email" name="email" value="{{ user.email }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-info-circle"></i> {% trans "Bio" %}</label>
+                    <textarea name="bio" placeholder="{% trans 'Tell us about yourself' %}">{{ user.profile.bio|default:'' }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-palette"></i> {% trans "Theme" %}</label>
+                    <select name="theme">
+                        <option value="dark" {% if user.profile.theme == 'dark' %}selected{% endif %}>{% trans "Dark" %}</option>
+                        <option value="light" {% if user.profile.theme == 'light' %}selected{% endif %}>{% trans "Light" %}</option>
+                        <option value="auto" {% if user.profile.theme == 'auto' %}selected{% endif %}>{% trans "Auto" %}</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> {% trans "Save Changes" %}
+                </button>
+            </form>
+        </div>
+        {% else %}
+        <div class="card">
+            <h2><i class="fas fa-user"></i> {{ view_user.username }}</h2>
+            {% if profile.bio %}
+                <p style="color:var(--text-light);line-height:1.7;">{{ profile.bio }}</p>
+            {% else %}
+                <p style="color:var(--text-muted);">{% trans "No bio yet." %}</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    {% if is_own_profile or not view_user %}
+    <!-- Security Tab -->
+    <div id="security" class="tab-content">
+        <div class="card">
+            <h2><i class="fas fa-key"></i> {% trans "Change Password" %}</h2>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="change_password" value="1">
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> {% trans "Current Password" %}</label>
+                    <input type="password" name="current_password" required>
+                </div>
+                <div class="form-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;">
+                    <div class="form-group">
+                        <label><i class="fas fa-lock"></i> {% trans "New Password" %}</label>
+                        <input type="password" name="new_password1" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-lock"></i> {% trans "Confirm New Password" %}</label>
+                        <input type="password" name="new_password2" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-key"></i> {% trans "Change Password" %}
+                </button>
+            </form>
+        </div>
+
+        <div class="card" style="border-color: rgba(239, 68, 68, 0.3);">
+            <h2 style="color:var(--error);"><i class="fas fa-exclamation-triangle"></i> {% trans "Delete Account" %}</h2>
+            <p style="color:var(--text-muted);margin-bottom:1rem;">
+                {% trans "Are you sure you want to delete your account? This action cannot be undone." %}
+            </p>
+            <form method="post" onsubmit="return confirm('{% trans "Are you sure you want to delete your account? This action cannot be undone." %}');">
+                {% csrf_token %}
+                <input type="hidden" name="delete_account" value="1">
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> {% trans "Delete my account" %}
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Story Viewer Modal -->
+    <div id="storyModal" class="story-modal" onclick="closeStory()">
+        <div class="story-content" onclick="event.stopPropagation()">
+            <button class="story-close" onclick="closeStory()">&times;</button>
+            <img id="storyImage" src="" alt="Story">
+            <div class="story-caption" id="storyCaption"></div>
+            {% if is_own_profile or not view_user %}
+            <form id="storyDeleteForm" method="post" action="#" style="display:inline;" onsubmit="return confirmDelete()">
+                {% csrf_token %}
+                <button type="submit" id="storyDelete" class="story-delete-btn" style="border:none;cursor:pointer;">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Floating Chats Container -->
+    <div class="floating-chats-container" id="floatingChats"></div>
+
+    <style>
+        /* Stories Bar - Facebook/Instagram Style */
+        .stories-bar {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--glass-border);
+        }
+
+        .stories-scroll {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding: 0.5rem 0;
+            scrollbar-width: thin;
+        }
+
+        .stories-scroll::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .stories-scroll::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        .story-item {
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .story-item:hover {
+            transform: scale(1.05);
+        }
+
+        .story-ring-small {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .story-ring-small img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--card-bg);
+        }
+
+        .story-ring-small.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+
+        .add-story-item .story-ring-small {
+            background: var(--glass-bg);
+            border: 2px dashed var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .add-story-item .story-ring-small img {
+            border: none;
+        }
+
+        .default-avatar-small {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .story-label {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-top: 0.4rem;
+            max-width: 70px;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .add-story-item .story-label {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Story Modal */
+        .story-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .story-modal.show {
+            display: flex;
+        }
+
+        .story-content {
+            position: relative;
+            max-width: 400px;
+            max-height: 80vh;
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--card-bg);
+        }
+
+        .story-content img {
+            max-width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+        }
+
+        .story-caption {
+            padding: 1rem;
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+
+        .story-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .story-delete-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(239, 68, 68, 0.8);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .profile-stories {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .profile-story {
+            position: relative;
+            aspect-ratio: 9/16;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .profile-story:hover {
+            transform: scale(1.05);
+        }
+
+        .profile-story img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Feed Styles for Posts Tab */
+        .feed { max-width: 600px; margin: 0 auto; }
+        .post-item {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            margin-bottom: 1.5rem;
+            overflow: visible;
+            transition: all 0.3s ease;
+        }
+        .post-item:hover {
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+        .repost-item { border-left: 3px solid #27ae60; }
+
+        /* Repost Header */
+        .repost-header {
+            display: flex; align-items: center; gap: 0.6rem;
+            padding: 0.8rem 1.2rem; background: var(--glass-bg);
+            border-bottom: 1px solid var(--glass-border);
+            border-radius: 20px 20px 0 0;
+        }
+        .reposter-avatar {
+            width: 28px; height: 28px; border-radius: 50%; object-fit: cover;
+        }
+        .reposter-placeholder {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 0.7rem; font-weight: 600;
+        }
+        .reposter-name { font-weight: 600; color: var(--text); font-size: 0.9rem; }
+        .reposter-name:hover { color: var(--primary); }
+        .repost-label { color: var(--text-muted); font-size: 0.85rem; }
+        .repost-time { color: var(--text-muted); font-size: 0.8rem; margin-left: auto; }
+
+        .post-author {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.2rem;
+            gap: 0.8rem;
+        }
+        .author-avatar { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; }
+        .author-avatar-placeholder {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex; align-items: center; justify-content: center; color: white; font-size: 1.1rem; font-weight: 600;
+        }
+        .author-info { flex: 1; display: flex; flex-direction: column; }
+        .author-name { font-weight: 600; color: var(--text); font-size: 0.95rem; }
+        .post-time { font-size: 0.8rem; color: var(--text-muted); }
+        .post-media-grid { width: 100%; }
+        .post-media-grid img, .post-media-grid video { width: 100%; max-height: 400px; object-fit: cover; }
+        .media-gallery { display: grid; gap: 2px; }
+        .media-gallery[data-count="2"] { grid-template-columns: 1fr 1fr; }
+        .media-gallery[data-count="3"] { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
+        .media-gallery[data-count="3"] > *:first-child { grid-row: span 2; }
+        .media-gallery[data-count="4"] { grid-template-columns: 1fr 1fr; }
+        .media-gallery img, .media-gallery video { width: 100%; height: 200px; object-fit: cover; }
+        .post-title { padding: 0 1.2rem; font-size: 1.3rem; font-weight: 600; color: var(--text); margin: 0.8rem 0 0.5rem; }
+        .post-text { padding: 0 1.2rem; color: var(--text-light); line-height: 1.7; font-size: 0.95rem; margin: 0; }
+        .post-actions {
+            display: flex; align-items: center; gap: 0.5rem; padding: 0.8rem 1.2rem; border-top: 1px solid var(--glass-border);
+        }
+        .action-btn {
+            background: none; border: none; color: var(--text-muted); font-size: 1.1rem; cursor: pointer;
+            padding: 0.5rem 0.8rem; border-radius: 8px; transition: all 0.2s; display: flex; align-items: center; gap: 0.3rem;
+        }
+        .action-btn span { font-size: 0.85rem; }
+        .action-btn:hover { background: var(--glass-bg); color: var(--primary); }
+        .action-btn.liked { color: #e74c3c; }
+        .action-btn.reposted { color: #27ae60; }
+        .action-form { display: inline; }
+        .view-post-link { margin-left: auto; color: var(--text-muted); font-size: 1.1rem; }
+        .view-post-link:hover { color: var(--primary); }
+
+        /* Dropdown */
+        .dropdown { position: relative; margin-left: auto; }
+        .dropdown-menu {
+            display: none; position: absolute; top: 100%; right: 0; background: var(--card-bg);
+            border: 1px solid var(--glass-border); border-radius: 12px; padding: 0.5rem; min-width: 150px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); z-index: 100;
+        }
+        .dropdown-menu.show { display: block; }
+        .dropdown-item {
+            display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 1rem; color: var(--text-light);
+            text-decoration: none; border-radius: 8px; font-size: 0.9rem; border: none; background: none;
+            width: 100%; cursor: pointer; transition: all 0.2s;
+        }
+        .dropdown-item:hover { background: var(--glass-bg); color: var(--primary); }
+        .dropdown-item.delete:hover { color: var(--error); }
+        .post-menu-btn { background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer; padding: 0.5rem; }
+
+        /* Profile Actions */
+        .profile-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-secondary {
+            background: var(--glass-bg);
+            color: var(--text);
+            border: 1px solid var(--glass-border);
+        }
+        .btn-secondary:hover { border-color: var(--error); color: var(--error); }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Floating Chats */
+        .floating-chats-container {
+            position: fixed;
+            bottom: 90px;
+            right: 90px;
+            z-index: 999;
+            display: flex;
+            flex-direction: row-reverse;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .floating-chat-window {
+            width: 320px;
+            height: 400px;
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: scale(0.8) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .floating-chat-window.minimized {
+            height: 50px;
+        }
+
+        .floating-chat-window.minimized .floating-chat-body,
+        .floating-chat-window.minimized .floating-chat-input {
+            display: none;
+        }
+
+        .floating-chat-header {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.8rem;
+            background: var(--glass-bg);
+            border-bottom: 1px solid var(--glass-border);
+            cursor: pointer;
+        }
+
+        .floating-chat-header .avatar-placeholder {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .floating-chat-header-info {
+            flex: 1;
+        }
+
+        .floating-chat-header-info .name {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+
+        .floating-chat-header-info .status {
+            font-size: 0.75rem;
+            color: var(--primary);
+        }
+
+        .floating-chat-header-actions button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.3rem;
+            font-size: 0.9rem;
+        }
+
+        .floating-chat-header-actions button:hover {
+            color: var(--primary);
+        }
+
+        .floating-chat-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .floating-chat-body .message {
+            display: flex;
+            gap: 0.4rem;
+            max-width: 85%;
+        }
+
+        .floating-chat-body .message.mine {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .floating-chat-body .message.theirs {
+            align-self: flex-start;
+        }
+
+        .floating-chat-body .message-content {
+            padding: 0.6rem 0.8rem;
+            border-radius: 14px;
+            font-size: 0.85rem;
+        }
+
+        .floating-chat-body .message.mine .message-content {
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .floating-chat-body .message.theirs .message-content {
+            background: var(--glass-bg);
+            color: var(--text);
+            border: 1px solid var(--glass-border);
+            border-bottom-left-radius: 4px;
+        }
+
+        .floating-chat-body .message-content p {
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .floating-chat-body .message-time {
+            font-size: 0.65rem;
+            opacity: 0.6;
+            display: block;
+            margin-top: 0.2rem;
+            text-align: right;
+        }
+
+        .floating-chat-input {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.8rem;
+            border-top: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+        }
+
+        .floating-chat-input input {
+            flex: 1;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            background: var(--card-bg);
+            color: var(--text);
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .floating-chat-input input:focus {
+            border-color: var(--primary);
+        }
+
+        .floating-chat-input button {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .floating-chat-empty {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+    </style>
+
+    {{ stories_data|json_script:"profileStoriesData" }}
+    <script>
+        function toggleDropdown(btn) {
+            const menu = btn && btn.nextElementSibling;
+            if (!menu) return;
+            document.querySelectorAll('.dropdown-menu.show').forEach(m => {
+                if (m !== menu) m.classList.remove('show');
+            });
+            menu.classList.toggle('show');
+        }
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.dropdown')) {
+                document.querySelectorAll('.dropdown-menu.show').forEach(m => m.classList.remove('show'));
+            }
+        });
+
+        function showTab(tabName, btnEl) {
+            const panel = document.getElementById(tabName);
+            if (!panel) return;
+            document.querySelectorAll('.tab-content').forEach(tab => tab.style.display = 'none');
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            panel.style.display = 'block';
+            if (btnEl) btnEl.classList.add('active');
+        }
+
+        let currentStoryId = null;
+
+        function viewStory(storyId) {
+            currentStoryId = storyId;
+            const dataEl = document.getElementById('profileStoriesData');
+            const stories = dataEl ? JSON.parse(dataEl.textContent || '[]') : [];
+            const story = stories.find(s => s.id === storyId);
+            if (story) {
+                document.getElementById('storyImage').src = story.image || '';
+                document.getElementById('storyCaption').textContent = story.caption || '';
+                const delForm = document.getElementById('storyDeleteForm');
+                if (delForm) delForm.action = '/story/delete/' + storyId + '/';
+                document.getElementById('storyModal').classList.add('show');
+            }
+        }
+
+        function closeStory() {
+            document.getElementById('storyModal').classList.remove('show');
+            currentStoryId = null;
+        }
+
+        function confirmDelete() {
+            return confirm('Delete this story?');
+        }
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeStory();
+        });
+
+        // Floating Chat Functions
+        // Translations for JavaScript
+        var transFriends = "{% trans 'Friends'|escapejs %}";
+        var transNoMessages = "{% trans 'No messages yet'|escapejs %}";
+        var transTypeMessage = "{% trans 'Type a message...'|escapejs %}";
+
+        var chatWindows = {};
+
+        function openFloatingChat(username) {
+            if (chatWindows[username]) {
+                var win = document.getElementById('chat-' + username);
+                if (win) win.focus();
+                return;
+            }
+
+            var container = document.getElementById('floatingChats');
+            var windowId = 'chat-' + username;
+
+            var chatDiv = document.createElement('div');
+            chatDiv.className = 'floating-chat-window';
+            chatDiv.id = windowId;
+
+            var offsetIndex = Object.keys(chatWindows).length;
+            chatDiv.style.transform = 'rotate(' + ((offsetIndex % 3) * 2 - 2) + 'deg)';
+
+            chatDiv.innerHTML = '<div class="floating-chat-header" onclick="toggleMinimize(\'' + username + '\')">' +
+                '<div class="avatar-placeholder">' + username.charAt(0).toUpperCase() + '</div>' +
+                '<div class="floating-chat-header-info">' +
+                '<div class="name">' + username + '</div>' +
+                '<div class="status">' + transFriends + '</div>' +
+                '</div>' +
+                '<div class="floating-chat-header-actions">' +
+                '<button onclick="event.stopPropagation(); closeFloatingChat(\'' + username + '\')">' +
+                '<i class="fas fa-times"></i></button>' +
+                '</div></div>' +
+                '<div class="floating-chat-body" id="body-' + username + '">' +
+                '<div class="floating-chat-empty">' + transNoMessages + '</div></div>' +
+                '<form class="floating-chat-input" onsubmit="sendFloatingMessage(event, \'' + username + '\')">' +
+                '<input type="text" placeholder="' + transTypeMessage + '" id="input-' + username + '">' +
+                '<button type="submit"><i class="fas fa-paper-plane"></i></button></form>';
+
+            container.appendChild(chatDiv);
+            chatWindows[username] = { lastId: 0, minimized: false };
+
+            loadChatMessages(username);
+            setInterval(function() { pollChatMessages(username); }, 2000);
+        }
+
+        function toggleMinimize(username) {
+            var win = document.getElementById('chat-' + username);
+            if (chatWindows[username].minimized) {
+                win.classList.remove('minimized');
+                chatWindows[username].minimized = false;
+            } else {
+                win.classList.add('minimized');
+                chatWindows[username].minimized = true;
+            }
+        }
+
+        function closeFloatingChat(username) {
+            var win = document.getElementById('chat-' + username);
+            if (win) win.remove();
+            delete chatWindows[username];
+        }
+
+        function loadChatMessages(username) {
+            fetch('/chat/messages/' + username + '/')
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.messages && data.messages.length > 0) {
+                        var body = document.getElementById('body-' + username);
+                        body.innerHTML = '';
+                        data.messages.forEach(function(msg) {
+                            body.appendChild(createMessageElement(msg, username));
+                            chatWindows[username].lastId = Math.max(chatWindows[username].lastId, msg.id);
+                        });
+                        body.scrollTop = body.scrollHeight;
+                    }
+                });
+        }
+
+        function pollChatMessages(username) {
+            if (!chatWindows[username]) return;
+            fetch('/chat/messages/' + username + '/?after_id=' + chatWindows[username].lastId)
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.messages && data.messages.length > 0) {
+                        var body = document.getElementById('body-' + username);
+                        var empty = body.querySelector('.floating-chat-empty');
+                        if (empty) empty.remove();
+
+                        data.messages.forEach(function(msg) {
+                            if (!body.querySelector('[data-id="' + msg.id + '"]')) {
+                                body.appendChild(createMessageElement(msg, username));
+                                chatWindows[username].lastId = Math.max(chatWindows[username].lastId, msg.id);
+                            }
+                        });
+                        body.scrollTop = body.scrollHeight;
+                    }
+                });
+        }
+
+        function createMessageElement(msg, username) {
+            var div = document.createElement('div');
+            div.className = 'message ' + (msg.is_mine ? 'mine' : 'theirs');
+            div.setAttribute('data-id', msg.id);
+
+            var avatarHtml = '';
+            if (!msg.is_mine) {
+                var initial = msg.sender.charAt(0).toUpperCase();
+                avatarHtml = '<div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg, var(--primary), var(--secondary));display:flex;align-items:center;justify-content:center;color:white;font-size:0.7rem;font-weight:600;">' + initial + '</div>';
+            }
+
+            var time = new Date(msg.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+            div.innerHTML = '<div class="message-avatar">' + avatarHtml + '</div>' +
+                '<div class="message-content"><p>' + escapeHtml(msg.content).replace(/\n/g, '<br>') + '</p>' +
+                '<span class="message-time">' + time + '</span></div>';
+
+            return div;
+        }
+
+        function escapeHtml(text) {
+            var div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function getCookie(name) {
+            var cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                var cookies = document.cookie.split(';');
+                for (var i = 0; i < cookies.length; i++) {
+                    var cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function sendFloatingMessage(e, username) {
+            e.preventDefault();
+            var input = document.getElementById('input-' + username);
+            var content = input.value.trim();
+            if (!content) return;
+
+            var formData = new FormData();
+            formData.append('content', content);
+
+            fetch('/chat/send/' + username + '/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.status === 'ok') {
+                    input.value = '';
+                    pollChatMessages(username);
+                }
+            });
+        }
+    </script>
+{% endblock %}

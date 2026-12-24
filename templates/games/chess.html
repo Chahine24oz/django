@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% if current_lang == 'ar' %}الشطرنج الملكي 2D{% elif current_lang == 'fr' %}Échecs Royaux 2D{% else %}Royal Chess 2D{% endif %} - CoffeDZ{% endblock %}
+{% block main_class %}full-bleed-main{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'games/chess.css' %}?v=2">
+{% endblock %}
+
+{% block content %}
+<div class="chess-shell">
+    <!-- Topbar -->
+    <header class="ch-topbar">
+        <div class="ch-top-left">
+            <a href="{% url 'games_lobby' %}" class="ch-btn" title="{% trans 'Back to Lobby' %}">
+                <i class="fas fa-arrow-left ch-back-arrow"></i>
+            </a>
+            <div class="ch-brand">
+                <div class="ch-brand-crest"><i class="fas fa-chess-knight"></i></div>
+                <div>
+                    <strong>{% if current_lang == 'ar' %}الشطرنج الملكي 2D · Royal Chess{% elif current_lang == 'fr' %}Échecs Royaux 2D{% else %}Royal Chess 2D{% endif %}</strong>
+                    <small>{% if current_lang == 'ar' %}قوانين FIDE كاملة · ذكاء اصطناعي متقدم · مؤثرات احترافية{% else %}Full FIDE Rules · Smart Alpha-Beta AI · Pro 2D FX{% endif %}</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="ch-top-right">
+            <button type="button" class="ch-btn" id="chFlipBtn" title="{% if current_lang == 'ar' %}قلب الرقعة{% else %}Flip Board{% endif %}">
+                <i class="fas fa-retweet"></i>
+                <span>{% if current_lang == 'ar' %}قلب{% else %}Flip{% endif %}</span>
+            </button>
+            <button type="button" class="ch-btn active" id="chSoundBtn" title="{% if current_lang == 'ar' %}الصوت{% else %}Sound{% endif %}">
+                <i class="fas fa-volume-up"></i>
+            </button>
+            <button type="button" class="ch-btn gold" id="chNewGameTopBtn">
+                <i class="fas fa-plus"></i>
+                <span>{% if current_lang == 'ar' %}مباراة جديدة{% elif current_lang == 'fr' %}Nouvelle{% else %}New Game{% endif %}</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Arena: 2D Board + Side Controls -->
+    <div class="ch-arena">
+        <section class="ch-board-col">
+            <!-- Top Player Bar (Black by default) -->
+            <div class="ch-player-bar" id="chTopBar">
+                <div class="ch-player-left">
+                    <div class="ch-avatar black-av" id="chTopAvatar">♚</div>
+                    <div class="ch-player-meta">
+                        <strong id="chTopName">{% if current_lang == 'ar' %}الذكاء الاصطناعي (أسود){% else %}AI Master (Black){% endif %}</strong>
+                        <div class="ch-captured-row" id="chTopCaptured"></div>
+                    </div>
+                </div>
+                <div class="ch-clock" id="chTopClock">10:00</div>
+            </div>
+
+            <!-- Luxury 2D Chess Board -->
+            <div class="ch-board-frame theme-walnut" id="chBoardFrame">
+                <div class="ch-board-stage" id="chBoardStage">
+                    <div class="ch-grid" id="chGrid"></div>
+                    <div class="ch-pieces-layer" id="chPiecesLayer"></div>
+                    <canvas id="chFxCanvas" class="ch-fx-canvas" aria-hidden="true"></canvas>
+                </div>
+            </div>
+
+            <!-- Bottom Player Bar (White by default) -->
+            <div class="ch-player-bar active-turn" id="chBottomBar">
+                <div class="ch-player-left">
+                    <div class="ch-avatar white-av" id="chBottomAvatar">♔</div>
+                    <div class="ch-player-meta">
+                        <strong id="chBottomName">{% if current_lang == 'ar' %}أنت (أبيض){% else %}You (White){% endif %}</strong>
+                        <div class="ch-captured-row" id="chBottomCaptured"></div>
+                    </div>
+                </div>
+                <div class="ch-clock" id="chBottomClock">10:00</div>
+            </div>
+        </section>
+
+        <!-- Right Control & Move History Panel -->
+        <aside class="ch-side-panel">
+            <div class="ch-status-banner" id="chStatusBanner">
+                {% if current_lang == 'ar' %}دور الأبيض ♔{% else %}White to move ♔{% endif %}
+            </div>
+
+            <div>
+                <span class="ch-panel-section-lbl">{% if current_lang == 'ar' %}وضع اللعب{% elif current_lang == 'fr' %}Mode{% else %}Game Mode{% endif %}</span>
+                <div class="ch-seg">
+                    <button type="button" class="ch-seg-btn active" data-ch-mode="bot">🤖 {% if current_lang == 'ar' %}ضد AI{% else %}vs AI{% endif %}</button>
+                    <button type="button" class="ch-seg-btn" data-ch-mode="friend">👥 {% if current_lang == 'ar' %}ضد صديق{% else %}2 Players{% endif %}</button>
+                </div>
+            </div>
+
+            <div id="chDiffWrap">
+                <span class="ch-panel-section-lbl">{% if current_lang == 'ar' %}مستوى الذكاء الاصطناعي{% elif current_lang == 'fr' %}Niveau IA{% else %}AI Level{% endif %}</span>
+                <div class="ch-seg">
+                    <button type="button" class="ch-seg-btn" data-ch-diff="easy">🟢 {% if current_lang == 'ar' %}سهل{% else %}Easy{% endif %}</button>
+                    <button type="button" class="ch-seg-btn active" data-ch-diff="medium">🟡 {% if current_lang == 'ar' %}متوسط{% else %}Medium{% endif %}</button>
+                    <button type="button" class="ch-seg-btn" data-ch-diff="hard">🔴 {% if current_lang == 'ar' %}محترف{% else %}Master{% endif %}</button>
+                </div>
+            </div>
+
+            <div>
+                <span class="ch-panel-section-lbl">{% if current_lang == 'ar' %}الوقت{% elif current_lang == 'fr' %}Chrono{% else %}Clock{% endif %}</span>
+                <div class="ch-seg">
+                    <button type="button" class="ch-seg-btn" data-ch-time="0">∞</button>
+                    <button type="button" class="ch-seg-btn" data-ch-time="300">5m</button>
+                    <button type="button" class="ch-seg-btn active" data-ch-time="600">10m</button>
+                </div>
+            </div>
+
+            <div>
+                <span class="ch-panel-section-lbl">{% if current_lang == 'ar' %}تصميم الرقعة{% elif current_lang == 'fr' %}Thème du plateau{% else %}Board Theme{% endif %}</span>
+                <div class="ch-theme-dots">
+                    <button type="button" class="ch-theme-pill active" data-ch-theme="walnut">
+                        <span class="ch-swatch-sq" style="background:linear-gradient(90deg,#f0d9b5 50%,#b58863 50%)"></span>
+                        <span>{% if current_lang == 'ar' %}خشب{% else %}Walnut{% endif %}</span>
+                    </button>
+                    <button type="button" class="ch-theme-pill" data-ch-theme="emerald">
+                        <span class="ch-swatch-sq" style="background:linear-gradient(90deg,#eeeed2 50%,#588c52 50%)"></span>
+                        <span>{% if current_lang == 'ar' %}زمرد{% else %}Emerald{% endif %}</span>
+                    </button>
+                    <button type="button" class="ch-theme-pill" data-ch-theme="marble">
+                        <span class="ch-swatch-sq" style="background:linear-gradient(90deg,#dbeafe 50%,#3b5998 50%)"></span>
+                        <span>{% if current_lang == 'ar' %}رخام{% else %}Marble{% endif %}</span>
+                    </button>
+                    <button type="button" class="ch-theme-pill" data-ch-theme="coffee">
+                        <span class="ch-swatch-sq" style="background:linear-gradient(90deg,#f5e6d3 50%,#7f4f24 50%)"></span>
+                        <span>{% if current_lang == 'ar' %}قهوة{% else %}Coffee{% endif %}</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="ch-action-grid">
+                <button type="button" class="ch-btn" id="chUndoBtn"><i class="fas fa-undo"></i> {% if current_lang == 'ar' %}تراجع{% else %}Undo{% endif %}</button>
+                <button type="button" class="ch-btn" id="chHintBtn"><i class="fas fa-lightbulb" style="color:#fde047"></i> {% if current_lang == 'ar' %}تلميح{% else %}Hint{% endif %}</button>
+            </div>
+
+            <div>
+                <span class="ch-panel-section-lbl">{% if current_lang == 'ar' %}سجل النقلات{% elif current_lang == 'fr' %}Historique{% else %}Move History{% endif %}</span>
+                <div class="ch-history-box" id="chHistoryBox"></div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<!-- Pawn Promotion Picker Modal -->
+<div class="ch-modal-overlay" id="chPromoModal" role="dialog" aria-modal="true">
+    <div class="ch-modal-card">
+        <h3>👑 {% if current_lang == 'ar' %}ترقية الجندي{% elif current_lang == 'fr' %}Promotion du pion{% else %}Pawn Promotion{% endif %}</h3>
+        <p>{% if current_lang == 'ar' %}اختر القطعة التي تريد الترقية إليها{% else %}Choose your promoted piece{% endif %}</p>
+        <div class="ch-promo-grid" id="chPromoGrid"></div>
+    </div>
+</div>
+
+<!-- Checkmate / Endgame Modal -->
+<div class="ch-modal-overlay" id="chEndModal" role="dialog" aria-modal="true">
+    <div class="ch-modal-card">
+        <div style="font-size:3rem;margin-bottom:6px;" id="chEndIcon">🏆</div>
+        <h3 id="chEndTitle">Checkmate!</h3>
+        <p id="chEndSub"></p>
+        <button type="button" class="ch-btn gold" id="chPlayAgainBtn" style="width:100%;height:44px;font-size:0.96rem;">
+            <i class="fas fa-redo"></i>
+            <span>{% if current_lang == 'ar' %}العب مباراة جديدة{% elif current_lang == 'fr' %}Rejouer{% else %}Play Again{% endif %}</span>
+        </button>
+    </div>
+</div>
+
+{% if online_mode %}
+{{ initial_table_state|json_script:"chInitialTableState" }}
+<script>
+window.TABLE_ROOM_CONFIG = {
+    roomId: {{ room.id }},
+    gameType: "chess",
+    playerIndex: {{ your_player_index|default:0 }},
+    initialState: JSON.parse(document.getElementById('chInitialTableState').textContent || '{}'),
+    wsPath: "/ws/table/{{ room.id }}/",
+    actionUrl: "{% url 'api_table_action' room.id %}",
+    stateUrl: "{% url 'api_table_state' room.id %}",
+    csrfToken: "{{ csrf_token }}"
+};
+</script>
+<script src="{% static 'games/table_online_bridge.js' %}?v=1"></script>
+{% endif %}
+<script>window.GAME_INTRO_TYPE = 'chess';</script>
+<script src="{% static 'games/game_intro_video.js' %}?v=1"></script>
+<script src="{% static 'games/chess.js' %}"></script>
+{% endblock %}

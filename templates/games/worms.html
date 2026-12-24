@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ room.name }} · CoffeDZ Worms{% endblock %}
+{% block main_class %}full-bleed-main{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'games/worms.css' %}?v=1">
+
+<div class="wm-shell wm-battle-shell"
+     id="wormsRoot"
+     data-room-id="{{ room.id }}"
+     data-room-status="{{ room.status }}"
+     data-your-team="{% if is_spectator %}-1{% else %}{{ user_player.player_index }}{% endif %}"
+     data-is-spectator="{% if is_spectator %}1{% else %}0{% endif %}"
+     data-max-players="{{ room.max_players }}"
+     data-is-host="{{ is_host|yesno:'1,0' }}"
+     data-state-url="{% url 'worms_api_state' room.id %}"
+     data-action-url="{% url 'worms_api_action' room.id %}"
+     data-join-url="{{ request.scheme }}://{{ request.get_host }}{% url 'worms_join' room.id %}"
+     data-csrf="{{ csrf_token }}">
+
+    <script id="wormsConstants" type="application/json">{{ worms_constants_json|safe }}</script>
+
+    <!-- Header -->
+    <header class="wm-header compact">
+        <div class="wm-brand">
+            <a href="{% url 'worms_lobby' %}" class="wm-icon-btn" title="Worms Lobby"><i class="fas fa-arrow-left"></i></a>
+            <div class="wm-crest sm">🚀</div>
+            <div>
+                <p class="wm-eyebrow">COFFEDZ WORMS #{{ room.id }} · <span id="wmWsBadge" class="wm-ws-badge">Connecting…</span></p>
+                <h1>{{ room.name }}</h1>
+            </div>
+        </div>
+        <div class="wm-header-right">
+            <div class="wm-timer-box" id="wmSpectatorBadge" style="display:none;background:rgba(239,68,68,0.22);border-color:rgba(239,68,68,0.55);color:#fecaca;" title="">
+                👁 <span id="wmSpectatorCount">0</span>
+            </div>
+            <div class="wm-wind-box" id="wmWindBox" title="Wind Speed & Direction">
+                <i class="fas fa-wind"></i> <span id="wmWindVal">0.0</span>
+            </div>
+            <div class="wm-timer-box" id="wmTimerBox">
+                <i class="fas fa-stopwatch"></i> <span id="wmTimerVal">30s</span>
+            </div>
+            <button type="button" class="wm-icon-btn" id="wmCopyBtn" title="Copy Invite Link"><i class="fas fa-link"></i></button>
+            <button type="button" class="wm-icon-btn" id="wmSoundBtn" aria-pressed="true" title="Sound"><i class="fas fa-volume-up"></i></button>
+            <form method="post" action="{% url 'worms_leave' room.id %}" style="margin:0;">
+                {% csrf_token %}
+                <button type="submit" class="wm-icon-btn danger" title="Leave Room"><i class="fas fa-sign-out-alt"></i></button>
+            </form>
+        </div>
+    </header>
+
+    {% if room.status == 'waiting' %}
+    <section class="wm-waiting-card">
+        <span class="wm-wait-tag">⏳ Waiting for Squads ({{ players|length }}/{{ room.max_players }})</span>
+        <h2>{{ room.name }}</h2>
+        <p>Share the invite link so up to 4 friends can join via WebSockets, or start immediately filling empty slots with AI bots.</p>
+
+        <div class="wm-seats-grid" id="wmWaitingSeats">
+            {% for p in players %}
+            <div class="wm-seat">
+                <span class="wm-seat-dot t{{ p.player_index }}"></span>
+                <strong>{{ p.user.username }}</strong>
+                <span>{% if p.user_id == room.created_by_id %}👑 Host{% else %}✅ Ready{% endif %}</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="wm-wait-actions">
+            {% if is_host %}
+            <form method="post" action="{% url 'worms_start' room.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="fill_bots" value="1">
+                <button type="submit" class="wm-primary-btn full"><i class="fas fa-play"></i> Start Match (Fill Open Seats with AI)</button>
+            </form>
+            {% if players|length >= 2 %}
+            <form method="post" action="{% url 'worms_start' room.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="fill_bots" value="0">
+                <button type="submit" class="wm-secondary-btn full"><i class="fas fa-users"></i> Start with Online Humans Only ({{ players|length }})</button>
+            </form>
+            {% endif %}
+            {% else %}
+            <div class="wm-wait-note"><i class="fas fa-spinner fa-spin"></i> Waiting for host to start the battle…</div>
+            {% endif %}
+        </div>
+    </section>
+    {% else %}
+    <!-- Team Health Bars HUD -->
+    <section class="wm-teams-hud" id="wmTeamsHud"></section>
+
+    <!-- Main 2D Side-View Destructible Canvas -->
+    <main class="wm-stage-wrap">
+        <div class="wm-canvas-shell">
+            <canvas id="wormsCanvas" width="1280" height="680"></canvas>
+            <div class="wm-toast" id="wmToast" aria-live="polite"></div>
+
+            <!-- Victory Modal -->
+            <div class="wm-modal" id="wmOverModal" aria-hidden="true">
+                <div class="wm-modal-card">
+                    <div class="wm-trophy">🏆</div>
+                    <h2 id="wmOverTitle"></h2>
+                    <div class="wm-stats-board" id="wmOverBoard"></div>
+                    <div class="wm-modal-btns">
+                        <button type="button" class="wm-primary-btn" id="wmRematchBtn"><i class="fas fa-redo-alt"></i> Rematch</button>
+                        <a href="{% url 'worms_lobby' %}" class="wm-secondary-btn"><i class="fas fa-door-open"></i> Lobby</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    {% if is_spectator %}
+    <footer class="wm-controls-dock" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;align-items:center;gap:8px;font-weight:800;color:#fecaca;">
+            <span style="width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 10px #ef4444;display:inline-block;"></span>
+            <span>{% if current_lang == 'ar' %}وضع المشاهدة المباشرة — Live Spectator{% else %}LIVE Spectator Mode{% endif %}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" class="wm-ctrl-btn wm-cheer-btn" data-cheer="🔥">🔥</button>
+            <button type="button" class="wm-ctrl-btn wm-cheer-btn" data-cheer="👏">👏</button>
+            <button type="button" class="wm-ctrl-btn wm-cheer-btn" data-cheer="😂">😂</button>
+            <button type="button" class="wm-ctrl-btn wm-cheer-btn" data-cheer="👑">👑</button>
+            <a href="{% url 'live_streams_hub' %}" class="wm-secondary-btn" style="padding:6px 12px;font-size:0.8rem;">📺 {% if current_lang == 'ar' %}بثوث أخرى{% else %}Other Streams{% endif %}</a>
+        </div>
+    </footer>
+    {% else %}
+    <!-- Weapon Arsenal + Movement & Power Controls Dock -->
+    <footer class="wm-controls-dock">
+        <!-- 6 Distinct Color-Coded Weapons Bar + Live Weapon Info Strip -->
+        <div class="wm-weapons-bar" id="wmWeaponsBar">
+            <button type="button" class="wm-wpn wpn-bazooka active" data-weapon="bazooka">
+                <span class="wpn-ico">🚀</span>
+                <span class="wpn-meta"><strong>{% if current_lang == 'ar' %}بازوكا{% else %}Bazooka{% endif %}</strong><small>{% if current_lang == 'ar' %}صاروخ · رياح · 45{% else %}Rocket · Wind · 45{% endif %}</small></span>
+                <em data-ammo="bazooka">∞</em>
+            </button>
+            <button type="button" class="wm-wpn wpn-grenade" data-weapon="grenade">
+                <span class="wpn-ico">💣</span>
+                <span class="wpn-meta"><strong>{% if current_lang == 'ar' %}قنبلة{% else %}Grenade{% endif %}</strong><small>{% if current_lang == 'ar' %}ترتدّ · بدون رياح · 50{% else %}Bouncy · No Wind · 50{% endif %}</small></span>
+                <em data-ammo="grenade">∞</em>
+            </button>
+            <button type="button" class="wm-wpn wpn-dynamite" data-weapon="dynamite">
+                <span class="wpn-ico">🧨</span>
+                <span class="wpn-meta"><strong>{% if current_lang == 'ar' %}ديناميت{% else %}Dynamite{% endif %}</strong><small>{% if current_lang == 'ar' %}انفجار ضخم · 75{% else %}Mega Blast · 75{% endif %}</small></span>
+                <em data-ammo="dynamite">2</em>
+            </button>
+            <button type="button" class="wm-wpn wpn-shotgun" data-weapon="shotgun">
+                <span class="wpn-ico">🔫</span>
+                <span class="wpn-meta"><strong>{% if current_lang == 'ar' %}شوتغن{% else %}Shotgun{% endif %}</strong><small>{% if current_lang == 'ar' %}طلقتان دقيقتان · 2×25{% else %}2x Sniper Shots{% endif %}</small></span>
+                <em data-ammo="shotgun">4</em>
+            </button>
+            <button type="button" class="wm-wpn wpn-airstrike" data-weapon="airstrike">
+                <span class="wpn-ico">✈️</span>
+                <span class="wpn-meta"><strong>{% if current_lang == 'ar' %}ضربة جوية{% else %}Air Strike{% endif %}</strong><small>{% if current_lang == 'ar' %}5 صواريخ من السماء{% else %}5 Sky Missiles{% endif %}</small></span>
+                <em data-ammo="airstrike">1</em>
+            </button>
+            <button type="button" class="wm-wpn wpn-bat" data-weapon="bat">
+                <span class="wpn-ico">🏏</span>
+                <span class="wpn-meta"><strong>{% if current_lang == 'ar' %}مضرب{% else %}Bat{% endif %}</strong><small>{% if current_lang == 'ar' %}قذف قوي للماء · 30{% else %}Knockback · 30{% endif %}</small></span>
+                <em data-ammo="bat">3</em>
+            </button>
+        </div>
+
+        <!-- Movement + Power Charge + Fire -->
+        <div class="wm-action-row">
+            <div class="wm-move-btns">
+                <button type="button" class="wm-ctrl-btn" id="wmLeftBtn" title="Move Left (A / ←)"><i class="fas fa-arrow-left"></i></button>
+                <button type="button" class="wm-ctrl-btn" id="wmRightBtn" title="Move Right (D / →)"><i class="fas fa-arrow-right"></i></button>
+                <button type="button" class="wm-ctrl-btn" id="wmJumpBtn" title="Jump (W / ↑)"><i class="fas fa-arrow-up"></i> Jump</button>
+                <button type="button" class="wm-ctrl-btn" id="wmFlipBtn" title="Backflip (Backspace)">↩ Flip</button>
+            </div>
+
+            <div class="wm-power-wrap">
+                <div class="wm-power-top">
+                    <span id="wmTurnHint">Aim with mouse/touch · Hold Space or FIRE to charge!</span>
+                    <strong id="wmPowerPct">0%</strong>
+                </div>
+                <div class="wm-power-track">
+                    <div class="wm-power-fill" id="wmPowerFill"></div>
+                </div>
+            </div>
+
+            <button type="button" class="wm-fire-btn" id="wmFireBtn">
+                <i class="fas fa-crosshairs"></i> <span>FIRE</span>
+            </button>
+        </div>
+    </footer>
+    {% endif %}
+    {% endif %}
+</div>
+
+<script src="{% static 'games/worms.js' %}?v=5"></script>
+{% if room.status == 'playing' %}
+<script>window.GAME_INTRO_TYPE = 'worms';</script>
+<script src="{% static 'games/game_intro_video.js' %}?v=1"></script>
+{% endif %}
+{% endblock %}

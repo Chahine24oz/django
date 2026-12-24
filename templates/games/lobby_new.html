@@ -1,0 +1,1667 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+
+{% block title %}{% trans 'Game Lobby' %} - CoffeDZ{% endblock %}
+{% block main_class %}full-bleed-main{% endblock %}
+
+{% block content %}
+<div class="ludo-lobby">
+    <header class="lobby-header">
+        <div class="lobby-brand">
+            <div class="lobby-crest" aria-hidden="true">
+                <span class="crest-q r"></span>
+                <span class="crest-q g"></span>
+                <span class="crest-q b"></span>
+                <span class="crest-q y"></span>
+                <i class="fas fa-crown"></i>
+            </div>
+            <div>
+                <p class="eyebrow">COFFEDZ GAMES</p>
+                <h1>{% if current_lang == 'ar' %}صالة ألعاب CoffeDZ{% elif current_lang == 'fr' %}Salon de Jeux CoffeDZ{% else %}CoffeDZ Arcade{% endif %}</h1>
+            </div>
+        </div>
+        <a class="back-link" href="{% url 'home' %}">
+            <i class="fas fa-arrow-left"></i>
+            <span>{% if current_lang == 'ar' %}العودة للرئيسية{% else %}{% trans 'Back' %}{% endif %}</span>
+        </a>
+    </header>
+
+    <!-- Organized Games Catalog Section -->
+    <section class="arcade-catalog-section">
+        <div class="catalog-toolbar">
+            <div class="catalog-heading">
+                <h2><i class="fas fa-gamepad"></i> {% if current_lang == 'ar' %}قائمة الألعاب المختارة{% elif current_lang == 'fr' %}Catalogue des jeux{% else %}Games Catalog{% endif %} <span class="catalog-count-pill">6</span></h2>
+                <span class="catalog-sub">{% if current_lang == 'ar' %}اختر لعبتك المفضلة وابدأ اللعب فوراً — أونلاين عبر WebSockets أو أوفلاين بدون إنترنت{% elif current_lang == 'fr' %}Choisissez votre jeu et jouez instantanément — en ligne (WebSockets) ou hors ligne{% else %}Pick a game and jump straight in — real-time online multiplayer or offline play{% endif %}</span>
+            </div>
+            <div class="catalog-filters" role="tablist" aria-label="Game categories">
+                <button type="button" class="cat-pill active" data-cat="all">
+                    <i class="fas fa-th-large"></i>
+                    <span>{% if current_lang == 'ar' %}الكل{% elif current_lang == 'fr' %}Tous{% else %}All{% endif %}</span>
+                </button>
+                <button type="button" class="cat-pill" data-cat="online">
+                    <i class="fas fa-bolt"></i>
+                    <span>{% if current_lang == 'ar' %}أونلاين وجماعية{% elif current_lang == 'fr' %}En ligne{% else %}Online Multiplayer{% endif %}</span>
+                </button>
+                <button type="button" class="cat-pill" data-cat="board">
+                    <i class="fas fa-chess-knight"></i>
+                    <span>{% if current_lang == 'ar' %}لوحية وذكاء{% elif current_lang == 'fr' %}Plateau &amp; Stratégie{% else %}Board &amp; Strategy{% endif %}</span>
+                </button>
+                <button type="button" class="cat-pill" data-cat="arcade">
+                    <i class="fas fa-table-tennis-paddle-ball"></i>
+                    <span>{% if current_lang == 'ar' %}رياضة وأركيد{% elif current_lang == 'fr' %}Sports &amp; Arcade{% else %}Sports &amp; Arcade{% endif %}</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="games-catalog-grid" id="gamesCatalogGrid">
+            <!-- Game Card: Five-Card Draw Poker 2D -->
+            <article class="game-showcase-card featured-card poker2d-card" data-categories="online board">
+                <div class="game-card-banner has-cover">
+                    <img src="{% static 'games/covers/poker.jpg' %}" class="game-cover-img" alt="Five-Card Draw Poker 2D" loading="lazy">
+                    <div class="game-cover-scrim"></div>
+                    <div class="game-card-badges">
+                        <span class="g-badge gold">NEW · 32 CARDS</span>
+                        <span class="g-badge">{% if current_lang == 'ar' %}2–5 لاعبين{% elif current_lang == 'fr' %}2–5 Joueurs{% else %}2–5 Players{% endif %}</span>
+                        <span class="g-badge green">{% if current_lang == 'ar' %}أونلاين + AI{% elif current_lang == 'fr' %}En ligne + IA{% else %}Online + AI{% endif %}</span>
+                    </div>
+                </div>
+                <div class="game-card-body">
+                    <h3>{% if current_lang == 'ar' %}بوكر السحب 2D · Five-Card Draw{% elif current_lang == 'fr' %}Poker 5 Cartes 2D · Five-Card Draw{% else %}Five-Card Draw Poker 2D{% endif %}</h3>
+                    <p>{% if current_lang == 'ar' %}لعبة البوكر بـ 32 ورقة (7 إلى A)، جولتا مراهنة ومرحلة تبديل (0–3 أوراق)، أوراق واضحة وغرف أونلاين مثل لودو!{% elif current_lang == 'fr' %}Poker à 32 cartes (7 à A), 2 tours de mises, échange de 0 à 3 cartes et salons en ligne !{% else %}32-card French Poker (7 to A), 2 betting rounds, 0–3 card draw &amp; online rooms!{% endif %}</p>
+                    <div class="game-card-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <a href="{% url 'poker_game' %}" class="game-cta gold-cta" style="flex:1;">
+                            <i class="fas fa-play"></i>
+                            <span>{% if current_lang == 'ar' %}العب ضد AI{% elif current_lang == 'fr' %}Jouer vs IA{% else %}Play vs AI{% endif %}</span>
+                        </a>
+                        <form method="post" action="{% url 'create_room' %}" style="flex:1;display:flex;">
+                            {% csrf_token %}
+                            <input type="hidden" name="game_type" value="poker">
+                            <input type="hidden" name="mode" value="online">
+                            <input type="hidden" name="max_players" value="5">
+                            <button type="submit" class="game-cta ghost-cta" style="width:100%;">
+                                <i class="fas fa-globe"></i>
+                                <span>{% if current_lang == 'ar' %}غرفة أونلاين{% elif current_lang == 'fr' %}Salon en ligne{% else %}Online Room{% endif %}</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Game Card: Dominoes Café -->
+            <article class="game-showcase-card featured-card domino3d-card" data-categories="online board">
+                <div class="game-card-banner has-cover">
+                    <img src="{% static 'games/covers/domino.jpg' %}" class="game-cover-img" alt="Dominoes Café Pro 2D" loading="lazy">
+                    <div class="game-cover-scrim"></div>
+                    <div class="game-card-badges">
+                        <span class="g-badge gold">NEW · PRO 2D</span>
+                        <span class="g-badge">{% if current_lang == 'ar' %}1–4 لاعبين{% elif current_lang == 'fr' %}1–4 Joueurs{% else %}1–4 Players{% endif %}</span>
+                        <span class="g-badge green">{% if current_lang == 'ar' %}أونلاين + AI{% elif current_lang == 'fr' %}En ligne + IA{% else %}Online + AI{% endif %}</span>
+                    </div>
+                </div>
+                <div class="game-card-body">
+                    <h3>{% if current_lang == 'ar' %}دومينو المقهى الجزائري Pro 2D · Dominoes Café{% elif current_lang == 'fr' %}Dominos Café Algérien Pro 2D{% else %}Dominoes Café Pro 2D{% endif %}</h3>
+                    <p>{% if current_lang == 'ar' %}طاولة زليج وخشب فاخرة، 28 حجراً كلاسيكياً، لعب أونلاين مع الأصدقاء عبر الغرف أو ضد ذكاء اصطناعي بـ 3 مستويات!{% elif current_lang == 'fr' %}Table zellige &amp; bois pro, 28 dominos classiques, salons en ligne ou IA à 3 niveaux !{% else %}Zellige &amp; walnut café table, 28 classic tiles, online rooms with friends or 3-level AI!{% endif %}</p>
+                    <div class="game-card-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <a href="{% url 'domino3d_game' %}" class="game-cta gold-cta" style="flex:1;">
+                            <i class="fas fa-play"></i>
+                            <span>{% if current_lang == 'ar' %}العب ضد AI{% elif current_lang == 'fr' %}Jouer vs IA{% else %}Play vs AI{% endif %}</span>
+                        </a>
+                        <form method="post" action="{% url 'create_room' %}" style="flex:1;display:flex;">
+                            {% csrf_token %}
+                            <input type="hidden" name="game_type" value="domino">
+                            <input type="hidden" name="mode" value="online">
+                            <input type="hidden" name="max_players" value="4">
+                            <button type="submit" class="game-cta ghost-cta" style="width:100%;">
+                                <i class="fas fa-globe"></i>
+                                <span>{% if current_lang == 'ar' %}غرفة أونلاين{% elif current_lang == 'fr' %}Salon en ligne{% else %}Online Room{% endif %}</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Game Card 0 (NEW Flagship): CoffeDZ LUDO 3D Floating Island -->
+            <article class="game-showcase-card featured-card ludo3d-card" data-categories="board">
+                <div class="game-card-banner ludo3d-banner has-cover">
+                    <img src="{% static 'games/covers/ludo_island.jpg' %}" class="game-cover-img" alt="CoffeDZ LUDO 3D Floating Island" loading="lazy">
+                    <div class="game-cover-scrim"></div>
+                    <div class="game-card-badges">
+                        <span class="g-badge gold">NEW · 3D ISLAND</span>
+                        <span class="g-badge">{% if current_lang == 'ar' %}16 شخصية كوميدية{% elif current_lang == 'fr' %}16 Persos 3D{% else %}16 3D Characters{% endif %}</span>
+                        <span class="g-badge green">{% if current_lang == 'ar' %}سينمائي 60fps{% else %}Cinematic 60fps{% endif %}</span>
+                    </div>
+                </div>
+                <div class="game-card-body">
+                    <h3>{% if current_lang == 'ar' %}لودو الجزيرة العائمة 3D · CoffeDZ LUDO 3D{% elif current_lang == 'fr' %}CoffeDZ LUDO 3D · Île Flottante{% else %}CoffeDZ LUDO 3D · Floating Island{% endif %}</h3>
+                    <p>{% if current_lang == 'ar' %}جزيرة خيالية عائمة في السماء بـ 16 شخصية كرتونية فريدة (النائم، مدمن الهاتف، الجالس، الرياضي)، قفز باليستي، لقطة بويكا السينمائية عند القتل ومؤثرات صوتية وبصرية احترافية!{% elif current_lang == 'fr' %}Île flottante 3D avec 16 personnages cartoon uniques, sauts réalistes, KO cinématique style Boyka et effets audio/visuels pro !{% else %}Floating 3D sky island with 16 unique cartoon characters, ballistic hops, Boyka-style cinematic knockouts, smart bots &amp; pro audio/visual FX!{% endif %}</p>
+                    <div class="game-card-actions">
+                        <a href="{% url 'ludo3d_preview' %}" class="game-cta ludo3d-cta">
+                            <i class="fas fa-play"></i>
+                            <span>{% if current_lang == 'ar' %}العب LUDO 3D الآن{% elif current_lang == 'fr' %}Jouer à LUDO 3D{% else %}Play LUDO 3D Now{% endif %}</span>
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Game Card 1 (Featured): Royal Ludo 3D -->
+            <article class="game-showcase-card featured-card ludo-card" data-categories="online board">
+                <div class="game-card-banner ludo-banner has-cover">
+                    <img src="{% static 'games/covers/ludo_royal.jpg' %}" class="game-cover-img" alt="Royal Ludo 3D" loading="lazy">
+                    <div class="game-cover-scrim"></div>
+                    <div class="game-card-badges">
+                        <span class="g-badge gold">3D · WS</span>
+                        <span class="g-badge">{% if current_lang == 'ar' %}1–4 لاعبين{% elif current_lang == 'fr' %}1–4 joueurs{% else %}1–4 Players{% endif %}</span>
+                        <span class="g-badge green">{% if current_lang == 'ar' %}أونلاين + أوفلاين{% elif current_lang == 'fr' %}En ligne &amp; Hors ligne{% else %}Online &amp; Offline{% endif %}</span>
+                    </div>
+                </div>
+                <div class="game-card-body">
+                    <h3>{% if current_lang == 'ar' %}لودو الملكي 3D · Royal Ludo{% elif current_lang == 'fr' %}Royal Ludo 3D{% else %}Royal Ludo 3D{% endif %}</h3>
+                    <p>{% if current_lang == 'ar' %}طاولة 3D فخمة، بيادق كرتونية حيّة، ضربات إقصاء حقيقية على الرقعة، ذكاء اصطناعي ذكي، ومزامنة فورية عبر WebSockets مع محادثة اللاعبين!{% elif current_lang == 'fr' %}Plateau 3D, pions expressifs, IA intelligente, synchronisation temps réel WebSockets et chat en direct !{% else %}3D tabletop, expressive cartoon pawns, physical knockout animations, smart AI bots, local pass &amp; play, and real-time WebSocket multiplayer!{% endif %}</p>
+                    <div class="game-card-actions">
+                        <form method="post" action="{% url 'create_room' %}" style="flex:1;display:flex;">
+                            {% csrf_token %}
+                            <input type="hidden" name="game_type" value="ludo">
+                            <input type="hidden" name="mode" value="vs_ai">
+                            <input type="hidden" name="max_players" value="4">
+                            <input type="hidden" name="ai_level" value="medium">
+                            <input type="hidden" name="player_color" value="0">
+                            <button type="submit" class="game-cta gold-cta">
+                                <i class="fas fa-bolt"></i>
+                                <span>{% if current_lang == 'ar' %}لعب سريع ضد AI{% elif current_lang == 'fr' %}Partie rapide IA{% else %}Quick Play vs AI{% endif %}</span>
+                            </button>
+                        </form>
+                        <form method="post" action="{% url 'create_room' %}" style="flex:1;display:flex;">
+                            {% csrf_token %}
+                            <input type="hidden" name="game_type" value="ludo">
+                            <input type="hidden" name="mode" value="online">
+                            <input type="hidden" name="max_players" value="4">
+                            <button type="submit" class="game-cta ghost-cta" style="width:100%;">
+                                <i class="fas fa-globe"></i>
+                                <span>{% if current_lang == 'ar' %}غرفة أونلاين{% elif current_lang == 'fr' %}Salon en ligne{% else %}Online Room{% endif %}</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Game Card 2 (Featured): CoffeDZ Worms Online -->
+            <article class="game-showcase-card featured-card worms-card" data-categories="online arcade">
+                <div class="game-card-banner worms-banner has-cover">
+                    <img src="{% static 'games/covers/worms.jpg' %}" class="game-cover-img" alt="CoffeDZ Worms Artillery 2D" loading="lazy">
+                    <div class="game-cover-scrim"></div>
+                    <div class="game-card-badges">
+                        <span class="g-badge gold">ONLINE WS</span>
+                        <span class="g-badge">{% if current_lang == 'ar' %}2–4 لاعبين · دودتان/فريق{% else %}2–4P · 2 Worms/Team{% endif %}</span>
+                        <span class="g-badge green">{% if current_lang == 'ar' %}تضاريس قابلة للتدمير{% else %}Destructible Map{% endif %}</span>
+                    </div>
+                </div>
+                <div class="game-card-body">
+                    <h3>{% if current_lang == 'ar' %}ديدان CoffeDZ · Worms Artillery 2D{% elif current_lang == 'fr' %}CoffeDZ Worms · Artillerie 2D{% else %}CoffeDZ Worms · Online Artillery{% endif %}</h3>
+                    <p>{% if current_lang == 'ar' %}معارك مدفعية كرتونية لـ 4 لاعبين أونلاين! تضاريس وعرة قابلة للتدمير الحقيقي، رياح وجاذبية، 6 أسلحة كلاسيكية و4 خرائط مصممة بإتقان!{% elif current_lang == 'fr' %}Artillerie cartoon 2 à 4 joueurs en ligne ! Terrain destructible, vent, gravité, 6 armes classiques et 4 cartes !{% else %}Classic 2D cartoon artillery for up to 4 online players! Real cratering terrain, wind &amp; gravity, 6 iconic weapons, 4 themed maps &amp; WebSocket sync!{% endif %}</p>
+                    <div class="game-card-actions">
+                        <a href="{% url 'worms_lobby' %}" class="game-cta worms-cta">
+                            <i class="fas fa-crosshairs"></i>
+                            <span>{% if current_lang == 'ar' %}ادخل معركة Worms{% elif current_lang == 'fr' %}Jouer à Worms{% else %}Play CoffeDZ Worms{% endif %}</span>
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Game Card 3: Royal Chess 2D -->
+            <article class="game-showcase-card chess-card" data-categories="online board">
+                <div class="game-card-banner chess-banner has-cover">
+                    <img src="{% static 'games/covers/chess.jpg' %}" class="game-cover-img" alt="Royal Chess 2D" loading="lazy">
+                    <div class="game-cover-scrim"></div>
+                    <div class="game-card-badges">
+                        <span class="g-badge gold">2D PRO ♔</span>
+                        <span class="g-badge">{% if current_lang == 'ar' %}أونلاين + AI{% elif current_lang == 'fr' %}En ligne + IA{% else %}Online + AI{% endif %}</span>
+                        <span class="g-badge green">FIDE PRO</span>
+                    </div>
+                </div>
+                <div class="game-card-body">
+                    <h3>{% if current_lang == 'ar' %}الشطرنج الملكي 2D · Royal Chess{% elif current_lang == 'fr' %}Échecs Royaux 2D{% else %}Royal Chess 2D{% endif %}</h3>
+                    <p>{% if current_lang == 'ar' %}رقعة 2D فخمة بـ 4 تصاميم، قوانين FIDE كاملة، محرك ذكاء اصطناعي، وغرف أونلاين للتحدي مع الأصدقاء!{% elif current_lang == 'fr' %}Plateau 2D de luxe, règles FIDE complètes, IA et salons en ligne !{% else %}Luxury 2D board, full FIDE rules, smart AI &amp; online rooms!{% endif %}</p>
+                    <div class="game-card-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <a href="{% url 'chess_game' %}" class="game-cta gold-cta" style="flex:1;">
+                            <i class="fas fa-play"></i>
+                            <span>{% if current_lang == 'ar' %}العب ضد AI{% elif current_lang == 'fr' %}Jouer vs IA{% else %}Play vs AI{% endif %}</span>
+                        </a>
+                        <form method="post" action="{% url 'create_room' %}" style="flex:1;display:flex;">
+                            {% csrf_token %}
+                            <input type="hidden" name="game_type" value="chess">
+                            <input type="hidden" name="mode" value="online">
+                            <input type="hidden" name="max_players" value="2">
+                            <button type="submit" class="game-cta ghost-cta" style="width:100%;">
+                                <i class="fas fa-globe"></i>
+                                <span>{% if current_lang == 'ar' %}غرفة أونلاين{% elif current_lang == 'fr' %}Salon en ligne{% else %}Online Room{% endif %}</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Game Card 4: Royal 8-Ball Billiards 2D -->
+            <article class="game-showcase-card billiards-card" data-categories="online arcade">
+                <div class="game-card-banner billiards-banner has-cover">
+                    <img src="{% static 'games/covers/billiards.jpg' %}" class="game-cover-img" alt="Royal 8-Ball Billiards 2D" loading="lazy">
+                    <div class="game-cover-scrim"></div>
+                    <div class="game-card-badges">
+                        <span class="g-badge gold">8-BALL 🎱</span>
+                        <span class="g-badge">{% if current_lang == 'ar' %}أونلاين + AI{% elif current_lang == 'fr' %}En ligne + IA{% else %}Online + AI{% endif %}</span>
+                        <span class="g-badge green">60fps PRO</span>
+                    </div>
+                </div>
+                <div class="game-card-body">
+                    <h3>{% if current_lang == 'ar' %}البلياردو الملكي 2D · Royal 8-Ball{% elif current_lang == 'fr' %}Billard Royal 8-Ball 2D{% else %}Royal 8-Ball Billiards 2D{% endif %}</h3>
+                    <p>{% if current_lang == 'ar' %}فيزياء تصادم فائقة الدقة، تحكم بالدوران، ذكاء اصطناعي بـ 3 مستويات، وغرف أونلاين لتحدي الأصدقاء!{% elif current_lang == 'fr' %}Physique 2D ultra-précise, effets (Spin), IA 3 niveaux et salons en ligne !{% else %}60fps 8-Ball physics, cue-ball spin, 3-level AI &amp; online challenge rooms!{% endif %}</p>
+                    <div class="game-card-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <a href="{% url 'billiards_game' %}" class="game-cta billiards-cta" style="flex:1;">
+                            <i class="fas fa-play"></i>
+                            <span>{% if current_lang == 'ar' %}العب ضد AI{% elif current_lang == 'fr' %}Jouer vs IA{% else %}Play vs AI{% endif %}</span>
+                        </a>
+                        <form method="post" action="{% url 'create_room' %}" style="flex:1;display:flex;">
+                            {% csrf_token %}
+                            <input type="hidden" name="game_type" value="billiards">
+                            <input type="hidden" name="mode" value="online">
+                            <input type="hidden" name="max_players" value="2">
+                            <button type="submit" class="game-cta ghost-cta" style="width:100%;">
+                                <i class="fas fa-globe"></i>
+                                <span>{% if current_lang == 'ar' %}غرفة أونلاين{% elif current_lang == 'fr' %}Salon en ligne{% else %}Online Room{% endif %}</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Game Card 5: Neon Ping Pong -->
+            <article class="game-showcase-card pong-card" data-categories="online arcade">
+                <div class="game-card-banner pong-banner has-cover">
+                    <img src="{% static 'games/covers/pingpong.jpg' %}" class="game-cover-img" alt="Neon Ping Pong Arena" loading="lazy">
+                    <div class="game-cover-scrim"></div>
+                    <div class="game-card-badges">
+                        <span class="g-badge cyan">ARCADE ⚡</span>
+                        <span class="g-badge">{% if current_lang == 'ar' %}أونلاين + بوت{% elif current_lang == 'fr' %}En ligne + Bot{% else %}Online + Bot{% endif %}</span>
+                        <span class="g-badge green">60fps</span>
+                    </div>
+                </div>
+                <div class="game-card-body">
+                    <h3>{% if current_lang == 'ar' %}بينغ بونغ النيون · Neon Ping Pong{% elif current_lang == 'fr' %}Neon Ping Pong{% else %}Neon Ping Pong Arena{% endif %}</h3>
+                    <p>{% if current_lang == 'ar' %}مباريات سريعة بفيزياء دوران حقيقية، ضربات SMASH نارية، بوت ذكي، وغرف تحدي أونلاين!{% elif current_lang == 'fr' %}Matchs rapides avec effets, SMASH enflammés, IA et salons en ligne !{% else %}60fps table tennis with spin, SMASH shots, smart AI &amp; online rooms!{% endif %}</p>
+                    <div class="game-card-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <a href="{% url 'pingpong_game' %}" class="game-cta pong-cta" style="flex:1;">
+                            <i class="fas fa-play"></i>
+                            <span>{% if current_lang == 'ar' %}العب ضد AI{% elif current_lang == 'fr' %}Jouer vs IA{% else %}Play vs AI{% endif %}</span>
+                        </a>
+                        <form method="post" action="{% url 'create_room' %}" style="flex:1;display:flex;">
+                            {% csrf_token %}
+                            <input type="hidden" name="game_type" value="pingpong">
+                            <input type="hidden" name="mode" value="online">
+                            <input type="hidden" name="max_players" value="2">
+                            <button type="submit" class="game-cta ghost-cta" style="width:100%;">
+                                <i class="fas fa-globe"></i>
+                                <span>{% if current_lang == 'ar' %}غرفة أونلاين{% elif current_lang == 'fr' %}Salon en ligne{% else %}Online Room{% endif %}</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- Live Online Rooms & Quick Friends Challenge -->
+    <div class="arena-section-divider" id="ludoArenaSection">
+        <h2><i class="fas fa-door-open"></i> {% if current_lang == 'ar' %}الغرف المفتوحة وتحدي الأصدقاء{% elif current_lang == 'fr' %}Salons ouverts &amp; Défis{% else %}Open Rooms &amp; Friend Challenges{% endif %}</h2>
+    </div>
+
+    <div class="lobby-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+
+        <!-- Open Online Rooms -->
+        <section class="lobby-card rooms-card">
+            <div class="section-heading">
+                <h2><i class="fas fa-door-open"></i> {% if current_lang == 'ar' %}الغرف المفتوحة{% else %}{% trans 'Open rooms' %}{% endif %}</h2>
+                <span class="count-badge">{{ waiting_rooms|length }}</span>
+            </div>
+
+            <div class="room-list">
+                {% for room in waiting_rooms %}
+                <article class="room-row">
+                    <div class="room-mark"><i class="fas fa-chess-pawn"></i></div>
+                    <div class="room-copy">
+                        <strong>{{ room.name }}</strong>
+                        <span>{{ room.created_by.username }} · {{ room.players.count }}/{{ room.max_players }}</span>
+                    </div>
+                    <a class="join-btn" href="{% url 'game_room' room.id %}">{% trans 'Join' %}</a>
+                </article>
+                {% empty %}
+                <div class="lobby-empty">
+                    <div class="empty-dice">🎲</div>
+                    <p>{% if current_lang == 'ar' %}لا توجد غرف أونلاين مفتوحة حالياً. ابدأ مباراة ضد الذكاء الاصطناعي أو أنشئ غرفة جديدة!{% else %}{% trans 'No open rooms yet. Start a solo AI match or create a new room!' %}{% endif %}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Sidebar: My Games & Friends -->
+        <aside class="lobby-card side-card">
+            <div class="section-heading">
+                <h2><i class="fas fa-history"></i> {% if current_lang == 'ar' %}مبارياتي{% else %}{% trans 'My games' %}{% endif %}</h2>
+            </div>
+            <div class="room-list compact">
+                {% for room in my_games|slice:":7" %}
+                <a class="mini-room" href="{% url 'game_room' room.id %}">
+                    <span class="status-dot {{ room.status }}"></span>
+                    <span class="mini-room-copy">
+                        <strong>{{ room.name }}</strong>
+                        <small>{{ room.get_status_display }}</small>
+                    </span>
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% empty %}
+                <p class="side-empty">{% if current_lang == 'ar' %}ستظهر مبارياتك هنا.{% else %}{% trans 'Your matches will appear here.' %}{% endif %}</p>
+                {% endfor %}
+            </div>
+
+            <div class="section-heading" style="margin-top:22px;">
+                <h2><i class="fas fa-user-friends"></i> {% if current_lang == 'ar' %}تحدي سريع للأصدقاء{% elif current_lang == 'fr' %}Défier un ami{% else %}Quick Challenge Friends{% endif %}</h2>
+            </div>
+            <div class="friends-list">
+                {% for item in friends_list|slice:":8" %}
+                <form method="post" action="{% url 'challenge_friend' %}" class="friend-row" style="justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                    {% csrf_token %}
+                    <input type="hidden" name="friend_id" value="{{ item.user.id }}">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <div class="friend-avatar">{{ item.user.username.0|upper }}</div>
+                        <strong>{{ item.user.username }}</strong>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:5px;">
+                        <select name="game_type" style="background:#0f172a;color:#e2e8f0;border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:4px 6px;font-size:0.74rem;">
+                            <option value="domino">Domino</option>
+                            <option value="poker">Poker</option>
+                            <option value="ludo">Ludo</option>
+                            <option value="chess">Chess</option>
+                            <option value="billiards">Billiards</option>
+                            <option value="pingpong">Ping-Pong</option>
+                            <option value="worms">Worms</option>
+                        </select>
+                        <button type="submit" style="background:linear-gradient(135deg,#fbbf24,#d97706);color:#1c1306;border:none;border-radius:8px;padding:5px 9px;font-size:0.74rem;font-weight:800;cursor:pointer;">
+                            {% if current_lang == 'ar' %}تحدي{% elif current_lang == 'fr' %}Défier{% else %}Challenge{% endif %}
+                        </button>
+                    </div>
+                </form>
+                {% empty %}
+                <p class="side-empty">{% if current_lang == 'ar' %}أضف أصدقاء لدعوتهم إلى غرف اللعب.{% else %}{% trans 'Add friends and invite them to your room.' %}{% endif %}</p>
+                {% endfor %}
+            </div>
+        </aside>
+    </div>
+</div>
+
+<style>
+.ludo-lobby {
+    min-height: calc(100vh - 68px);
+    padding: 32px 24px 64px;
+    background:
+        radial-gradient(circle at 12% 16%, rgba(230, 57, 70, 0.14), transparent 28%),
+        radial-gradient(circle at 88% 18%, rgba(34, 160, 107, 0.14), transparent 30%),
+        radial-gradient(circle at 75% 88%, rgba(245, 183, 0, 0.12), transparent 30%),
+        linear-gradient(155deg, #111626 0%, #182038 55%, #0f1629 100%);
+    color: #f8f5ef;
+}
+
+.lobby-header {
+    max-width: 1260px;
+    margin: 0 auto 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.lobby-brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.lobby-crest {
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    position: relative;
+    border: 3px solid #f4c152;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+    transform: rotate(-4deg);
+}
+
+.crest-q.r { background: #e63946; }
+.crest-q.g { background: #22a06b; }
+.crest-q.b { background: #2563eb; }
+.crest-q.y { background: #f5b700; }
+
+.lobby-crest i {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 1.45rem;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+.eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    font-weight: 800;
+    color: #f4c152;
+    margin: 0 0 2px;
+}
+
+.lobby-header h1 {
+    margin: 0;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    color: #fff;
+}
+
+.lobby-header h1::after {
+    display: none;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.72rem 1.15rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.back-link:hover {
+    background: rgba(244, 193, 82, 0.2);
+    border-color: rgba(244, 193, 82, 0.5);
+    transform: translateY(-2px);
+}
+
+.lobby-grid {
+    max-width: 1260px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(340px, 1.15fr) 1fr 290px;
+    gap: 20px;
+    align-items: start;
+}
+
+.lumina-featured-banner {
+    max-width: 1260px;
+    margin: 0 auto 22px;
+    padding: 20px 24px;
+    border-radius: 24px;
+    background:
+        radial-gradient(circle at 12% 30%, rgba(34, 211, 238, 0.22), transparent 40%),
+        radial-gradient(circle at 86% 70%, rgba(232, 121, 249, 0.2), transparent 42%),
+        linear-gradient(135deg, rgba(14, 22, 46, 0.94), rgba(22, 18, 48, 0.94));
+    border: 1.5px solid rgba(34, 211, 238, 0.36);
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.42), 0 0 36px rgba(34, 211, 238, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.lumina-banner-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1;
+    min-width: 260px;
+}
+
+.lumina-banner-orb {
+    width: 62px;
+    height: 62px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #22d3ee, #a855f7 55%, #f5c451);
+    color: #fff;
+    font-size: 1.75rem;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 0 28px rgba(34, 211, 238, 0.48);
+}
+
+.new-game-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #67e8f9;
+    margin-bottom: 3px;
+}
+
+.lumina-featured-banner h2 {
+    margin: 0 0 4px;
+    font-size: 1.32rem;
+    color: #fff;
+}
+
+.lumina-featured-banner p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: rgba(248, 250, 252, 0.75);
+    line-height: 1.48;
+}
+
+.lumina-play-cta {
+    padding: 0.88rem 1.45rem;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #22d3ee, #7c3aed);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 0.96rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    box-shadow: 0 10px 28px rgba(34, 211, 238, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
+}
+
+.lumina-play-cta:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 14px 36px rgba(34, 211, 238, 0.5);
+}
+
+.launcher-card,
+.lobby-card {
+    background: rgba(26, 32, 52, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 24px;
+    padding: 22px;
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.36);
+}
+
+.mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 5px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+}
+
+.mode-tab {
+    border: 0;
+    background: transparent;
+    color: rgba(248, 245, 239, 0.65);
+    padding: 0.7rem 0.5rem;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.82rem;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.mode-tab.active {
+    background: linear-gradient(135deg, #f4c152, #dd8f1c);
+    color: #1c1408;
+    box-shadow: 0 6px 18px rgba(244, 193, 82, 0.3);
+}
+
+.mode-form {
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.mode-form.active {
+    display: flex;
+}
+
+.panel-hero h2 {
+    margin: 0 0 6px;
+    font-size: 1.32rem;
+    color: #fff;
+}
+
+.panel-hero p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: rgba(248, 245, 239, 0.68);
+    line-height: 1.5;
+}
+
+.field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.field-group > label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: rgba(248, 245, 239, 0.82);
+}
+
+.pill-radios {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.pill-radio {
+    cursor: pointer;
+}
+
+.pill-radio input {
+    display: none;
+}
+
+.pill-radio span {
+    display: block;
+    text-align: center;
+    padding: 0.65rem 0.5rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px solid rgba(255, 255, 255, 0.11);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: rgba(248, 245, 239, 0.85);
+    transition: all 0.2s ease;
+}
+
+.pill-radio input:checked + span {
+    background: rgba(244, 193, 82, 0.18);
+    border-color: #f4c152;
+    color: #ffe082;
+}
+
+.color-swatches {
+    display: flex;
+    gap: 12px;
+}
+
+.swatch {
+    cursor: pointer;
+}
+
+.swatch input {
+    display: none;
+}
+
+.swatch span {
+    display: block;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.22);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.swatch.red span { background: radial-gradient(circle at 30% 25%, #ff8a93, #e63946 60%, #9e1925); }
+.swatch.green span { background: radial-gradient(circle at 30% 25%, #72e6b5, #22a06b 60%, #136b46); }
+.swatch.yellow span { background: radial-gradient(circle at 30% 25%, #ffe37a, #f5b700 60%, #b37d00); }
+.swatch.blue span { background: radial-gradient(circle at 30% 25%, #7fb0ff, #2563eb 60%, #173da1); }
+
+.swatch input:checked + span {
+    border-color: #fff;
+    transform: scale(1.16);
+    box-shadow: 0 0 0 3px rgba(244, 193, 82, 0.7), 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+.lobby-input {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    background: rgba(15, 21, 38, 0.85);
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.92rem;
+}
+
+.lobby-input:focus {
+    outline: none;
+    border-color: #f4c152;
+}
+
+.local-names-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.launch-btn {
+    border: 0;
+    border-radius: 15px;
+    padding: 0.95rem 1.4rem;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.launch-btn:hover {
+    transform: translateY(-2px);
+}
+
+.launch-btn.gold {
+    background: linear-gradient(135deg, #f4c152, #df8f1b);
+    color: #1c1408;
+    box-shadow: 0 10px 26px rgba(244, 193, 82, 0.34);
+}
+
+.launch-btn.emerald {
+    background: linear-gradient(135deg, #22c55e, #15803d);
+    color: #fff;
+    box-shadow: 0 10px 26px rgba(34, 197, 94, 0.32);
+}
+
+.launch-btn.primary {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: #fff;
+    box-shadow: 0 10px 26px rgba(59, 130, 246, 0.32);
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.section-heading h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.section-heading h2 i {
+    color: #f4c152;
+}
+
+.count-badge {
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: rgba(244, 193, 82, 0.18);
+    color: #f4c152;
+    font-weight: 800;
+    font-size: 0.82rem;
+    display: grid;
+    place-items: center;
+}
+
+.room-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.room-row {
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.room-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #e63946, #b91c1c);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 1.15rem;
+}
+
+.room-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.room-copy strong {
+    font-size: 0.92rem;
+    color: #fff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.room-copy span,
+.mini-room-copy small,
+.side-empty {
+    color: rgba(248, 245, 239, 0.58);
+    font-size: 0.78rem;
+}
+
+.join-btn {
+    padding: 0.55rem 0.95rem;
+    border-radius: 11px;
+    background: rgba(244, 193, 82, 0.16);
+    border: 1px solid rgba(244, 193, 82, 0.45);
+    color: #f4c152;
+    font-weight: 700;
+    font-size: 0.84rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.join-btn:hover {
+    background: #f4c152;
+    color: #1c1408;
+}
+
+.lobby-empty {
+    text-align: center;
+    padding: 36px 14px;
+    color: rgba(248, 245, 239, 0.6);
+}
+
+.empty-dice {
+    font-size: 2.8rem;
+    margin-bottom: 8px;
+}
+
+.mini-room {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #fff;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: all 0.2s ease;
+}
+
+.mini-room:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(244, 193, 82, 0.4);
+}
+
+.mini-room-copy {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.mini-room-copy strong {
+    font-size: 0.86rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #f59e0b;
+    flex-shrink: 0;
+}
+
+.status-dot.playing { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+.status-dot.finished { background: #94a3b8; }
+
+.friends-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.friend-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+}
+
+.friend-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #00a896, #f4c152);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+}
+
+@media (max-width: 1080px) {
+    .lobby-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    .side-card {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 720px) {
+    .ludo-lobby {
+        padding: 16px 12px 48px;
+    }
+    .lobby-grid {
+        grid-template-columns: 1fr;
+    }
+    .side-card {
+        grid-column: auto;
+    }
+    .mode-tab span {
+        font-size: 0.75rem;
+    }
+}
+
+/* ==========================================================================
+   Organized Games Catalog Grid
+   ========================================================================== */
+.arcade-catalog-section {
+    max-width: 1320px;
+    margin: 0 auto 30px;
+}
+
+.catalog-toolbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.catalog-heading h2 {
+    margin: 0 0 4px;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.catalog-heading h2 i {
+    color: #f4c152;
+}
+
+.catalog-sub {
+    font-size: 0.86rem;
+    color: rgba(248, 250, 252, 0.68);
+}
+
+.catalog-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cat-pill {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(248, 250, 252, 0.85);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.18s ease;
+}
+
+.cat-pill:hover {
+    background: rgba(255, 255, 255, 0.13);
+    color: #fff;
+}
+
+.cat-pill.active {
+    background: linear-gradient(135deg, #f4c152, #e09112);
+    border-color: transparent;
+    color: #1a1204;
+    box-shadow: 0 6px 18px rgba(244, 193, 82, 0.35);
+}
+
+.games-catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.game-showcase-card {
+    background: rgba(18, 25, 44, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 22px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.game-showcase-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(244, 193, 82, 0.45);
+    box-shadow: 0 24px 52px rgba(0, 0, 0, 0.44);
+}
+
+.game-showcase-card.hidden-by-filter {
+    display: none;
+}
+
+.game-card-banner {
+    position: relative;
+    height: 196px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+}
+
+.game-card-banner.has-cover {
+    background: #0b1222;
+}
+
+.game-cover-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 0;
+}
+
+.game-showcase-card:hover .game-cover-img {
+    transform: scale(1.07);
+}
+
+.game-cover-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(6, 10, 20, 0.08) 0%, rgba(6, 10, 20, 0.25) 55%, rgba(12, 18, 34, 0.9) 100%);
+    z-index: 1;
+    pointer-events: none;
+}
+
+.game-card-banner .game-card-badges {
+    position: relative;
+    z-index: 2;
+}
+
+.ludo-banner {
+    background: radial-gradient(circle at 20% 20%, rgba(255, 224, 102, 0.38), transparent 55%),
+                linear-gradient(135deg, #b91c1c 0%, #d97706 55%, #0f766e 100%);
+}
+
+.ludo3d-banner {
+    background: radial-gradient(circle at 22% 24%, rgba(250, 204, 21, 0.45), transparent 54%),
+                radial-gradient(circle at 82% 76%, rgba(56, 189, 248, 0.48), transparent 55%),
+                linear-gradient(135deg, #0284c7 0%, #15803d 52%, #b45309 100%);
+}
+
+.ludo3d-cta {
+    background: linear-gradient(135deg, #f5c451, #0ea5e9);
+    color: #0b1222;
+    box-shadow: 0 8px 22px rgba(14, 165, 233, 0.36);
+}
+
+.lumina-banner {
+    background: radial-gradient(circle at 80% 25%, rgba(56, 189, 248, 0.45), transparent 55%),
+                linear-gradient(135deg, #312e81 0%, #6d28d9 50%, #0891b2 100%);
+}
+
+.pong-banner {
+    background: radial-gradient(circle at 22% 25%, rgba(34, 211, 238, 0.45), transparent 55%),
+                radial-gradient(circle at 82% 75%, rgba(244, 63, 94, 0.45), transparent 55%),
+                linear-gradient(135deg, #064e3b 0%, #0e7490 50%, #881337 100%);
+}
+
+.pong-cta {
+    background: linear-gradient(135deg, #06b6d4, #10b981);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(6, 182, 212, 0.35);
+}
+
+.chess-banner {
+    background: radial-gradient(circle at 25% 25%, rgba(245, 196, 81, 0.42), transparent 55%),
+                linear-gradient(135deg, #291a0e 0%, #5b3a24 52%, #1e293b 100%);
+}
+
+.billiards-banner {
+    background: radial-gradient(circle at 22% 24%, rgba(52, 211, 153, 0.45), transparent 55%),
+                radial-gradient(circle at 82% 78%, rgba(245, 196, 81, 0.38), transparent 55%),
+                linear-gradient(135deg, #064e3b 0%, #0f5132 52%, #291a0e 100%);
+}
+
+.billiards-cta {
+    background: linear-gradient(135deg, #10b981, #047857);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.36);
+}
+
+.bomb-banner {
+    background: radial-gradient(circle at 24% 28%, rgba(251, 146, 60, 0.48), transparent 55%),
+                radial-gradient(circle at 80% 74%, rgba(239, 68, 68, 0.48), transparent 55%),
+                linear-gradient(135deg, #450a0a 0%, #9a3412 52%, #1e1b4b 100%);
+}
+
+.bomb-cta {
+    background: linear-gradient(135deg, #f97316, #dc2626);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.38);
+}
+
+.snooker-banner {
+    background: radial-gradient(circle at 24% 25%, rgba(239, 68, 68, 0.42), transparent 52%),
+                radial-gradient(circle at 80% 78%, rgba(245, 196, 81, 0.38), transparent 55%),
+                linear-gradient(135deg, #052e16 0%, #14532d 55%, #451a03 100%);
+}
+
+.snooker-cta {
+    background: linear-gradient(135deg, #16a34a, #b45309);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.36);
+}
+
+.worms-banner {
+    background: radial-gradient(circle at 22% 24%, rgba(250, 204, 21, 0.45), transparent 52%),
+                radial-gradient(circle at 80% 76%, rgba(34, 197, 94, 0.42), transparent 55%),
+                linear-gradient(135deg, #1e3a8a 0%, #15803d 55%, #9a3412 100%);
+}
+
+.worms-cta {
+    background: linear-gradient(135deg, #eab308, #dc2626);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(234, 179, 8, 0.36);
+}
+
+.eight-ball-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #475569, #09090b 70%);
+    color: #09090b;
+    display: grid;
+    place-items: center;
+    font-size: 1.05rem;
+    font-weight: 900;
+    box-shadow: inset 0 0 0 11px #09090b, 0 4px 12px rgba(0, 0, 0, 0.55);
+    position: relative;
+}
+
+.eight-ball-icon::before {
+    content: '8';
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    display: grid;
+    place-items: center;
+    font-size: 0.9rem;
+    font-weight: 900;
+    color: #09090b;
+    position: absolute;
+}
+
+.soon-banner-1 {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+}
+
+.game-card-art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+}
+
+.art-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1.5px solid rgba(255, 255, 255, 0.32);
+    color: #fff;
+    font-size: 1.85rem;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+}
+
+.game-card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.g-badge {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    background: rgba(0, 0, 0, 0.42);
+    color: #fff;
+}
+
+.g-badge.gold { background: #f4c152; color: #1b1204; }
+.g-badge.cyan { background: #38bdf8; color: #082f49; }
+.g-badge.green { background: rgba(16, 185, 129, 0.9); color: #fff; }
+.g-badge.muted { background: rgba(148, 163, 184, 0.32); color: #e2e8f0; }
+
+.game-card-body {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 10px;
+}
+
+.game-card-body h3 {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: #fff;
+}
+
+.game-card-body p {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: rgba(248, 250, 252, 0.74);
+    flex: 1;
+}
+
+.game-card-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.game-cta {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 13px;
+    border: 0;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.game-cta:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.gold-cta {
+    background: linear-gradient(135deg, #f4c152, #e09112);
+    color: #1b1204;
+    box-shadow: 0 8px 20px rgba(244, 193, 82, 0.32);
+}
+
+.cyan-cta {
+    background: linear-gradient(135deg, #38bdf8, #6366f1);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(56, 189, 248, 0.32);
+}
+
+.ghost-cta {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+}
+
+.ghost-cta:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.disabled-cta {
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(248, 250, 252, 0.48);
+    cursor: not-allowed;
+}
+
+.soon-card {
+    opacity: 0.84;
+}
+
+.arena-section-divider {
+    max-width: 1320px;
+    margin: 0 auto 16px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.arena-section-divider h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.arena-section-divider h2 i {
+    color: #f4c152;
+}
+
+.catalog-count-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #f4c152, #e09112);
+    color: #1b1204;
+}
+
+/* Large 2-Column Showcase Grid + Custom Indicative Animations for Every Game */
+.games-catalog-grid.curated-five {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.games-catalog-grid.curated-five .game-showcase-card,
+.games-catalog-grid.curated-five .game-showcase-card.featured-card {
+    grid-column: auto;
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    border-radius: 22px;
+    overflow: hidden;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.games-catalog-grid.curated-five .game-showcase-card .game-card-banner {
+    height: auto;
+    aspect-ratio: 16 / 9;
+    min-height: 175px;
+    position: relative;
+    overflow: hidden;
+}
+
+.games-catalog-grid.curated-five .game-showcase-card .game-card-body h3 {
+    font-size: 1.24rem;
+}
+
+.games-catalog-grid.curated-five .game-showcase-card .game-card-body p {
+    font-size: 0.92rem;
+    line-height: 1.55;
+}
+
+.games-catalog-grid.curated-five .game-showcase-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(244, 193, 82, 0.72);
+    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.48);
+}
+
+.anim-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+/* 1. Poker Stage */
+.pk-anim-card {
+    width: 54px;
+    height: 76px;
+    border-radius: 9px;
+    background: #fff;
+    border: 2px solid #1e293b;
+    color: #0f172a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 900;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.45);
+    position: relative;
+    margin: 0 -6px;
+}
+.pk-anim-card.red { color: #dc2626; }
+.pk-anim-card span { font-size: 1.25rem; line-height: 1; }
+.pk-anim-card b { font-size: 1.35rem; line-height: 1; }
+.pk-anim-card.c1 { animation: pkFan1 2.8s ease-in-out infinite; }
+.pk-anim-card.c2 { animation: pkFan2 2.8s ease-in-out infinite; z-index: 2; }
+.pk-anim-card.c3 { animation: pkFan3 2.8s ease-in-out infinite; }
+.pk-anim-chip {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, #f59e0b, #b45309);
+    border: 3px dashed #fef3c7;
+    color: #fff; font-weight: 900; font-size: 0.72rem;
+    display: grid; place-items: center;
+    margin-inline-start: 14px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+    animation: pkChipSpin 3.2s linear infinite;
+}
+@keyframes pkFan1 { 0%,100% { transform: rotate(-14deg) translateY(4px); } 50% { transform: rotate(-20deg) translateY(-4px); } }
+@keyframes pkFan2 { 0%,100% { transform: translateY(-4px) scale(1.04); } 50% { transform: translateY(-12px) scale(1.08); } }
+@keyframes pkFan3 { 0%,100% { transform: rotate(14deg) translateY(4px); } 50% { transform: rotate(20deg) translateY(-4px); } }
+@keyframes pkChipSpin { 0% { transform: rotateY(0deg); } 50% { transform: rotateY(180deg) scale(1.1); } 100% { transform: rotateY(360deg); } }
+
+/* 2. Domino Stage */
+.dom-anim-tile {
+    width: 82px; height: 42px; border-radius: 8px;
+    background: linear-gradient(180deg, #fffef6, #f1e3c4);
+    border: 2.5px solid #1d140e;
+    display: flex; align-items: center; justify-content: space-around;
+    color: #1d140e; font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 1.2rem;
+    box-shadow: 0 6px 0 #8d6e4e, 0 10px 18px rgba(0,0,0,0.4);
+}
+.dom-anim-tile i { font-style: normal; }
+.dom-anim-tile u { width: 2px; height: 26px; background: #1d140e; display: block; text-decoration: none; }
+.dom-anim-tile.left { animation: domSnapL 2.4s ease-in-out infinite; }
+.dom-anim-tile.right { animation: domSnapR 2.4s ease-in-out infinite; }
+.dom-anim-spark { color: #fde047; font-size: 1.35rem; margin: 0 4px; animation: domSpark 2.4s ease-in-out infinite; }
+@keyframes domSnapL { 0%,100% { transform: translateX(-12px) rotate(-4deg); } 50% { transform: translateX(0px) rotate(0deg); } }
+@keyframes domSnapR { 0%,100% { transform: translateX(12px) rotate(4deg); } 50% { transform: translateX(0px) rotate(0deg); } }
+@keyframes domSpark { 0%,40%,100% { opacity: 0.2; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.4); } }
+
+/* 3. Ludo Stages */
+.lu-island {
+    width: 170px; height: 96px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, #4ade80, #15803d);
+    border: 4px solid #78350f;
+    box-shadow: 0 14px 24px rgba(0,0,0,0.45);
+    position: relative; display: flex; align-items: center; justify-content: center; gap: 12px;
+    animation: luFloat 3s ease-in-out infinite;
+}
+.lu-pawn { width: 20px; height: 28px; border-radius: 50% 50% 6px 6px; border: 2px solid #fff; box-shadow: 0 4px 8px rgba(0,0,0,0.4); }
+.lu-pawn.p1 { background: #ef4444; animation: luHop 1.4s ease-in-out infinite; }
+.lu-pawn.p2 { background: #3b82f6; animation: luHop 1.4s ease-in-out 0.35s infinite; }
+.lu-pawn.p3 { background: #eab308; animation: luHop 1.4s ease-in-out 0.7s infinite; }
+.lu-die { font-size: 1.8rem; animation: luRoll 2s ease-in-out infinite; }
+.lu-quad-board {
+    width: 112px; height: 112px; border-radius: 14px; overflow: hidden;
+    display: grid; grid-template-columns: 1fr 1fr; border: 3px solid #fff;
+    position: relative; box-shadow: 0 10px 22px rgba(0,0,0,0.45);
+}
+.lu-quad-board .q1 { background: #ef4444; } .lu-quad-board .q2 { background: #22c55e; }
+.lu-quad-board .q3 { background: #eab308; } .lu-quad-board .q4 { background: #3b82f6; }
+.lu-hop-crown { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2rem; animation: luHop 1.5s ease-in-out infinite; }
+@keyframes luFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes luHop { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px) scale(1.1); } }
+@keyframes luRoll { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(180deg) scale(1.15); } }
+
+/* 4. Worms Stage */
+.wm-hill { position: absolute; bottom: 0; width: 220px; height: 52px; border-radius: 120px 120px 0 0; background: linear-gradient(180deg, #4ade80, #166534); border-top: 3px solid #86efac; }
+.wm-worm { position: relative; font-size: 2.2rem; transform: translate(-50px, 14px); animation: luHop 1.8s ease-in-out infinite; }
+.wm-rocket { position: relative; font-size: 1.8rem; animation: wmArc 2.2s ease-in-out infinite; }
+.wm-boom { position: relative; font-size: 2rem; transform: translate(35px, 10px); animation: wmBoom 2.2s ease-in-out infinite; }
+@keyframes wmArc { 0% { transform: translate(-35px, 8px) rotate(-25deg); opacity: 1; } 70% { transform: translate(35px, -24px) rotate(30deg); opacity: 1; } 100% { transform: translate(45px, 10px) rotate(45deg); opacity: 0; } }
+@keyframes wmBoom { 0%,65% { transform: translate(35px, 10px) scale(0.2); opacity: 0; } 80% { transform: translate(35px, 10px) scale(1.35); opacity: 1; } 100% { transform: translate(35px, 10px) scale(0.8); opacity: 0; } }
+
+/* 5. Chess Stage */
+.ch-mini-grid {
+    width: 120px; height: 120px; border-radius: 12px; border: 3px solid #d97706;
+    background-image: conic-gradient(#f8fafc 90deg, #334155 90deg 180deg, #f8fafc 180deg 270deg, #334155 270deg);
+    background-size: 60px 60px;
+    position: relative; box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+}
+.ch-piece { position: absolute; font-size: 2.2rem; text-shadow: 0 3px 6px rgba(0,0,0,0.55); }
+.ch-piece.knight { color: #0f172a; left: 14px; top: 10px; animation: chKnightMove 2.6s ease-in-out infinite; }
+.ch-piece.queen { color: #f59e0b; right: 14px; bottom: 10px; animation: luFloat 2.6s ease-in-out infinite; }
+@keyframes chKnightMove { 0%,100% { transform: translate(0, 0); } 50% { transform: translate(48px, 28px) scale(1.12); } }
+
+/* 6. Billiards Stage */
+.pool-stage { gap: 10px; }
+.pl-cue { width: 74px; height: 7px; border-radius: 4px; background: linear-gradient(90deg, #78350f, #fde68a); animation: plStroke 2.2s ease-in-out infinite; }
+.pl-white { width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff, #cbd5e1); box-shadow: 0 4px 10px rgba(0,0,0,0.45); animation: plWhiteMove 2.2s ease-in-out infinite; }
+.pl-eight { width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #334155, #020617); color: #fff; font-weight: 900; font-size: 0.9rem; display: grid; place-items: center; border: 2px solid #fff; animation: plEightMove 2.2s ease-in-out infinite; }
+.pl-pocket { width: 34px; height: 34px; border-radius: 50%; background: #020617; border: 3px solid #78350f; }
+@keyframes plStroke { 0%,100% { transform: translateX(-14px); } 45% { transform: translateX(4px); } }
+@keyframes plWhiteMove { 0%,40% { transform: translateX(0); } 60% { transform: translateX(12px); } 100% { transform: translateX(0); } }
+@keyframes plEightMove { 0%,50% { transform: translateX(0); } 85% { transform: translateX(22px) scale(0.85); opacity: 0.7; } 100% { transform: translateX(0); opacity: 1; } }
+
+/* 7. Ping Pong Stage */
+.pong-stage { width: 210px; height: 110px; margin: auto; position: relative; border: 2px solid rgba(56,189,248,0.45); border-radius: 12px; background: rgba(15,23,42,0.45); }
+.pp-net { position: absolute; left: 50%; top: 8px; bottom: 8px; width: 2px; border-left: 2px dashed rgba(255,255,255,0.45); }
+.pp-pad { position: absolute; width: 10px; height: 42px; border-radius: 6px; top: 34px; }
+.pp-pad.left { left: 14px; background: #38bdf8; box-shadow: 0 0 12px #38bdf8; animation: ppPadL 1.6s ease-in-out infinite; }
+.pp-pad.right { right: 14px; background: #f472b6; box-shadow: 0 0 12px #f472b6; animation: ppPadR 1.6s ease-in-out infinite; }
+.pp-ball { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #fde047; box-shadow: 0 0 14px #fde047; top: 48px; left: 28px; animation: ppRally 1.6s linear infinite; }
+@keyframes ppPadL { 0%,100% { transform: translateY(-16px); } 50% { transform: translateY(16px); } }
+@keyframes ppPadR { 0%,100% { transform: translateY(16px); } 50% { transform: translateY(-16px); } }
+@keyframes ppRally { 0% { transform: translate(0, -14px); } 25% { transform: translate(75px, 18px); } 50% { transform: translate(145px, -10px); } 75% { transform: translate(75px, -22px); } 100% { transform: translate(0, -14px); } }
+
+.games-catalog-grid.curated-five.is-filtered {
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+}
+
+.games-catalog-grid.curated-five.is-filtered .game-showcase-card,
+.games-catalog-grid.curated-five.is-filtered .game-showcase-card.featured-card {
+    grid-column: auto;
+}
+
+@media (max-width: 1020px) {
+    .games-catalog-grid.curated-five {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .games-catalog-grid.curated-five .game-showcase-card,
+    .games-catalog-grid.curated-five .game-showcase-card.featured-card {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 640px) {
+    .games-catalog-grid,
+    .games-catalog-grid.curated-five {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+    .game-card-banner {
+        height: auto;
+        aspect-ratio: 16 / 9;
+        min-height: 165px;
+    }
+    .game-card-actions {
+        flex-direction: column;
+    }
+    .game-card-actions > * {
+        width: 100%;
+    }
+    .catalog-heading h2 {
+        font-size: 1.15rem;
+    }
+    .cat-pill {
+        padding: 7px 11px;
+        font-size: 0.78rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Category filter for Games Catalog (supports multi-category tags & balanced 2+3 layout)
+    const catPills = document.querySelectorAll('.cat-pill');
+    const catalogGrid = document.getElementById('gamesCatalogGrid');
+    const gameCards = document.querySelectorAll('.game-showcase-card');
+    catPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+            const cat = pill.dataset.cat;
+            catPills.forEach((p) => p.classList.toggle('active', p === pill));
+            if (catalogGrid) catalogGrid.classList.toggle('is-filtered', cat !== 'all');
+            gameCards.forEach((card) => {
+                const cats = (card.dataset.categories || '').split(/\s+/);
+                const match = cat === 'all' || cats.includes(cat);
+                card.classList.toggle('hidden-by-filter', !match);
+            });
+        });
+    });
+
+    document.getElementById('scrollToLudoSetup')?.addEventListener('click', () => {
+        document.getElementById('ludoArenaSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    const tabs = document.querySelectorAll('.mode-tab');
+    const panels = document.querySelectorAll('.mode-form');
+    tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+            const target = tab.dataset.tab;
+            tabs.forEach((t) => t.classList.toggle('active', t === tab));
+            panels.forEach((p) => p.classList.toggle('active', p.dataset.panel === target));
+        });
+    });
+
+    const localCount = document.getElementById('localPlayerCount');
+    const localInputs = document.querySelectorAll('#localNamesGrid input');
+    function syncLocalInputs() {
+        if (!localCount) return;
+        const n = Number(localCount.value);
+        localInputs.forEach((inp, idx) => {
+            inp.style.display = idx < n ? '' : 'none';
+        });
+    }
+    localCount?.addEventListener('change', syncLocalInputs);
+    syncLocalInputs();
+});
+</script>
+{% endblock %}

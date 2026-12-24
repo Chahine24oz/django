@@ -1,0 +1,495 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{{ room.name }} - Royal Ludo{% endblock %}
+{% block main_class %}full-bleed-main{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'games/ludo.css' %}?v=3">
+{% endblock %}
+
+{% block content %}
+<div class="ludo-shell" id="ludoShell" data-turn-color="red">
+    <header class="ludo-topbar">
+        <div class="topbar-left">
+            <a href="{% url 'games_lobby' %}" class="icon-btn" title="{% trans 'Back to Lobby' %}">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <div class="room-heading">
+                <span class="live-dot"></span>
+                <div class="room-heading-meta">
+                    <small>{% trans 'ROYAL LUDO' %} #{{ room.id }}</small>
+                    <strong>{{ room.name }}</strong>
+                </div>
+            </div>
+            <span class="mode-pill">
+                {% if game_mode == 'vs_ai' %}
+                    <i class="fas fa-robot"></i>
+                    {% if current_lang == 'ar' %}ضد الذكاء الاصطناعي{% elif current_lang == 'fr' %}Contre IA{% else %}vs AI Bots{% endif %}
+                {% elif game_mode == 'local' %}
+                    <i class="fas fa-users"></i>
+                    {% if current_lang == 'ar' %}لعب محلي{% elif current_lang == 'fr' %}Local{% else %}Pass &amp; Play{% endif %}
+                {% else %}
+                    <i class="fas fa-globe"></i>
+                    {% if current_lang == 'ar' %}أونلاين{% elif current_lang == 'fr' %}En ligne{% else %}Online{% endif %}
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="topbar-right">
+            {% if room.status != 'waiting' %}
+            <span id="ludoSpectatorBadge" class="mode-pill spectator-live-pill" style="display:none;background:rgba(239,68,68,0.22);border:1px solid rgba(239,68,68,0.55);color:#fecaca;" title="">
+                <i class="fas fa-eye"></i>
+                <span id="ludoSpectatorCount">0</span>
+            </span>
+            <button id="quickStatsBtn" class="icon-btn" type="button" title="{% if current_lang == 'ar' %}الإحصائيات الحية{% elif current_lang == 'fr' %}Statistiques en direct{% else %}Live Statistics{% endif %}">
+                <i class="fas fa-chart-bar"></i>
+            </button>
+            <button id="view3dBtn" class="icon-btn active" type="button" title="{% if current_lang == 'ar' %}العرض ثلاثي الأبعاد{% elif current_lang == 'fr' %}Vue 3D{% else %}3D Table View{% endif %}">
+                <i class="fas fa-cube"></i>
+            </button>
+            <button id="autoMoveBtn" class="icon-btn active" type="button" title="{% if current_lang == 'ar' %}تحريك تلقائي للخيار الوحيد{% else %}Auto-move single choice{% endif %}">
+                <i class="fas fa-bolt"></i>
+            </button>
+            <button id="soundToggleBtn" class="icon-btn active" type="button" title="{% if current_lang == 'ar' %}الصوت{% else %}Sound{% endif %}">
+                <i class="fas fa-volume-up"></i>
+            </button>
+            {% endif %}
+            {% if game_mode == 'online' %}
+            <button class="icon-btn" type="button" onclick="copyInvite()" title="{% trans 'Copy invite' %}">
+                <i class="fas fa-link"></i>
+            </button>
+            {% endif %}
+            <a href="{% url 'leave_room' room.id %}" class="icon-btn danger" title="{% trans 'Leave' %}">
+                <i class="fas fa-sign-out-alt"></i>
+            </a>
+        </div>
+    </header>
+
+    {% if room.status == 'waiting' %}
+    <section class="waiting-shell">
+        <div class="waiting-card">
+            <span class="waiting-kicker">
+                {% if current_lang == 'ar' %}غرفة انتظار لودو الملكية{% elif current_lang == 'fr' %}Salon d'attente Royal Ludo{% else %}Royal Ludo Waiting Room{% endif %}
+            </span>
+            <h1>{% if current_lang == 'ar' %}بانتظار اللاعبين{% elif current_lang == 'fr' %}En attente des joueurs{% else %}Gather Your Players{% endif %}</h1>
+            <p class="waiting-sub">
+                {% if current_lang == 'ar' %}شارك رابط الغرفة مع أصدقائك أو أضف لاعبي ذكاء اصطناعي لبدء اللعب فوراً!{% elif current_lang == 'fr' %}Partagez le lien avec vos amis ou complétez avec des bots IA pour jouer immédiatement !{% else %}Share the room link with friends, or fill empty seats with AI bots to start playing right away!{% endif %}
+            </p>
+
+            <div class="waiting-players">
+                {% for player in room.players.all %}
+                <div class="waiting-player {% if player.is_ready %}ready{% endif %}">
+                    <div class="waiting-avatar" style="--piece:{% if player.player_index == 0 %}#ef3b4a{% elif player.player_index == 1 %}#1ea96d{% elif player.player_index == 2 %}#f7b801{% else %}#2968f5{% endif %}">
+                        {{ player.user.username.0|upper }}
+                        {% if player.is_ready %}<span class="ready-check"><i class="fas fa-check"></i></span>{% endif %}
+                    </div>
+                    <strong>{{ player.user.username }}</strong>
+                    <small>
+                        {% if player.user == room.created_by %}{% trans 'Host' %}{% elif player.is_ready %}{% trans 'Ready' %}{% else %}{% trans 'Not ready' %}{% endif %}
+                    </small>
+                </div>
+                {% endfor %}
+                {% for i in empty_slots %}
+                <div class="waiting-player empty">
+                    <div class="waiting-avatar">+</div>
+                    <strong>{% if current_lang == 'ar' %}مقعد فارغ{% else %}{% trans 'Open seat' %}{% endif %}</strong>
+                    <small>#{{ i|add:1 }}</small>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if is_in_room %}
+            <div class="waiting-actions">
+                <form method="post" action="{% url 'toggle_ready' room.id %}">
+                    {% csrf_token %}
+                    <button class="ludo-btn secondary" type="submit">
+                        <i class="fas fa-check-circle"></i>
+                        {% if current_lang == 'ar' %}تبديل الجاهزية{% else %}{% trans 'Toggle ready' %}{% endif %}
+                    </button>
+                </form>
+
+                {% if is_host %}
+                <form method="post" action="{% url 'start_game' room.id %}">
+                    {% csrf_token %}
+                    <button class="ludo-btn primary" type="submit" {% if not all_ready %}disabled{% endif %}>
+                        <i class="fas fa-play"></i>
+                        {% if current_lang == 'ar' %}ابدأ المباراة{% else %}{% trans 'Start game' %}{% endif %}
+                    </button>
+                </form>
+                {% endif %}
+
+                <a class="ludo-btn danger" href="{% url 'leave_room' room.id %}">
+                    <i class="fas fa-door-open"></i> {% trans 'Leave' %}
+                </a>
+            </div>
+
+            {% if is_host %}
+            <form method="post" action="{% url 'start_game' room.id %}" class="bot-fill-bar">
+                {% csrf_token %}
+                <input type="hidden" name="fill_bots" value="1">
+                <span><i class="fas fa-robot"></i> {% if current_lang == 'ar' %}ابدأ الآن مع الذكاء الاصطناعي:{% elif current_lang == 'fr' %}Compléter avec des bots IA :{% else %}Start now with AI bots:{% endif %}</span>
+                <select name="ai_level">
+                    <option value="easy">{% if current_lang == 'ar' %}سهل{% elif current_lang == 'fr' %}Facile{% else %}Easy{% endif %}</option>
+                    <option value="medium" selected>{% if current_lang == 'ar' %}متوسط{% elif current_lang == 'fr' %}Moyen{% else %}Medium{% endif %}</option>
+                    <option value="hard">{% if current_lang == 'ar' %}صعب{% elif current_lang == 'fr' %}Difficile{% else %}Hard{% endif %}</option>
+                </select>
+                <button class="ludo-btn gold" type="submit">
+                    <i class="fas fa-magic"></i>
+                    {% if current_lang == 'ar' %}املأ المقاعد وابدأ{% elif current_lang == 'fr' %}Remplir et jouer{% else %}Fill Seats &amp; Play{% endif %}
+                </button>
+            </form>
+            {% endif %}
+            {% else %}
+            <form method="post" action="{% url 'join_room' room.id %}">
+                {% csrf_token %}
+                <button class="ludo-btn primary" type="submit">
+                    <i class="fas fa-sign-in-alt"></i> {% trans 'Join room' %}
+                </button>
+            </form>
+            {% endif %}
+
+            <div class="invite-row">
+                <span id="inviteUrl">{{ request.scheme }}://{{ request.get_host }}{% url 'game_room' room.id %}</span>
+                <button class="ludo-btn gold" type="button" id="copyInviteBtn" onclick="copyInvite()" style="padding:0.5rem 0.9rem;font-size:0.8rem;">
+                    <i class="fas fa-copy"></i> {% trans 'Copy link' %}
+                </button>
+            </div>
+
+            {% if friends_list %}
+            <div style="margin-top:14px;background:rgba(15,23,42,0.55);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:12px;">
+                <div style="font-weight:800;font-size:0.86rem;color:#fde047;margin-bottom:8px;">
+                    <i class="fas fa-paper-plane"></i>
+                    {% if current_lang == 'ar' %}دعوة صديق بنقرة واحدة:{% elif current_lang == 'fr' %}Inviter un ami en 1 clic :{% else %}1-Click Friend Invite:{% endif %}
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    {% for item in friends_list %}
+                    <button type="button"
+                            class="ludo-btn"
+                            style="padding:0.42rem 0.85rem;font-size:0.78rem;background:{% if item.already_in_room %}#15803d{% else %}#2563eb{% endif %};"
+                            {% if item.already_in_room %}disabled{% endif %}
+                            onclick="inviteFriendOneClick(this, {{ item.user.id }})">
+                        <i class="fas {% if item.already_in_room %}fa-check{% else %}fa-user-plus{% endif %}"></i>
+                        {{ item.user.username }}
+                        {% if item.already_in_room %}
+                            ({% if current_lang == 'ar' %}داخل الغرفة{% elif current_lang == 'fr' %}Présent{% else %}Joined{% endif %})
+                        {% endif %}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+            <script>
+            async function inviteFriendOneClick(btn, friendId) {
+                btn.disabled = true;
+                try {
+                    const res = await fetch("{% url 'api_invite_friend' room.id %}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': '{{ csrf_token }}'
+                        },
+                        body: JSON.stringify({ friend_id: friendId })
+                    });
+                    if (res.ok) {
+                        btn.style.background = '#15803d';
+                        btn.innerHTML = '<i class="fas fa-check"></i> {% if current_lang == "ar" %}تمت الدعوة!{% elif current_lang == "fr" %}Invité !{% else %}Invited!{% endif %}';
+                    } else {
+                        btn.disabled = false;
+                    }
+                } catch (_) {
+                    btn.disabled = false;
+                }
+            }
+            </script>
+            {% endif %}
+        </div>
+    </section>
+
+    {% else %}
+    <div class="game-arena">
+        <!-- Left Panel: Turn Indicator & Players -->
+        <aside class="side-panel players-panel">
+            <div class="turn-banner">
+                <div class="turn-accent-bar" id="turnAccent"></div>
+                <div class="turn-badge-orb" id="turnOrb">?</div>
+                <div class="turn-meta">
+                    <small>{% if current_lang == 'ar' %}الدور الحالي{% elif current_lang == 'fr' %}Tour actuel{% else %}Current Turn{% endif %}</small>
+                    <strong id="turnName">—</strong>
+                    <span class="turn-substatus" id="turnSubstatus">…</span>
+                </div>
+            </div>
+
+            <h3 class="panel-title">
+                <span>{% if current_lang == 'ar' %}اللاعبون{% else %}{% trans 'Players' %}{% endif %}</span>
+                <i class="fas fa-chess-pawn"></i>
+            </h3>
+            <div id="playerList" class="player-list"></div>
+        </aside>
+
+        <!-- Center Stage: Luxury Royal Board + 60fps Pawns + Felt Dice Tray -->
+        <section class="board-column">
+            <div class="board-scene" id="boardScene">
+                <div id="ludoAnnouncer" class="ludo-announcer" aria-live="polite"></div>
+                <div class="board-outer-frame" id="boardOuterFrame">
+                    <div class="board-stage" id="boardStage">
+                        <svg id="ludoBoardSvg" class="ludo-board-svg" viewBox="0 0 1500 1500" role="img" aria-label="Royal Ludo Board"></svg>
+                        <div class="board-overlay">
+                            <div id="pathPreviewLayer" class="path-preview-layer"></div>
+                            <div id="pawnsLayer" class="pawns-layer"></div>
+                            <canvas id="boardFxCanvas" class="board-fx-canvas" aria-hidden="true"></canvas>
+                            <div id="fxLayer" class="fx-layer"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if is_spectator %}
+            <div class="dice-dock spectator-dock" style="justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:8px;font-weight:800;color:#fecaca;">
+                    <span style="width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 10px #ef4444;display:inline-block;"></span>
+                    <span>{% if current_lang == 'ar' %}وضع المشاهدة المباشرة (LIVE){% else %}LIVE Spectator Mode{% endif %}</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                    <span style="font-size:0.78rem;color:rgba(255,255,255,0.72);">{% if current_lang == 'ar' %}شجّع اللاعبين:{% else %}Cheer:{% endif %}</span>
+                    <button type="button" class="emote-btn ludo-cheer-btn" data-cheer="🔥">🔥</button>
+                    <button type="button" class="emote-btn ludo-cheer-btn" data-cheer="👏">👏</button>
+                    <button type="button" class="emote-btn ludo-cheer-btn" data-cheer="😂">😂</button>
+                    <button type="button" class="emote-btn ludo-cheer-btn" data-cheer="👑">👑</button>
+                </div>
+                <a href="{% url 'live_streams_hub' %}" class="ludo-btn secondary" style="padding:0.42rem 0.85rem;font-size:0.8rem;">
+                    <i class="fas fa-tv"></i> {% if current_lang == 'ar' %}مباريات أخرى{% else %}Other Streams{% endif %}
+                </a>
+            </div>
+            {% else %}
+            <div class="dice-dock">
+                <div class="dice-stage-group">
+                    <div class="dice-tray" id="diceTray" title="{% if current_lang == 'ar' %}اضغط لرمي النرد{% else %}Click to roll{% endif %}">
+                        <div class="dice-tray-shadow"></div>
+                        <div class="dice-scene" id="diceScene">
+                            <div class="dice-cube" id="diceCube">
+                                <div class="dice-face face-1" data-face="1"></div>
+                                <div class="dice-face face-6" data-face="6"></div>
+                                <div class="dice-face face-3" data-face="3"></div>
+                                <div class="dice-face face-4" data-face="4"></div>
+                                <div class="dice-face face-2" data-face="2"></div>
+                                <div class="dice-face face-5" data-face="5"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="rollButton" class="roll-btn" type="button" disabled>
+                        <i class="fas fa-dice"></i>
+                        <span>{% if current_lang == 'ar' %}ارمِ النرد{% elif current_lang == 'fr' %}Lancer le dé{% else %}Roll Dice{% endif %}</span>
+                    </button>
+                </div>
+
+                <div class="action-hint" id="actionHint"></div>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- Right Panel: Live Player Chat, Funny Taunts & Activity Log -->
+        <aside class="side-panel social-panel">
+            <div class="social-tabs" role="tablist">
+                <button type="button" class="social-tab active" data-tab="chat">
+                    <i class="fas fa-comments"></i>
+                    <span>{% if current_lang == 'ar' %}المحادثة{% elif current_lang == 'fr' %}Chat{% else %}Chat{% endif %}</span>
+                    <span class="unread-badge" id="chatUnreadBadge">0</span>
+                </button>
+                <button type="button" class="social-tab" data-tab="stats">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>{% if current_lang == 'ar' %}الإحصائيات{% elif current_lang == 'fr' %}Stats{% else %}Stats{% endif %}</span>
+                </button>
+                <button type="button" class="social-tab" data-tab="log">
+                    <i class="fas fa-scroll"></i>
+                    <span>{% if current_lang == 'ar' %}السجل{% elif current_lang == 'fr' %}Journal{% else %}Log{% endif %}</span>
+                </button>
+            </div>
+
+            <!-- Quick Floating Emotes -->
+            <div class="emote-bar">
+                <button type="button" class="emote-btn" data-emoji="🔥" title="Fire">🔥</button>
+                <button type="button" class="emote-btn" data-emoji="😂" title="Laugh">😂</button>
+                <button type="button" class="emote-btn" data-emoji="😱" title="Shock">😱</button>
+                <button type="button" class="emote-btn" data-emoji="😈" title="Evil">😈</button>
+                <button type="button" class="emote-btn" data-emoji="👏" title="Clap">👏</button>
+                <button type="button" class="emote-btn" data-emoji="👑" title="King">👑</button>
+            </div>
+
+            <!-- Pane 1: Live Chat -->
+            <div class="social-pane active" data-pane="chat">
+                <div id="chatMessages" class="chat-messages"></div>
+
+                <div class="quick-taunts">
+                    {% if current_lang == 'ar' %}
+                        <button type="button" class="taunt-chip" data-msg="ههههه حظك نار! 😂">😂 هههه</button>
+                        <button type="button" class="taunt-chip" data-msg="أسرع يا سلحفاة! 🐢">🐢 أسرع!</button>
+                        <button type="button" class="taunt-chip" data-msg="جايك في الطريق، انتظر الانتقام! 😈🔥">😈 الانتقام!</button>
+                        <button type="button" class="taunt-chip" data-msg="كفو يا بطل! 👏🔥">👏 كفو!</button>
+                    {% elif current_lang == 'fr' %}
+                        <button type="button" class="taunt-chip" data-msg="Haha quelle chance ! 😂">😂 Haha</button>
+                        <button type="button" class="taunt-chip" data-msg="Plus vite tortue ! 🐢">🐢 Vite !</button>
+                        <button type="button" class="taunt-chip" data-msg="La vengeance arrive ! 😈🔥">😈 Vengeance !</button>
+                        <button type="button" class="taunt-chip" data-msg="Bien joué ! 👏">👏 Bravo !</button>
+                    {% else %}
+                        <button type="button" class="taunt-chip" data-msg="Hahaha what a roll! 😂">😂 Haha</button>
+                        <button type="button" class="taunt-chip" data-msg="Hurry up turtle! 🐢">🐢 Hurry!</button>
+                        <button type="button" class="taunt-chip" data-msg="Revenge is coming! 😈🔥">😈 Revenge!</button>
+                        <button type="button" class="taunt-chip" data-msg="Nice move! 👏🔥">👏 Nice!</button>
+                    {% endif %}
+                </div>
+
+                <form id="chatForm" class="chat-composer" autocomplete="off">
+                    <input
+                        id="chatInput"
+                        class="chat-input"
+                        type="text"
+                        maxlength="200"
+                        placeholder="{% if current_lang == 'ar' %}اكتب رسالة أو مزحة للاعبين...{% elif current_lang == 'fr' %}Écrivez un message aux joueurs...{% else %}Message players or drop a joke...{% endif %}"
+                    >
+                    <button type="submit" class="chat-send-btn" title="{% if current_lang == 'ar' %}إرسال{% else %}Send{% endif %}">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Pane 2: Real-Time Pro Statistics & Analytics -->
+            <div class="social-pane" data-pane="stats">
+                <div id="ludoLiveStats" class="ludo-live-stats"></div>
+            </div>
+
+            <!-- Pane 3: Activity Log & Rules -->
+            <div class="social-pane" data-pane="log">
+                <div id="gameLog" class="game-log"></div>
+
+                <div class="rules-mini">
+                    <div><i class="fas fa-dice-six"></i><span>{% if current_lang == 'ar' %}الرقم 6 يُخرج القطعة ويعيد الرمي بلا حد أقصى{% elif current_lang == 'fr' %}Un 6 libère un pion et rejoue sans limite{% else %}Roll 6 to release a pawn &amp; roll again (unlimited 6s){% endif %}</span></div>
+                    <div><i class="fas fa-shield-alt"></i><span>{% if current_lang == 'ar' %}مناطق الأمان هي خانات الأسهم بجانب كل قاعدة فقط{% elif current_lang == 'fr' %}Seules les cases flèche de départ sont protégées{% else %}Only the 4 colored arrow start tiles are safe zones{% endif %}</span></div>
+                    <div><i class="fas fa-crosshairs"></i><span>{% if current_lang == 'ar' %}عند ملاقاة خصم يمكنك اختيار إرجاعه أو تركه، والوصول للهدف لا يعيد الرمي{% elif current_lang == 'fr' %}Capture optionnelle ; arriver au centre ne rejoue pas{% else %}Capture is optional (eat or spare); reaching finish ends turn{% endif %}</span></div>
+                </div>
+            </div>
+        </aside>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Optional Capture Decision Modal -->
+<div id="captureChoiceModal" class="capture-choice-modal" role="dialog" aria-modal="true">
+    <div class="capture-choice-card">
+        <div class="capture-choice-icon">🐍</div>
+        <h3>{% if current_lang == 'ar' %}هل تريد ابتلاع الخصم؟{% elif current_lang == 'fr' %}Capturer l'adversaire ?{% else %}Eat this opponent?{% endif %}</h3>
+        <p id="captureChoiceSub"></p>
+        <div class="capture-choice-btns">
+            <button type="button" id="captureEatBtn" class="capture-btn eat">
+                <span>🐍</span>
+                <span>{% if current_lang == 'ar' %}إرجاعه لمنطقته!{% elif current_lang == 'fr' %}Renvoyer à la base !{% else %}Send to Base!{% endif %}</span>
+            </button>
+            <button type="button" id="captureSpareBtn" class="capture-btn spare">
+                <span>🕊️</span>
+                <span>{% if current_lang == 'ar' %}اتركه (رحمة){% elif current_lang == 'fr' %}L'épargner{% else %}Spare Them{% endif %}</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Winner Celebration Modal -->
+<div id="winnerModal" class="winner-modal">
+    <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+    <div class="winner-card">
+        <div class="winner-crown">👑</div>
+        <div class="winner-kicker">{% if current_lang == 'ar' %}بطل المباراة{% elif current_lang == 'fr' %}Champion{% else %}Match Champion{% endif %}</div>
+        <h2 id="winnerName">Winner</h2>
+        <div id="podiumList" class="podium-list"></div>
+        <div class="winner-actions">
+            <button id="rematchBtn" class="ludo-btn gold" type="button">
+                <i class="fas fa-redo"></i>
+                {% if current_lang == 'ar' %}العب مجدداً{% elif current_lang == 'fr' %}Rejouer{% else %}Play Again{% endif %}
+            </button>
+            <a href="{% url 'games_lobby' %}" class="ludo-btn secondary">
+                <i class="fas fa-home"></i>
+                {% if current_lang == 'ar' %}العودة للصالة{% else %}{% trans 'Back to lobby' %}{% endif %}
+            </a>
+        </div>
+    </div>
+</div>
+
+<div id="ludoToast" class="ludo-toast"></div>
+
+<!-- Global Copy Invite -> Immediate Friends Chat Send Modal -->
+<div id="copyFriendsDrawer" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(6,10,18,0.74);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)this.style.display='none'">
+    <div style="width:100%;max-width:440px;background:#0f172a;border:2px solid #fbbf24;border-radius:20px;padding:18px 20px;box-shadow:0 24px 50px rgba(0,0,0,0.65);color:#f8fafc;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <strong style="color:#4ade80;font-size:0.98rem;">
+                <i class="fas fa-check-circle"></i>
+                {% if current_lang == 'ar' %}تم نسخ الرابط! أرسله في المحادثة:{% elif current_lang == 'fr' %}Lien copié ! Envoyer dans le chat :{% else %}Link copied! Send in chat:{% endif %}
+            </strong>
+            <button type="button" onclick="document.getElementById('copyFriendsDrawer').style.display='none'" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:1.2rem;">✕</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;">
+            {% for item in friends_list %}
+            <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.06);padding:8px 12px;border-radius:12px;">
+                <span style="font-weight:800;">{{ item.user.username }}</span>
+                <button type="button"
+                        class="ludo-btn"
+                        style="padding:0.4rem 0.9rem;font-size:0.8rem;background:#2563eb;"
+                        onclick="sendInviteInChat(this, {{ item.user.id }})">
+                    <i class="fas fa-paper-plane"></i>
+                    {% if current_lang == 'ar' %}إرسال في المحادثة{% elif current_lang == 'fr' %}Envoyer{% else %}Send in Chat{% endif %}
+                </button>
+            </div>
+            {% empty %}
+            <p style="color:#cbd5e1;font-size:0.85rem;margin:6px 0;">
+                {% if current_lang == 'ar' %}لا يوجد أصدقاء مضافون بعد.{% elif current_lang == 'fr' %}Aucun ami ajouté pour l'instant.{% else %}No friends added yet.{% endif %}
+            </p>
+            {% endfor %}
+        </div>
+        <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px;">
+            <a href="/chat/" class="ludo-btn gold" style="padding:0.45rem 1rem;font-size:0.82rem;text-decoration:none;">
+                <i class="fas fa-comments"></i>
+                {% if current_lang == 'ar' %}فتح المحادثة{% elif current_lang == 'fr' %}Ouvrir le chat{% else %}Open Chat{% endif %}
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+async function sendInviteInChat(btn, friendId) {
+    btn.disabled = true;
+    try {
+        const res = await fetch("{% url 'api_send_invite_chat' room.id %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({ friend_id: friendId })
+        });
+        if (res.ok) {
+            btn.style.background = '#15803d';
+            btn.innerHTML = '<i class="fas fa-check"></i> {% if current_lang == "ar" %}أُرسل في المحادثة!{% elif current_lang == "fr" %}Envoyé !{% else %}Sent!{% endif %}';
+        } else {
+            btn.disabled = false;
+        }
+    } catch (_) {
+        btn.disabled = false;
+    }
+}
+</script>
+
+<script>
+window.LUDO_CONFIG = {
+    roomId: {{ room.id }},
+    roomStatus: '{{ room.status }}',
+    gameMode: '{{ game_mode }}',
+    isSpectator: {% if is_spectator %}true{% else %}false{% endif %},
+    lang: '{{ current_lang }}',
+    csrfToken: '{{ csrf_token }}'
+};
+</script>
+<script src="{% static 'games/ludo.js' %}?v=6"></script>
+{% if room.status == 'playing' %}
+<script>window.GAME_INTRO_TYPE = 'ludo';</script>
+<script src="{% static 'games/game_intro_video.js' %}?v=1"></script>
+{% endif %}
+{% endblock %}

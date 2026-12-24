@@ -1,0 +1,661 @@
+# English translations
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8"
+
+msgid "CoffeDZ"
+msgstr "CoffeDZ"
+
+msgid "Latest Posts"
+msgstr "Latest Posts"
+
+msgid "Login"
+msgstr "Login"
+
+msgid "Register"
+msgstr "Register"
+
+msgid "Logout"
+msgstr "Logout"
+
+msgid "Create Post"
+msgstr "Create Post"
+
+msgid "Welcome"
+msgstr "Welcome"
+
+msgid "Username"
+msgstr "Username"
+
+msgid "Password"
+msgstr "Password"
+
+msgid "Confirm Password"
+msgstr "Confirm Password"
+
+msgid "Title"
+msgstr "Title"
+
+msgid "Content"
+msgstr "Content"
+
+msgid "Publish Post"
+msgstr "Publish Post"
+
+msgid "Cancel"
+msgstr "Cancel"
+
+msgid "Back to Posts"
+msgstr "Back to Posts"
+
+msgid "No posts yet"
+msgstr "No posts yet"
+
+msgid "Be the first to create a post!"
+msgstr "Be the first to create a post!"
+
+msgid "Register to Post"
+msgstr "Register to Post"
+
+msgid "Already have an account?"
+msgstr "Already have an account?"
+
+msgid "Login here"
+msgstr "Login here"
+
+msgid "Don't have an account?"
+msgstr "Don't have an account?"
+
+msgid "Register here"
+msgstr "Register here"
+
+msgid "Create New Post"
+msgstr "Create New Post"
+
+msgid "Enter post title"
+msgstr "Enter post title"
+
+msgid "Write your post content here..."
+msgstr "Write your post content here..."
+
+msgid "Registration successful!"
+msgstr "Registration successful!"
+
+msgid "Post created successfully!"
+msgstr "Post created successfully!"
+
+msgid "ago"
+msgstr "ago"
+
+msgid "Back"
+msgstr "Back"
+
+msgid "at"
+msgstr "at"
+
+msgid "Edited"
+msgstr "Edited"
+
+msgid "Like"
+msgstr "Like"
+
+msgid "Comment"
+msgstr "Comment"
+
+msgid "Share"
+msgstr "Share"
+
+msgid "Save"
+msgstr "Save"
+
+msgid "comments"
+msgstr "comments"
+
+msgid "shares"
+msgstr "shares"
+
+msgid "More Posts"
+msgstr "More Posts"
+
+msgid "No comments yet. Be the first to comment!"
+msgstr "No comments yet. Be the first to comment!"
+
+msgid "Join Now"
+msgstr "Join Now"
+
+msgid "Edit Post"
+msgstr "Edit Post"
+
+msgid "Edit"
+msgstr "Edit"
+
+msgid "Delete Post"
+msgstr "Delete Post"
+
+msgid "Delete"
+msgstr "Delete"
+
+msgid "Delete this post?"
+msgstr "Delete this post?"
+
+msgid "Are you sure you want to delete this post? This action cannot be undone."
+msgstr "Are you sure you want to delete this post? This action cannot be undone."
+
+msgid "Current Media"
+msgstr "Current Media"
+
+msgid "Upload New Media"
+msgstr "Upload New Media"
+
+msgid "Upload new media to replace existing"
+msgstr "Upload new media to replace existing"
+
+msgid "You must be logged in to create a post."
+msgstr "You must be logged in to create a post."
+
+msgid "Please fill in all fields."
+msgstr "Please fill in all fields."
+
+msgid "Login successful"
+msgstr "Login successful"
+
+msgid "Logout successful"
+msgstr "Logout successful"
+
+msgid "By"
+msgstr "By"
+
+msgid "on"
+msgstr "on"
+
+msgid "Profile"
+msgstr "Profile"
+
+msgid "Profile Settings"
+msgstr "Profile Settings"
+
+msgid "Update Profile"
+msgstr "Update Profile"
+
+msgid "Change Password"
+msgstr "Change Password"
+
+msgid "Current Password"
+msgstr "Current Password"
+
+msgid "New Password"
+msgstr "New Password"
+
+msgid "Confirm New Password"
+msgstr "Confirm New Password"
+
+msgid "Save Changes"
+msgstr "Save Changes"
+
+msgid "Profile updated successfully!"
+msgstr "Profile updated successfully!"
+
+msgid "Password changed successfully!"
+msgstr "Password changed successfully!"
+
+msgid "Incorrect current password."
+msgstr "Incorrect current password."
+
+msgid "Passwords do not match."
+msgstr "Passwords do not match."
+
+msgid "Forgot Password?"
+msgstr "Forgot Password?"
+
+msgid "Reset Password"
+msgstr "Reset Password"
+
+msgid "Enter your email address"
+msgstr "Enter your email address"
+
+msgid "Send Reset Link"
+msgstr "Send Reset Link"
+
+msgid "Password reset email sent!"
+msgstr "Password reset email sent!"
+
+msgid "Back to Login"
+msgstr "Back to Login"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "First Name"
+msgstr "First Name"
+
+msgid "Last Name"
+msgstr "Last Name"
+
+msgid "Bio"
+msgstr "Bio"
+
+msgid "Tell us about yourself"
+msgstr "Tell us about yourself"
+
+msgid "Settings"
+msgstr "Settings"
+
+msgid "Account"
+msgstr "Account"
+
+msgid "Security"
+msgstr "Security"
+
+msgid "Delete Account"
+msgstr "Delete Account"
+
+msgid "Delete my account"
+msgstr "Delete my account"
+
+msgid "Are you sure you want to delete your account? This action cannot be undone."
+msgstr "Are you sure you want to delete your account? This action cannot be undone."
+
+msgid "Account deleted successfully."
+msgstr "Account deleted successfully."
+
+msgid "Invalid username or password."
+msgstr "Invalid username or password."
+
+msgid "This email is already registered."
+msgstr "This email is already registered."
+
+msgid "Username already exists."
+msgstr "Username already exists."
+
+msgid "Password too similar to username."
+msgstr "Password too similar to username."
+
+msgid "Password must be at least 8 characters."
+msgstr "Password must be at least 8 characters."
+
+msgid "Password is too common."
+msgstr "Password is too common."
+
+msgid "Password must contain at least one number."
+msgstr "Password must contain at least one number."
+
+msgid "Made with"
+msgstr "Made with"
+
+msgid "in Algeria"
+msgstr "in Algeria"
+
+msgid "Stories"
+msgstr "Stories"
+
+msgid "My Stories"
+msgstr "My Stories"
+
+msgid "Add New Story"
+msgstr "Add New Story"
+
+msgid "Add"
+msgstr "Add"
+
+msgid "Posts"
+msgstr "Posts"
+
+msgid "About"
+msgstr "About"
+
+msgid "You haven't created any posts yet."
+msgstr "You haven't created any posts yet."
+
+msgid "Add Story"
+msgstr "Add Story"
+
+msgid "No stories yet"
+msgstr "No stories yet"
+
+msgid "Cover Image"
+msgstr "Cover Image"
+
+msgid "Profile Picture"
+msgstr "Profile Picture"
+
+msgid "Theme"
+msgstr "Theme"
+
+msgid "Dark"
+msgstr "Dark"
+
+msgid "Light"
+msgstr "Light"
+
+msgid "Auto"
+msgstr "Auto"
+
+msgid "Story created successfully!"
+msgstr "Story created successfully!"
+
+msgid "Story deleted."
+msgstr "Story deleted."
+
+msgid "Please select an image."
+msgstr "Please select an image."
+
+msgid "Delete this story?"
+msgstr "Delete this story?"
+
+msgid "Enter your email address to receive a password reset link."
+msgstr "Enter your email address to receive a password reset link."
+
+msgid "Post Type"
+msgstr "Post Type"
+
+msgid "Template Style"
+msgstr "Template Style"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Image"
+msgstr "Image"
+
+msgid "Gallery"
+msgstr "Gallery"
+
+msgid "Video"
+msgstr "Video"
+
+msgid "Default"
+msgstr "Default"
+
+msgid "Quote"
+msgstr "Quote"
+
+msgid "Minimal"
+msgstr "Minimal"
+
+msgid "Featured"
+msgstr "Featured"
+
+msgid "Upload Media"
+msgstr "Upload Media"
+
+msgid "Drop files here or click to upload"
+msgstr "Drop files here or click to upload"
+
+msgid "Supports: Images (JPG, PNG, GIF) & Videos (MP4, WebM)"
+msgstr "Supports: Images (JPG, PNG, GIF) & Videos (MP4, WebM)"
+
+msgid "View Details"
+msgstr "View Details"
+
+msgid "Repost"
+msgstr "Repost"
+
+msgid "Download"
+msgstr "Download"
+
+msgid "Delete this comment?"
+msgstr "Delete this comment?"
+
+msgid "Write a comment..."
+msgstr "Write a comment..."
+
+msgid "Login to comment"
+msgstr "Login to comment"
+
+msgid "You must be logged in to like."
+msgstr "You must be logged in to like."
+
+msgid "You must be logged in to repost."
+msgstr "You must be logged in to repost."
+
+msgid "Reposts"
+msgstr "Reposts"
+
+msgid "reposted"
+msgstr "reposted"
+
+msgid "Friends"
+msgstr "Friends"
+
+msgid "Friend Requests"
+msgstr "Friend Requests"
+
+msgid "Sent Requests"
+msgstr "Sent Requests"
+
+msgid "My Friends"
+msgstr "My Friends"
+
+msgid "Accept"
+msgstr "Accept"
+
+msgid "Reject"
+msgstr "Reject"
+
+msgid "Pending"
+msgstr "Pending"
+
+msgid "Friends since"
+msgstr "Friends since"
+
+msgid "No friends yet"
+msgstr "No friends yet"
+
+msgid "Find Friends"
+msgstr "Find Friends"
+
+msgid "Remove this friend?"
+msgstr "Remove this friend?"
+
+msgid "Remove this friend"
+msgstr "Remove this friend"
+
+msgid "Chat"
+msgstr "Chat"
+
+msgid "Start Conversation"
+msgstr "Start Conversation"
+
+msgid "No messages yet"
+msgstr "No messages yet"
+
+msgid "No messages yet. Start the conversation!"
+msgstr "No messages yet. Start the conversation!"
+
+msgid "Type a message..."
+msgstr "Type a message..."
+
+msgid "Add Friend"
+msgstr "Add Friend"
+
+msgid "Remove Friend"
+msgstr "Remove Friend"
+
+msgid "Request Pending"
+msgstr "Request Pending"
+
+msgid "Accept Friend Request"
+msgstr "Accept Friend Request"
+
+msgid "Friend request sent!"
+msgstr "Friend request sent!"
+
+msgid "Friend request already sent."
+msgstr "Friend request already sent."
+
+msgid "Friend request accepted! You can now chat."
+msgstr "Friend request accepted! You can now chat."
+
+msgid "Friend request rejected."
+msgstr "Friend request rejected."
+
+msgid "Friend request cancelled."
+msgstr "Friend request cancelled."
+
+msgid "You cannot send a friend request to yourself."
+msgstr "You cannot send a friend request to yourself."
+
+msgid "You are already friends."
+msgstr "You are already friends."
+
+msgid "You must be friends to chat."
+msgstr "You must be friends to chat."
+
+msgid "Messages"
+msgstr "Messages"
+
+msgid "See all friends"
+msgstr "See all friends"
+
+msgid "Back to Friends"
+msgstr "Back to Friends"
+
+msgid "Home"
+msgstr "Home"
+
+msgid "Games"
+msgstr "Games"
+
+msgid "Game Lounge"
+msgstr "Game Lounge"
+
+msgid "Lobby"
+msgstr "Lobby"
+
+msgid "Create Room"
+msgstr "Create Room"
+
+msgid "My Games"
+msgstr "My Games"
+
+msgid "Join a Room"
+msgstr "Join a Room"
+
+msgid "Game rooms available"
+msgstr "Game rooms available"
+
+msgid "Host"
+msgstr "Host"
+
+msgid "View"
+msgstr "View"
+
+msgid "Continue"
+msgstr "Continue"
+
+msgid "No Active Games"
+msgstr "No Active Games"
+
+msgid "Create or join a game to start playing!"
+msgstr "Create or join a game to start playing!"
+
+msgid "Room Name"
+msgstr "Room Name"
+
+msgid "Enter room name"
+msgstr "Enter room name"
+
+msgid "Game"
+msgstr "Game"
+
+msgid "Max Players"
+msgstr "Max Players"
+
+msgid "Create Game Room"
+msgstr "Create Game Room"
+
+msgid "Invite Friends"
+msgstr "Invite Friends"
+
+msgid "Share this link with friends to invite them"
+msgstr "Share this link with friends to invite them"
+
+msgid "Waiting for Players"
+msgstr "Waiting for Players"
+
+msgid "Ready"
+msgstr "Ready"
+
+msgid "Not Ready"
+msgstr "Not Ready"
+
+msgid "Empty Slot"
+msgstr "Empty Slot"
+
+msgid "Start Game"
+msgstr "Start Game"
+
+msgid "Ready to Play"
+msgstr "Ready to Play"
+
+msgid "Leave Room"
+msgstr "Leave Room"
+
+msgid "Join Game Room"
+msgstr "Join Game Room"
+
+msgid "Back to Games"
+msgstr "Back to Games"
+
+msgid "Current Turn"
+msgstr "Current Turn"
+
+msgid "Roll Dice"
+msgstr "Roll Dice"
+
+msgid "Classic board game for 4 players"
+msgstr "Classic board game for 4 players"
+
+msgid "Game Room"
+msgstr "Game Room"
+
+msgid "Available Games"
+msgstr "Available Games"
+
+msgid "Join a game room or create your own"
+msgstr "Join a game room or create your own"
+
+msgid "Game status"
+msgstr "Game status"
+
+msgid "Players"
+msgstr "Players"
+
+msgid "Your turn - roll the dice!"
+msgstr "Your turn - roll the dice!"
+
+msgid "Waiting for "
+msgstr "Waiting for "
+
+msgid "Rolled "
+msgstr "Rolled "
+
+msgid "Click a piece to move"
+msgstr "Click a piece to move"
+
+msgid "No valid moves"
+msgstr "No valid moves"
+
+msgid "6 rolled! Roll again!"
+msgstr "6 rolled! Roll again!"
+
+msgid "Captured!"
+msgstr "Captured!"
+
+msgid "finished!"
+msgstr "finished!"
+
+msgid "Roll 6 to move out"
+msgstr "Roll 6 to move out"
+
+msgid "Move to finish!"
+msgstr "Move to finish!"
+
+msgid "Congratulations!"
+msgstr "Congratulations!"
+
+msgid "Game started!"
+msgstr "Game started!"
+
+msgid "Need at least 2 players to start"
+msgstr "Need at least 2 players to start"

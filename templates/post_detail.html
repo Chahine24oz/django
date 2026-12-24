@@ -1,0 +1,705 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}CoffeDZ - {{ post.title|default:post.content|truncatechars:50 }}{% endblock %}
+
+{% block content %}
+    <div class="post-detail-container">
+        <!-- Back Button -->
+        <a href="{% url 'home' %}" class="back-btn">
+            <i class="fas fa-arrow-left"></i> {% trans "Back" %}
+        </a>
+
+        <!-- Post Card -->
+        <article class="detail-post">
+            <!-- Author Header -->
+            <div class="detail-header">
+                <div class="author-section">
+                    {% if post.author.profile.picture %}
+                        <img src="{{ post.author.profile.picture.url }}" alt="{{ post.author.username }}" class="detail-avatar">
+                    {% else %}
+                        <div class="detail-avatar placeholder">{{ post.author.username.0|upper }}</div>
+                    {% endif %}
+                    <div class="author-details">
+                        <a href="{% url 'user_profile' post.author.username %}" class="author-name">{{ post.author.username }}</a>
+                        <span class="post-meta">
+                            {{ post.created_at|date:"F j, Y" }} {% trans "at" %} {{ post.created_at|date:"g:i A" }}
+                            {% if post.updated_at != post.created_at %}
+                                <span class="edited">• {% trans "Edited" %}</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <button class="more-btn" onclick="toggleDropdown(this)">
+                        <i class="fas fa-ellipsis-h"></i>
+                    </button>
+                    <div class="dropdown-menu">
+                        {% if user.is_authenticated and user == post.author %}
+                            <a href="{% url 'edit_post' post.id %}" class="dropdown-item">
+                                <i class="fas fa-edit"></i> {% trans "Edit" %}
+                            </a>
+                            <form method="post" action="{% url 'delete_post' post.id %}" onsubmit="return confirm('{% trans "Delete this post?" %}');">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item delete">
+                                    <i class="fas fa-trash"></i> {% trans "Delete" %}
+                                </button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'home' %}" class="dropdown-item">
+                                <i class="fas fa-home"></i> {% trans "Back to Posts" %}
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Post Content Based on Template -->
+            {% if post.template == 'quote' %}
+                <div class="detail-quote">
+                    <i class="fas fa-quote-left quote-mark"></i>
+                    <blockquote class="quote-content">
+                        {{ post.content|linebreaks }}
+                    </blockquote>
+                    {% if post.title %}<cite class="quote-author">— {{ post.title }}</cite>{% endif %}
+                </div>
+
+            {% elif post.template == 'minimal' %}
+                <div class="detail-minimal">
+                    {{ post.content|linebreaks }}
+                </div>
+
+            {% elif post.template == 'story' %}
+                <div class="detail-story">
+                    {% with post.media.first as first_media %}
+                    {% if first_media %}
+                        <div class="story-cover" {% if first_media.media_type != 'video' %}style="background-image: url('{{ first_media.file.url }}')"{% endif %}>
+                            {% if first_media.media_type == 'video' %}
+                                <video controls src="{{ first_media.file.url }}"></video>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                    {% endwith %}
+                    <div class="story-content">
+                        {% if post.title %}<h1>{{ post.title }}</h1>{% endif %}
+                        <div class="story-body">{{ post.content|linebreaks }}</div>
+                    </div>
+                </div>
+
+            {% elif post.template == 'featured' %}
+                <div class="detail-featured">
+                    {% with post.media.first as first_media %}
+                    {% if first_media %}
+                        <div class="featured-media">
+                            {% if first_media.media_type == 'video' %}
+                                <video controls src="{{ first_media.file.url }}"></video>
+                            {% else %}
+                                <img src="{{ first_media.file.url }}" alt="{{ post.title }}">
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                    {% endwith %}
+                    <div class="featured-body">
+                        {% if post.title %}<h1>{{ post.title }}</h1>{% endif %}
+                        <div class="content-text">{{ post.content|linebreaks }}</div>
+                    </div>
+                </div>
+
+            {% else %}
+                <!-- Default Template -->
+                {% if post.media.exists %}
+                    <div class="detail-media">
+                        {% if post.media.count == 1 %}
+                            {% with post.media.first as media %}
+                                {% if media.media_type == 'video' %}
+                                    <video controls src="{{ media.file.url }}"></video>
+                                {% else %}
+                                    <img src="{{ media.file.url }}" alt="Post media">
+                                {% endif %}
+                            {% endwith %}
+                        {% else %}
+                            <div class="media-grid" data-count="{{ post.media.count }}">
+                                {% for media in post.media.all %}
+                                    {% if media.media_type == 'video' %}
+                                        <video controls src="{{ media.file.url }}"></video>
+                                    {% else %}
+                                        <img src="{{ media.file.url }}" alt="Media {{ forloop.counter }}">
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <div class="detail-content">
+                    {% include 'partials/post_styled_content.html' with post=post truncate=False %}
+                </div>
+            {% endif %}
+
+            <!-- Actions Bar -->
+            <div class="detail-actions">
+                {% if user.is_authenticated %}
+                <button type="button" class="action-btn like-btn js-like-btn {% if is_liked %}liked{% endif %}" data-post-id="{{ post.id }}">
+                    <i class="{% if is_liked %}fas{% else %}far{% endif %} fa-heart"></i>
+                    <span>{% trans "Like" %}</span>
+                    <span class="engage-count">{{ post.likes.count }}</span>
+                </button>
+                {% else %}
+                <button class="action-btn like-btn" onclick="alert('{% trans "You must be logged in to like." %}')">
+                    <i class="far fa-heart"></i>
+                    <span>{% trans "Like" %}</span>
+                </button>
+                {% endif %}
+
+                <button class="action-btn" onclick="document.getElementById('comment-section').scrollIntoView({behavior: 'smooth'})">
+                    <i class="far fa-comment"></i>
+                    <span>{% trans "Comment" %}</span>
+                </button>
+
+                {% if user.is_authenticated %}
+                <button type="button" class="action-btn repost-btn js-share-btn {% if is_reposted %}reposted{% endif %}" data-post-id="{{ post.id }}" data-post-url="{{ request.scheme }}://{{ request.get_host }}{% url 'post_detail' post.id %}">
+                    <i class="fas fa-retweet"></i>
+                    <span>{% if current_lang == 'ar' %}إعادة نشر / إرسال لصديق{% elif current_lang == 'fr' %}Partager / Envoyer{% else %}Repost / Send{% endif %}</span>
+                    <span class="engage-count">{{ post.reposts.count }}</span>
+                </button>
+                {% else %}
+                <button class="action-btn repost-btn" onclick="alert('{% trans "You must be logged in to repost." %}')">
+                    <i class="fas fa-retweet"></i>
+                    <span>{% trans "Repost" %}</span>
+                </button>
+                {% endif %}
+
+                {% if post.media.exists %}
+                <div class="download-dropdown">
+                    <button class="action-btn download-btn">
+                        <i class="fas fa-download"></i>
+                        <span>{% trans "Download" %}</span>
+                    </button>
+                    <div class="download-menu">
+                        {% for media in post.media.all %}
+                        <a href="{% url 'download_media' media.id %}" class="download-item" download>
+                            <i class="fas fa-file-{% if media.media_type == 'video' %}video{% else %}image{% endif %}"></i>
+                            {% trans "Download" %} {{ forloop.counter }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Stats -->
+            <div class="detail-stats">
+                <span><strong>{{ post.likes.count }}</strong> {% trans "likes" %}</span>
+                <span><strong>{{ post.comments.count }}</strong> {% trans "comments" %}</span>
+                <span><strong>{{ post.reposts.count }}</strong> {% trans "shares" %}</span>
+            </div>
+
+            <!-- Comments Section -->
+            <div class="comments-section" id="comment-section">
+                <h3>{% trans "Comments" %} ({{ post.comments.count }})</h3>
+
+                <!-- Add Comment Form -->
+                {% if user.is_authenticated %}
+                <form method="post" action="{% url 'add_comment' post.id %}" class="comment-form">
+                    {% csrf_token %}
+                    <div class="comment-input-wrapper">
+                        {% if user.profile.picture %}
+                            <img src="{{ user.profile.picture.url }}" alt="{{ user.username }}" class="comment-avatar">
+                        {% else %}
+                            <div class="comment-avatar comment-avatar-placeholder">{{ user.username.0|upper }}</div>
+                        {% endif %}
+                        <input type="text" name="content" placeholder="{% trans "Write a comment..." %}" class="comment-input" required>
+                        <button type="submit" class="comment-submit">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </form>
+                {% else %}
+                <p class="login-to-comment">{% trans "Login to comment" %}</p>
+                {% endif %}
+
+                <!-- Comments List -->
+                <div class="comments-list">
+                    {% for comment in post.comments.all %}
+                    <div class="comment-item">
+                        {% if comment.author.profile.picture %}
+                            <img src="{{ comment.author.profile.picture.url }}" alt="{{ comment.author.username }}" class="comment-avatar">
+                        {% else %}
+                            <div class="comment-avatar comment-avatar-placeholder">{{ comment.author.username.0|upper }}</div>
+                        {% endif %}
+                        <div class="comment-body">
+                            <div class="comment-header">
+                                <a href="{% url 'user_profile' comment.author.username %}" class="comment-author">{{ comment.author.username }}</a>
+                                <span class="comment-time">{{ comment.created_at|timesince }} {% trans "ago" %}</span>
+                                {% if user.is_authenticated and user == comment.author %}
+                                <form method="post" action="{% url 'delete_comment' comment.id %}" style="display:inline;margin-left:auto;" onsubmit="return confirm('{% trans "Delete this comment?" %}');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="comment-delete" style="background:none;border:none;cursor:pointer;padding:0;">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                            <p class="comment-text">{{ comment.content }}</p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="no-comments">
+                        <i class="far fa-comments"></i>
+                        <p>{% trans "No comments yet. Be the first to comment!" %}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </article>
+
+        <!-- Related Posts (Optional) -->
+        <div class="related-posts">
+            <h3>{% trans "More Posts" %}</h3>
+            <!-- Could add related posts here -->
+        </div>
+    </div>
+
+    <style>
+        .post-detail-container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* Back Button */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover {
+            color: var(--primary);
+        }
+
+        /* Detail Post Card */
+        .detail-post {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            overflow: visible;
+        }
+
+        /* Header */
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 1.5rem;
+        }
+
+        .author-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .detail-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .detail-avatar.placeholder {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .author-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .author-name {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 1.1rem;
+            text-decoration: none;
+        }
+
+        .post-meta {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .edited {
+            font-style: italic;
+            opacity: 0.7;
+        }
+
+        .more-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+
+        .more-btn:hover {
+            background: var(--glass-bg);
+        }
+
+        /* Media */
+        .detail-media {
+            width: 100%;
+        }
+
+        .detail-media img, .detail-media video {
+            width: 100%;
+            max-height: 500px;
+            object-fit: contain;
+            background: black;
+        }
+
+        .media-grid {
+            display: grid;
+            gap: 2px;
+        }
+
+        .media-grid[data-count="2"] { grid-template-columns: 1fr 1fr; }
+        .media-grid[data-count="3"] { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
+        .media-grid[data-count="3"] > *:first-child { grid-row: span 2; }
+        .media-grid[data-count="4"] { grid-template-columns: 1fr 1fr; }
+
+        .media-grid img, .media-grid video {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        /* Content */
+        .detail-content {
+            padding: 1.5rem;
+        }
+
+        .detail-content h1 {
+            font-size: 1.8rem;
+            color: var(--text);
+            margin: 0 0 1rem;
+            line-height: 1.4;
+        }
+
+        .content-text {
+            color: var(--text-light);
+            font-size: 1.05rem;
+            line-height: 1.9;
+        }
+
+        .content-text p {
+            margin-bottom: 1rem;
+        }
+
+        .content-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Quote Template */
+        .detail-quote {
+            padding: 2.5rem 2rem;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(247, 169, 98, 0.1), rgba(0, 168, 150, 0.05));
+        }
+
+        .quote-mark {
+            font-size: 2.5rem;
+            color: var(--secondary);
+            opacity: 0.4;
+            margin-bottom: 1rem;
+        }
+
+        .quote-content {
+            font-size: 1.4rem;
+            font-style: italic;
+            color: var(--text);
+            line-height: 1.8;
+            margin: 0 0 1rem;
+            border: none;
+            padding: 0;
+        }
+
+        .quote-author {
+            color: var(--secondary);
+            font-weight: 600;
+            font-style: normal;
+        }
+
+        /* Minimal Template */
+        .detail-minimal {
+            padding: 2rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .detail-minimal p {
+            color: var(--text);
+            font-size: 1.1rem;
+            line-height: 2;
+            margin: 0;
+        }
+
+        /* Story Template */
+        .detail-story .story-cover {
+            height: 300px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .detail-story .story-cover video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .detail-story .story-content {
+            padding: 1.5rem;
+        }
+
+        .detail-story h1 {
+            font-size: 1.6rem;
+            color: var(--text);
+            margin: 0 0 1rem;
+        }
+
+        .story-body {
+            color: var(--text-light);
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+
+        /* Featured Template */
+        .detail-featured .featured-media {
+            height: 350px;
+            overflow: hidden;
+        }
+
+        .detail-featured .featured-media img,
+        .detail-featured .featured-media video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .detail-featured .featured-body {
+            padding: 1.5rem;
+        }
+
+        .detail-featured h1 {
+            font-size: 1.7rem;
+            color: var(--text);
+            margin: 0 0 1rem;
+        }
+
+        /* Actions */
+        .detail-actions {
+            display: flex;
+            justify-content: space-around;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--glass-border);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: var(--glass-bg);
+            color: var(--primary);
+        }
+
+        .action-btn span {
+            font-size: 0.9rem;
+        }
+
+        .action-btn.liked { color: #e74c3c; }
+        .action-btn.reposted { color: #27ae60; }
+        .action-form { display: inline; }
+
+        /* Download Dropdown */
+        .download-dropdown { position: relative; display: inline-block; }
+        .download-menu {
+            display: none; position: absolute; bottom: 100%; right: 0;
+            background: var(--card-bg); border: 1px solid var(--glass-border);
+            border-radius: 8px; padding: 0.5rem; min-width: 150px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3); z-index: 50; margin-bottom: 0.5rem;
+        }
+        .download-dropdown:hover .download-menu { display: block; }
+        .download-item {
+            display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.8rem;
+            color: var(--text-light); text-decoration: none; border-radius: 6px; font-size: 0.85rem;
+        }
+        .download-item:hover { background: var(--glass-bg); color: var(--primary); }
+
+        /* Comment Form */
+        .comment-form { margin-bottom: 1.5rem; }
+        .comment-input-wrapper {
+            display: flex; align-items: center; gap: 0.8rem;
+            background: var(--glass-bg); border-radius: 25px; padding: 0.5rem 1rem;
+        }
+        .comment-avatar {
+            width: 32px; height: 32px; border-radius: 50%; object-fit: cover;
+        }
+        .comment-avatar-placeholder {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 0.8rem; font-weight: 600;
+        }
+        .comment-input {
+            flex: 1; border: none; background: none; color: var(--text);
+            font-size: 0.95rem; outline: none;
+        }
+        .comment-submit {
+            background: var(--primary); border: none; color: white;
+            width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+            transition: background 0.2s;
+        }
+        .comment-submit:hover { background: var(--secondary); }
+        .login-to-comment {
+            text-align: center; color: var(--text-muted); font-size: 0.9rem;
+            padding: 1rem; background: var(--glass-bg); border-radius: 8px;
+        }
+
+        /* Comments List */
+        .comments-list { margin-top: 1rem; }
+        .comment-item {
+            display: flex; gap: 0.8rem; padding: 1rem 0; border-bottom: 1px solid var(--glass-border);
+        }
+        .comment-item:last-child { border-bottom: none; }
+        .comment-body { flex: 1; }
+        .comment-header {
+            display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem;
+        }
+        .comment-author {
+            font-weight: 600; color: var(--text); text-decoration: none;
+        }
+        .comment-author:hover { color: var(--primary); }
+        .comment-time {
+            font-size: 0.8rem; color: var(--text-muted);
+        }
+        .comment-delete {
+            margin-left: auto; color: var(--text-muted); font-size: 0.85rem;
+        }
+        .comment-delete:hover { color: var(--error); }
+        .comment-text {
+            color: var(--text-light); font-size: 0.95rem; line-height: 1.5; margin: 0;
+        }
+
+        /* Stats */
+        .detail-stats {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .detail-stats strong {
+            color: var(--text);
+        }
+
+        /* Comments */
+        .comments-section {
+            padding: 1.5rem;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .comments-section h3 {
+            font-size: 1.1rem;
+            color: var(--text);
+            margin: 0 0 1rem;
+        }
+
+        .no-comments {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+        }
+
+        .no-comments i {
+            font-size: 2.5rem;
+            opacity: 0.3;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .no-comments p {
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+            .detail-header { padding: 1rem; }
+            .detail-content, .detail-quote, .detail-minimal { padding: 1rem; }
+            .detail-actions { padding: 0.8rem 0.5rem; }
+            .action-btn { padding: 0.5rem; }
+            .action-btn span { display: none; }
+            .detail-quote .quote-content { font-size: 1.1rem; }
+            .detail-featured .featured-media { height: 200px; }
+            .detail-story .story-cover { height: 200px; }
+        }
+
+        /* Dropdown */
+        .detail-header .dropdown { position: relative; }
+        .dropdown-menu {
+            display: none; position: absolute; top: 100%; right: 0; background: var(--card-bg);
+            border: 1px solid var(--glass-border); border-radius: 12px; padding: 0.5rem; min-width: 160px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); z-index: 100;
+        }
+        .dropdown-menu.show { display: block; }
+        .dropdown-item {
+            display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 1rem; color: var(--text-light);
+            text-decoration: none; border-radius: 8px; font-size: 0.9rem; border: none; background: none;
+            width: 100%; cursor: pointer; transition: all 0.2s;
+        }
+        .dropdown-item:hover { background: var(--glass-bg); color: var(--primary); }
+        .dropdown-item.delete:hover { color: var(--error); }
+        .more-btn { background: none; border: none; color: var(--text-muted); font-size: 1.3rem; cursor: pointer; padding: 0.5rem; border-radius: 50%; transition: background 0.2s; }
+        .more-btn:hover { background: var(--glass-bg); }
+    </style>
+
+    <script>
+        function toggleDropdown(btn) {
+            document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+                if (menu !== btn.nextElementSibling) {
+                    menu.classList.remove('show');
+                }
+            });
+            btn.nextElementSibling.classList.toggle('show');
+        }
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.dropdown')) {
+                document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+                    menu.classList.remove('show');
+                });
+            }
+        });
+    </script>
+{% endblock %}

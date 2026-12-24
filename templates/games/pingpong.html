@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% if current_lang == 'ar' %}بينغ بونغ النيون{% else %}Neon Ping Pong{% endif %} - CoffeDZ{% endblock %}
+{% block main_class %}full-bleed-main{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'games/pingpong.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="pp-shell">
+    <!-- Topbar -->
+    <header class="pp-topbar">
+        <div class="pp-top-left">
+            <a href="{% url 'games_lobby' %}" class="pp-icon-btn" title="{% trans 'Back to Lobby' %}">
+                <i class="fas fa-arrow-left pp-back-arrow"></i>
+            </a>
+            <div class="pp-brand">
+                <div class="pp-brand-orb"><i class="fas fa-table-tennis-paddle-ball"></i></div>
+                <div>
+                    <strong>{% if current_lang == 'ar' %}بينغ بونغ النيون · Neon Ping Pong{% elif current_lang == 'fr' %}Neon Ping Pong{% else %}Neon Ping Pong Arena{% endif %}</strong>
+                    <small>{% if current_lang == 'ar' %}فيزياء دوران حقيقية + ذكاء اصطناعي متقدم{% else %}Real Spin Physics · Smart AI · 2P Multi-Touch{% endif %}</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="pp-top-right">
+            <button type="button" class="pp-icon-btn" id="ppPauseBtn" title="{% if current_lang == 'ar' %}إيقاف مؤقت{% else %}Pause{% endif %}">
+                <i class="fas fa-pause"></i>
+            </button>
+            <button type="button" class="pp-icon-btn active" id="ppSoundBtn" title="{% if current_lang == 'ar' %}الصوت{% else %}Sound{% endif %}">
+                <i class="fas fa-volume-up"></i>
+            </button>
+            <button type="button" class="pp-icon-btn" id="ppOpenSetupBtn">
+                <i class="fas fa-sliders-h"></i>
+                <span>{% if current_lang == 'ar' %}الإعدادات{% elif current_lang == 'fr' %}Options{% else %}Setup{% endif %}</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Live Scoreboard HUD -->
+    <div class="pp-hud">
+        <div class="pp-player-hud p1">
+            <span class="pp-paddle-tag p1"></span>
+            <div class="pp-player-meta">
+                <strong id="ppP1Name">{% if current_lang == 'ar' %}اللاعب 1{% else %}Player 1{% endif %}</strong>
+                <small>W / S · {% if current_lang == 'ar' %}أو اللمس / الماوس{% else %}Mouse / Touch{% endif %}</small>
+            </div>
+            <span class="pp-score-num p1" id="ppP1Score">0</span>
+        </div>
+
+        <div class="pp-center-meta">
+            <span class="pp-rally-pill" id="ppRallyPill">🔥 0</span>
+            <span class="pp-target-lbl" id="ppTargetLbl"></span>
+        </div>
+
+        <div class="pp-player-hud p2">
+            <span class="pp-score-num p2" id="ppP2Score">0</span>
+            <div class="pp-player-meta">
+                <strong id="ppP2Name">AI Pro 🟡</strong>
+                <small>↑ / ↓ · {% if current_lang == 'ar' %}أو اللمس يميناً{% else %}Right Touch{% endif %}</small>
+            </div>
+            <span class="pp-paddle-tag p2"></span>
+        </div>
+    </div>
+
+    <!-- Main 5:3 Neon Table Canvas -->
+    <div class="pp-stage-wrap">
+        <div class="pp-table-frame">
+            <canvas id="ppCanvas" class="pp-canvas"></canvas>
+
+            <!-- Match Setup Overlay -->
+            <div class="pp-overlay" id="ppSetupOverlay">
+                <div class="pp-card">
+                    <h2>🏓 {% if current_lang == 'ar' %}بينغ بونغ النيون{% elif current_lang == 'fr' %}Neon Ping Pong{% else %}Neon Ping Pong{% endif %}</h2>
+                    <p>{% if current_lang == 'ar' %}حرّك المضرب أثناء الضربة لصنع دوران خارق (Spin) وضربات SMASH نارية!{% elif current_lang == 'fr' %}Donnez de l'effet à la balle en bougeant la raquette lors de l'impact !{% else %}Slide your paddle at impact to curve the ball with topspin &amp; trigger fiery SMASH shots!{% endif %}</p>
+
+                    <div class="pp-opt-group">
+                        <span class="pp-opt-label">{% if current_lang == 'ar' %}وضع اللعب{% elif current_lang == 'fr' %}Mode de jeu{% else %}Game Mode{% endif %}</span>
+                        <div class="pp-seg">
+                            <button type="button" class="pp-seg-btn active" data-pp-mode="bot"><i class="fas fa-robot"></i> {% if current_lang == 'ar' %}ضد البوت{% elif current_lang == 'fr' %}Contre Bot{% else %}vs Smart Bot{% endif %}</button>
+                            <button type="button" class="pp-seg-btn" data-pp-mode="friend"><i class="fas fa-users"></i> {% if current_lang == 'ar' %}ضد صديق (2P){% elif current_lang == 'fr' %}Contre Ami (2J){% else %}vs Friend (2P){% endif %}</button>
+                        </div>
+                    </div>
+
+                    <div class="pp-opt-group" id="ppDiffGroup">
+                        <span class="pp-opt-label">{% if current_lang == 'ar' %}ذكاء البوت{% elif current_lang == 'fr' %}Niveau IA{% else %}AI Difficulty{% endif %}</span>
+                        <div class="pp-seg">
+                            <button type="button" class="pp-seg-btn" data-pp-diff="easy">🟢 {% if current_lang == 'ar' %}سهل{% elif current_lang == 'fr' %}Facile{% else %}Easy{% endif %}</button>
+                            <button type="button" class="pp-seg-btn active" data-pp-diff="medium">🟡 {% if current_lang == 'ar' %}متوسط{% elif current_lang == 'fr' %}Moyen{% else %}Pro{% endif %}</button>
+                            <button type="button" class="pp-seg-btn" data-pp-diff="hard">🔴 {% if current_lang == 'ar' %}خبير{% elif current_lang == 'fr' %}Expert{% else %}Master{% endif %}</button>
+                        </div>
+                    </div>
+
+                    <div class="pp-opt-group">
+                        <span class="pp-opt-label">{% if current_lang == 'ar' %}نقاط الفوز{% elif current_lang == 'fr' %}Points pour gagner{% else %}Target Score{% endif %}</span>
+                        <div class="pp-seg">
+                            <button type="button" class="pp-seg-btn" data-pp-score="5">5</button>
+                            <button type="button" class="pp-seg-btn active" data-pp-score="7">7</button>
+                            <button type="button" class="pp-seg-btn" data-pp-score="11">11</button>
+                        </div>
+                    </div>
+
+                    <div class="pp-opt-group">
+                        <span class="pp-opt-label">{% if current_lang == 'ar' %}قدرات خاصة (Power-Ups){% else %}Arcade Power-Ups{% endif %}</span>
+                        <div class="pp-seg">
+                            <button type="button" class="pp-seg-btn active" data-pp-power="1">✨ {% if current_lang == 'ar' %}مفعّلة{% else %}ON{% endif %}</button>
+                            <button type="button" class="pp-seg-btn" data-pp-power="0">{% if current_lang == 'ar' %}كلاسيكي{% else %}Classic{% endif %}</button>
+                        </div>
+                    </div>
+
+                    <button type="button" class="pp-start-btn" id="ppStartBtn">
+                        <i class="fas fa-play"></i>
+                        <span>{% if current_lang == 'ar' %}ابدأ المباراة الآن{% elif current_lang == 'fr' %}Commencer le match{% else %}Start Match{% endif %}</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Winner Overlay -->
+            <div class="pp-overlay hidden" id="ppWinOverlay">
+                <div class="pp-card">
+                    <h2 id="ppWinTitle">🏆 Winner!</h2>
+                    <p id="ppWinStats"></p>
+                    <button type="button" class="pp-start-btn" id="ppRematchBtn">
+                        <i class="fas fa-redo"></i>
+                        <span>{% if current_lang == 'ar' %}العب مجدداً{% elif current_lang == 'fr' %}Rejouer{% else %}Play Again{% endif %}</span>
+                    </button>
+                    <button type="button" class="pp-icon-btn" id="ppMenuBtn" style="width:100%;height:42px;">
+                        <i class="fas fa-sliders-h"></i>
+                        <span>{% if current_lang == 'ar' %}تغيير الإعدادات{% else %}Change Settings{% endif %}</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="pp-controls-hint">
+            <span><kbd>W</kbd>/<kbd>S</kbd> {% if current_lang == 'ar' %}أو الماوس/اللمس للاعب 1{% else %}or Mouse/Touch (P1){% endif %}</span>
+            <span><kbd>↑</kbd>/<kbd>↓</kbd> {% if current_lang == 'ar' %}أو اللمس يميناً للاعب 2{% else %}or Right Touch (P2){% endif %}</span>
+            <span><kbd>Space</kbd> {% if current_lang == 'ar' %}إيقاف مؤقت{% else %}Pause{% endif %}</span>
+        </div>
+    </div>
+</div>
+
+{% if online_mode %}
+{{ initial_table_state|json_script:"ppInitialTableState" }}
+<script>
+window.TABLE_ROOM_CONFIG = {
+    roomId: {{ room.id }},
+    gameType: "pingpong",
+    playerIndex: {{ your_player_index|default:0 }},
+    initialState: JSON.parse(document.getElementById('ppInitialTableState').textContent || '{}'),
+    wsPath: "/ws/table/{{ room.id }}/",
+    actionUrl: "{% url 'api_table_action' room.id %}",
+    stateUrl: "{% url 'api_table_state' room.id %}",
+    csrfToken: "{{ csrf_token }}"
+};
+</script>
+<script src="{% static 'games/table_online_bridge.js' %}?v=1"></script>
+{% endif %}
+<script>window.GAME_INTRO_TYPE = 'pingpong';</script>
+<script src="{% static 'games/game_intro_video.js' %}?v=1"></script>
+<script src="{% static 'games/pingpong.js' %}"></script>
+{% endblock %}

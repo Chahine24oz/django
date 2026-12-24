@@ -1,0 +1,61 @@
+{% if has_audio %}
+<section class="rq-audio-player" id="rqAudioPlayer" aria-label="مشغّل التلاوة والتجويد">
+    <div class="rq-audio-top">
+        <div class="rq-audio-title">
+            <span class="rq-audio-icon"><i class="fas fa-headphones-alt"></i></span>
+            <div>
+                <strong>الاستماع للتلاوة والتجويد</strong>
+                <small id="rqAudioNowPlaying">اختر القارئ واضغط تشغيل</small>
+            </div>
+        </div>
+
+        <div class="rq-audio-selects">
+            <select id="rqReciterSelect" class="rq-select" aria-label="اختر القارئ"></select>
+            <div class="rq-seg-mini" id="rqPlayModeToggle" role="tablist" aria-label="نمط التلاوة">
+                <button type="button" class="rq-seg-opt active" data-playmode="verses">آية بآية</button>
+                <button type="button" class="rq-seg-opt" data-playmode="full">السورة كاملة</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="rq-audio-controls">
+        <div class="rq-audio-btns">
+            <button type="button" class="rq-btn rq-btn-outline rq-btn-sm" id="rqAudioPrev" title="الآية السابقة"><i class="fas fa-step-forward"></i></button>
+            <button type="button" class="rq-btn rq-btn-gold rq-btn-sm" id="rqAudioPlayPause" title="تشغيل / إيقاف">
+                <i class="fas fa-play"></i> <span>تشغيل</span>
+            </button>
+            <button type="button" class="rq-btn rq-btn-outline rq-btn-sm" id="rqAudioNext" title="الآية التالية"><i class="fas fa-step-backward"></i></button>
+            <button type="button" class="rq-btn rq-btn-outline rq-btn-sm" id="rqAudioStop" title="إيقاف"><i class="fas fa-stop"></i></button>
+        </div>
+
+        <div class="rq-audio-progress-wrap">
+            <span id="rqAudioCurTime">0:00</span>
+            <input type="range" id="rqAudioSeek" min="0" max="100" value="0" aria-label="شريط تقدم التلاوة">
+            <span id="rqAudioDurTime">0:00</span>
+        </div>
+
+        <div class="rq-audio-tuning">
+            <label title="تكرار الآية أو السورة للحفظ">
+                <i class="fas fa-redo"></i>
+                <select id="rqAudioRepeat" class="rq-select rq-select-xs">
+                    <option value="1">1×</option>
+                    <option value="3">3× (حفظ)</option>
+                    <option value="5">5× (تثبيت)</option>
+                    <option value="0">∞ تكرار</option>
+                </select>
+            </label>
+            <label title="سرعة التلاوة للتجويد">
+                <i class="fas fa-tachometer-alt"></i>
+                <select id="rqAudioSpeed" class="rq-select rq-select-xs">
+                    <option value="0.75">0.75× (تجويد)</option>
+                    <option value="1" selected>1.0×</option>
+                    <option value="1.25">1.25×</option>
+                </select>
+            </label>
+        </div>
+    </div>
+
+    <audio id="rqAudioEl" preload="metadata"></audio>
+</section>
+<script id="rqAudioCatalogData" type="application/json">{{ audio_catalog_json|safe }}</script>
+{% endif %}

@@ -1,0 +1,70 @@
+{% extends 'quran/base_quran.html' %}
+
+{% block quran_content %}
+<section class="rq-card" style="margin-bottom:1.35rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+        <div>
+            <h2 class="rq-card-title" style="margin-bottom:0.2rem;">
+                <i class="fas fa-puzzle-piece"></i> التحديات القرآنية التفاعلية
+            </h2>
+            <p style="margin:0;font-size:0.9rem;color:var(--rq-ink-muted);">
+                تحديات هادئة لتثبيت الحفظ باستخدام النص القرآني الموثّق برواية حفص — بدون مؤقّتات ضاغطة أو تشتيت.
+            </p>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+            <label for="rqChalSurahScope" style="font-size:0.85rem;font-weight:700;">نطاق التحدي:</label>
+            <select id="rqChalSurahScope" class="rq-select">
+                <option value="">كل جزء عمّ (37 سورة)</option>
+                {% for s in surahs %}
+                <option value="{{ s.number }}">{{ s.number }}. سورة {{ s.name_ar }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+</section>
+
+<!-- 6 Challenge Cards -->
+<section class="rq-surah-grid" id="rqChalMenu" style="margin-bottom:1.5rem;">
+    {% for c in challenge_cards %}
+    <article class="rq-surah-card">
+        <div class="rq-surah-head">
+            <div style="display:flex;align-items:center;gap:0.65rem;">
+                <span class="rq-surah-num"><i class="fas {{ c.icon }}"></i></span>
+                <div class="rq-surah-name">{{ c.title_ar }}</div>
+            </div>
+        </div>
+        <p style="margin:0;font-size:0.86rem;color:var(--rq-ink-muted);line-height:1.6;">{{ c.description_ar }}</p>
+        <button type="button" class="rq-btn rq-btn-primary rq-btn-sm rq-start-chal-btn" data-type="{{ c.code }}">
+            <i class="fas fa-play"></i> ابدأ التحدي ({{ c.questions_per_session }} أسئلة)
+        </button>
+    </article>
+    {% endfor %}
+</section>
+
+<!-- Active Challenge Arena -->
+<section class="rq-card" id="rqChalArena" style="display:none;max-width:820px;margin:0 auto;"
+         data-generate-url="{% url 'quran:api_challenge_generate' %}"
+         data-complete-url="{% url 'quran:api_challenge_complete' %}"
+         data-authenticated="{% if user.is_authenticated %}1{% else %}0{% endif %}">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.9rem;">
+        <div>
+            <strong id="rqChalTitle" style="color:var(--rq-emerald);font-size:1.1rem;"></strong>
+            <div id="rqChalRef" style="font-size:0.82rem;color:var(--rq-ink-muted);"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.6rem;">
+            <span id="rqChalStep" style="font-weight:700;font-size:0.88rem;color:var(--rq-gold-dark);"></span>
+            <button type="button" class="rq-btn rq-btn-outline rq-btn-sm" id="rqChalBackBtn">العودة للتحديات</button>
+        </div>
+    </div>
+
+    <div id="rqChalPrompt" style="font-weight:700;font-size:0.98rem;margin-bottom:0.6rem;"></div>
+    <div id="rqChalStem" class="rq-verse-stage quran-text"></div>
+    <div id="rqChalInteractive"></div>
+    <div id="rqChalFeedback" class="rq-feedback-box"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:1rem;">
+        <button type="button" class="rq-btn rq-btn-primary" id="rqChalNextBtn" style="display:none;">
+            السؤال التالي <i class="fas fa-arrow-left"></i>
+        </button>
+    </div>
+</section>
+{% endblock %}

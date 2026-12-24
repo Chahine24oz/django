@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if current_lang == 'ar' %}ميدان الكلمات والألغاز الذكية · Word & Mind Arena{% elif current_lang == 'fr' %}Arène des Mots & Énigmes{% else %}Word & Mind Arena{% endif %} - CoffeDZ{% endblock %}
+{% block main_class %}full-bleed-main{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'games/puzzles.css' %}?v=2">
+{% endblock %}
+
+{% block content %}
+<div class="pz-shell" id="pzApp" data-lang="{{ current_lang|default:'ar' }}" dir="{% if current_lang == 'ar' %}rtl{% else %}ltr{% endif %}">
+    <!-- Top Header -->
+    <header class="pz-topbar">
+        <div class="pz-brand">
+            <a href="{% url 'games_lobby' %}" class="pz-icon-btn" title="{% if current_lang == 'ar' %}العودة للألعاب{% elif current_lang == 'fr' %}Retour{% else %}Back{% endif %}">
+                <i class="fas fa-arrow-{% if current_lang == 'ar' %}right{% else %}left{% endif %}"></i>
+            </a>
+            <div class="pz-owl-mascot" aria-hidden="true">🦉</div>
+            <div class="pz-brand-txt">
+                <h1>{% if current_lang == 'ar' %}ميدان الكلمات والألغاز المصوّرة{% elif current_lang == 'fr' %}Arène Mots &amp; Énigmes Visuelles{% else %}Visual Word &amp; Brain Arena{% endif %}</h1>
+                <small>{% if current_lang == 'ar' %}رسومات تفاعلية · تلميحات مصوّرة · تحديات ذكاء ممتعة{% elif current_lang == 'fr' %}Illustrations interactives · Indices visuels · Défis malins{% else %}Interactive Graphics · Visual Clues · Smart Challenges{% endif %}</small>
+            </div>
+        </div>
+
+        <div class="pz-hud-pills">
+            <div class="pz-stat-pill xp"><i class="fas fa-star"></i> <span id="pzTotalScore">0</span> <small>XP</small></div>
+            <div class="pz-stat-pill streak"><i class="fas fa-fire"></i> <span id="pzStreak">0</span></div>
+            <select id="pzDictLang" class="pz-lang-select" aria-label="Puzzle Language">
+                <option value="ar" {% if current_lang == 'ar' %}selected{% endif %}>🇩🇿 العربية</option>
+                <option value="fr" {% if current_lang == 'fr' %}selected{% endif %}>🇫🇷 Français</option>
+                <option value="en" {% if current_lang != 'ar' and current_lang != 'fr' %}selected{% endif %}>🇬🇧 English</option>
+            </select>
+            <button type="button" id="pzSoundBtn" class="pz-icon-btn active" title="Sound">
+                <i class="fas fa-volume-high"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 4-Game Visual Mode Switcher Tabs -->
+    <nav class="pz-tabs" role="tablist" aria-label="Puzzle Modes">
+        <button type="button" class="pz-tab active" data-mode="wordle">
+            <span class="pz-tab-ico">🖼️</span>
+            <span>{% if current_lang == 'ar' %}خمّن الكلمة المصوّرة{% elif current_lang == 'fr' %}Mot Illustré{% else %}Picture Word{% endif %}</span>
+        </button>
+        <button type="button" class="pz-tab" data-mode="wheel">
+            <span class="pz-tab-ico">🧭</span>
+            <span>{% if current_lang == 'ar' %}جزيرة الكلمات المتقاطعة{% elif current_lang == 'fr' %}Île des Mots{% else %}Crossword Island{% endif %}</span>
+        </button>
+        <button type="button" class="pz-tab" data-mode="connections">
+            <span class="pz-tab-ico">🎴</span>
+            <span>{% if current_lang == 'ar' %}روابط الصور 4×4{% elif current_lang == 'fr' %}Connexions 4×4{% else %}Visual Links 4×4{% endif %}</span>
+        </button>
+        <button type="button" class="pz-tab" data-mode="logic">
+            <span class="pz-tab-ico">🔐</span>
+            <span>{% if current_lang == 'ar' %}فك الشفرة والميزان{% elif current_lang == 'fr' %}Coffre &amp; Logique{% else %}Vault &amp; Logic{% endif %}</span>
+        </button>
+    </nav>
+
+    <!-- Stage Container -->
+    <main class="pz-stage">
+        <div id="pzToast" class="pz-toast" aria-live="polite"></div>
+        <canvas id="pzConfettiCanvas" class="pz-confetti-canvas" aria-hidden="true"></canvas>
+
+        <!-- 1. ILLUSTRATED SECRET WORD PANEL -->
+        <section class="pz-panel active" id="panel-wordle">
+            <div class="pz-panel-head">
+                <div class="pz-panel-title">
+                    <h2 id="wdTitle"></h2>
+                    <div class="pz-howto-strip" id="wdHowTo"></div>
+                </div>
+                <div class="pz-panel-actions">
+                    <button type="button" class="pz-btn ghost" id="wdHintBtn"><i class="fas fa-lightbulb"></i> <span data-i18n="hint"></span></button>
+                    <button type="button" class="pz-btn gold" id="wdNewBtn"><i class="fas fa-rotate"></i> <span data-i18n="newPuzzle"></span></button>
+                </div>
+            </div>
+
+            <div class="wd-arena">
+                <!-- Illustrated Visual Clue Card -->
+                <div class="wd-clue-card">
+                    <div class="wd-art-frame" id="wdArtFrame"></div>
+                    <div class="wd-clue-meta">
+                        <span class="wd-cat-badge" id="wdCatBadge"></span>
+                        <p class="wd-riddle-txt" id="wdRiddleTxt"></p>
+                    </div>
+                </div>
+
+                <div class="wd-play-col">
+                    <div class="wd-board" id="wdBoard"></div>
+                </div>
+            </div>
+
+            <div class="wd-keyboard" id="wdKeyboard"></div>
+        </section>
+
+        <!-- 2. CROSSWORD ISLAND PANEL -->
+        <section class="pz-panel" id="panel-wheel">
+            <div class="pz-panel-head">
+                <div class="pz-panel-title">
+                    <h2 id="whLevelLabel"></h2>
+                    <div class="pz-howto-strip" id="whHowTo"></div>
+                </div>
+                <div class="pz-panel-actions">
+                    <span class="wh-bonus-pill" id="whBonusBadge"></span>
+                    <button type="button" class="pz-btn ghost" id="whHintBtn"><i class="fas fa-lightbulb"></i> <span data-i18n="hint"></span></button>
+                    <button type="button" class="pz-btn ghost" id="whShuffleBtn"><i class="fas fa-shuffle"></i></button>
+                    <button type="button" class="pz-btn gold" id="whNextBtn"><i class="fas fa-forward"></i> <span data-i18n="nextLevel"></span></button>
+                </div>
+            </div>
+
+            <div class="wh-layout">
+                <!-- Scenic Crossword Board -->
+                <div class="wh-scenic-board">
+                    <div class="wh-crossword-grid" id="whCrossGrid"></div>
+                    <div class="wh-clue-pills" id="whCluePills"></div>
+                </div>
+
+                <!-- Interactive Compass Wheel -->
+                <div class="wh-wheel-col">
+                    <div class="wh-preview-pill" id="whPreview">&nbsp;</div>
+                    <div class="wh-wheel" id="whWheel">
+                        <svg class="wh-lines" id="whSvgLines" viewBox="0 0 260 260"></svg>
+                        <div class="wh-nodes" id="whNodes"></div>
+                        <button type="button" class="wh-center-submit" id="whSubmitTap" title="Check">✓</button>
+                    </div>
+                    <div class="wh-tap-actions">
+                        <button type="button" class="pz-btn ghost sm" id="whClearBtn"><i class="fas fa-backspace"></i></button>
+                        <button type="button" class="pz-btn gold sm" id="whCheckBtn"><i class="fas fa-check"></i> <span data-i18n="submit"></span></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. VISUAL CONNECTIONS 4x4 PANEL -->
+        <section class="pz-panel" id="panel-connections">
+            <div class="pz-panel-head">
+                <div class="pz-panel-title">
+                    <h2 id="cnTitle"></h2>
+                    <div class="pz-howto-strip" id="cnHowTo"></div>
+                    <div class="cn-mistakes" id="cnMistakes"></div>
+                </div>
+                <div class="pz-panel-actions">
+                    <button type="button" class="pz-btn ghost" id="cnShuffleBtn"><i class="fas fa-shuffle"></i></button>
+                    <button type="button" class="pz-btn ghost" id="cnDeselectBtn"><i class="fas fa-eraser"></i></button>
+                    <button type="button" class="pz-btn gold" id="cnNewBtn"><i class="fas fa-rotate"></i> <span data-i18n="nextLevel"></span></button>
+                </div>
+            </div>
+            <div class="cn-solved-list" id="cnSolvedList"></div>
+            <div class="cn-grid" id="cnGrid"></div>
+            <div class="cn-footer">
+                <button type="button" class="pz-btn gold lg" id="cnSubmitBtn" disabled><i class="fas fa-link"></i> <span data-i18n="checkGroup"></span></button>
+            </div>
+        </section>
+
+        <!-- 4. VISUAL VAULT & LOGIC LAB PANEL -->
+        <section class="pz-panel" id="panel-logic">
+            <div class="pz-panel-head">
+                <div class="pz-panel-title">
+                    <h2 id="lgTitle"></h2>
+                    <div class="pz-howto-strip" id="lgHowTo"></div>
+                </div>
+                <div class="pz-panel-actions">
+                    <span class="wh-bonus-pill" id="lgProgress"></span>
+                    <button type="button" class="pz-btn ghost" id="lgHintBtn"><i class="fas fa-lightbulb"></i> <span data-i18n="hint"></span></button>
+                    <button type="button" class="pz-btn gold" id="lgNextBtn"><i class="fas fa-forward"></i> <span data-i18n="nextPuzzle"></span></button>
+                </div>
+            </div>
+
+            <div class="lg-card" id="lgCard">
+                <div class="lg-badge-row">
+                    <span class="lg-type-pill" id="lgTypePill"></span>
+                    <span class="lg-diff-pill" id="lgDiffPill"></span>
+                </div>
+                <!-- Illustrated Visual Puzzle Scene (SVG/Interactive Canvas/Lock) -->
+                <div class="lg-visual-stage" id="lgVisualStage"></div>
+                <div class="lg-prompt" id="lgPrompt"></div>
+                <div class="lg-hint-box" id="lgHintBox" hidden></div>
+                <!-- Interactive Answer Area (Options OR Interactive Lock Dials) -->
+                <div class="lg-interactive-area" id="lgInteractiveArea"></div>
+                <div class="lg-explain" id="lgExplain" hidden></div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>window.GAME_INTRO_TYPE = 'puzzles';</script>
+<script src="{% static 'games/game_intro_video.js' %}?v=3"></script>
+<script src="{% static 'games/puzzles.js' %}?v=2"></script>
+{% endblock %}

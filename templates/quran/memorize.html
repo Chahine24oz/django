@@ -1,0 +1,58 @@
+{% extends 'quran/base_quran.html' %}
+
+{% block quran_content %}
+<div class="rq-card" style="margin-bottom:1.25rem;">
+    <form method="get" id="rqRangeForm" style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:end;justify-content:space-between;">
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:end;">
+            <div>
+                <label for="rqMemSurahSelect" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:0.25rem;">السورة</label>
+                <select id="rqMemSurahSelect" class="rq-select">
+                    {% for s in surahs %}
+                    <option value="{{ s.number }}" {% if current_surah and s.number == current_surah.number %}selected{% endif %}>
+                        {{ s.number }}. سورة {{ s.name_ar }} ({{ s.verses_count }} آية)
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="rqFromInput" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:0.25rem;">من الآية</label>
+                <input type="number" id="rqFromInput" name="from" min="1" max="{{ current_surah.verses_count }}" value="{{ v_from }}" class="rq-select" style="width:86px;">
+            </div>
+            <div>
+                <label for="rqToInput" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:0.25rem;">إلى الآية</label>
+                <input type="number" id="rqToInput" name="to" min="1" max="{{ current_surah.verses_count }}" value="{{ v_to }}" class="rq-select" style="width:86px;">
+            </div>
+            <button type="submit" class="rq-btn rq-btn-primary rq-btn-sm">تطبيق النطاق</button>
+        </div>
+
+        {% if current_surah %}
+        <a href="{% url 'quran:mushaf_surah' current_surah.number %}" class="rq-btn rq-btn-outline rq-btn-sm">
+            <i class="fas fa-book-open"></i> عرض في المصحف
+        </a>
+        {% endif %}
+    </form>
+</div>
+
+{% include 'quran/_audio_player.html' %}
+
+<!-- Interactive Memorization Mode Selector -->
+<div class="rq-mode-tabs" id="rqMemModes" role="tablist" aria-label="أوضاع الحفظ التفاعلي">
+    <button type="button" class="rq-mode-btn active" data-mode="read"><i class="fas fa-eye"></i> قراءة بالتشكيل</button>
+    <button type="button" class="rq-mode-btn" data-mode="hide_all"><i class="fas fa-eye-slash"></i> إخفاء الآية كاملة</button>
+    <button type="button" class="rq-mode-btn" data-mode="reveal_word"><i class="fas fa-step-backward"></i> كشف كلمة بكلمة</button>
+    <button type="button" class="rq-mode-btn" data-mode="hide_selected"><i class="fas fa-hand-pointer"></i> إخفاء كلمات مختارة</button>
+    <button type="button" class="rq-mode-btn" data-mode="missing_words"><i class="fas fa-puzzle-piece"></i> إكمال الكلمات الناقصة</button>
+    <button type="button" class="rq-mode-btn" data-mode="arrange"><i class="fas fa-sort-amount-up"></i> ترتيب الكلمات</button>
+    <button type="button" class="rq-mode-btn" data-mode="neighbor"><i class="fas fa-exchange-alt"></i> الآية السابقة والتالية</button>
+</div>
+
+<div id="rqMemContainer"
+     data-surah-name="{{ current_surah.name_ar }}"
+     data-surah-number="{{ current_surah.number }}"
+     data-authenticated="{% if user.is_authenticated %}1{% else %}0{% endif %}"
+     data-status-url="{% url 'quran:api_verse_status' %}">
+</div>
+
+<script id="rqVersesData" type="application/json">{{ verses_json|safe }}</script>
+<script id="rqAllSurahVersesData" type="application/json">{{ all_surah_verses_json|safe }}</script>
+{% endblock %}

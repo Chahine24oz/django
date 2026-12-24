@@ -1,0 +1,475 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}CoffeDZ LUDO 3D — لعبة Ludo ثلاثية الأبعاد{% endblock %}
+{% block main_class %}full-bleed-main{% endblock %}
+
+{% block content %}
+<div class="l3d-shell" dir="rtl">
+    <div id="ludo3dCanvasHost" class="l3d-canvas-host" aria-label="CoffeDZ LUDO 3D Floating Island"></div>
+
+    <!-- Cinematic Boyka Letterbox Bars (shown automatically during knockout!) -->
+    <div id="l3dCineTop" class="l3d-cine-bar top"></div>
+    <div id="l3dCineBottom" class="l3d-cine-bar bottom"></div>
+    <!-- Subtle Impact Screen Flash Overlay -->
+    <div id="l3dImpactFlash" class="l3d-impact-flash"></div>
+
+    <!-- Top Floating Header -->
+    <header class="l3d-topbar">
+        <div class="l3d-brand">
+            <a href="{% url 'games_lobby' %}" class="l3d-btn" title="العودة للألعاب"><i class="fas fa-arrow-right"></i></a>
+            <div>
+                <strong>CoffeDZ LUDO 3D</strong>
+                <small id="l3dTurnBadge" class="l3d-turn-pill">اختر نمط اللعب للبدء</small>
+            </div>
+        </div>
+        <div class="l3d-actions">
+            <button type="button" class="l3d-btn gold" id="l3dRollBtn"><i class="fas fa-dice"></i> رمي النرد</button>
+            <button type="button" class="l3d-btn" id="l3dNewMatchBtn"><i class="fas fa-gamepad"></i> مباراة جديدة</button>
+            <button type="button" class="l3d-btn" id="l3dComedyBtn" title="استعراض كوميدي"><i class="fas fa-laugh-beam"></i></button>
+            <button type="button" class="l3d-btn" id="l3dMuteBtn" title="كتم/تشغيل الصوت"><i class="fas fa-volume-up"></i></button>
+            <button type="button" class="l3d-btn" id="l3dMoodBtn" title="تبديل الإضاءة"><i class="fas fa-sun"></i> <span>النهار</span></button>
+        </div>
+    </header>
+
+    <!-- Compact Player Progress Cards HUD (0% - 100%) -->
+    <div id="l3dPlayersHud" class="l3d-players-hud" aria-label="تقدم اللاعبين"></div>
+
+    <!-- Comedic Die & Event Floating Toast -->
+    <div id="l3dDieToast" class="l3d-die-toast" role="status" aria-live="polite"></div>
+
+    <!-- Optional Capture Choice Prompt (القتل الاختياري) -->
+    <div id="l3dCapturePrompt" class="l3d-capture-prompt" role="dialog" aria-label="اختيار القتل">
+        <div class="l3d-cap-icon">🥊</div>
+        <p id="l3dCaptureText">هل تريد ضرب الخصم وقذفه إلى القاعدة؟</p>
+        <div class="l3d-cap-btns">
+            <button type="button" class="l3d-btn danger" id="l3dCapYesBtn">🥊 اضربهم واقذفهم!</button>
+            <button type="button" class="l3d-btn" id="l3dCapNoBtn">🕊️ اتركهم بسلام</button>
+        </div>
+    </div>
+
+    <!-- Quick Start Match Setup Overlay -->
+    <div id="l3dSetupOverlay" class="l3d-overlay show" role="dialog" aria-modal="true" aria-label="بدء مباراة CoffeDZ LUDO 3D">
+        <div class="l3d-modal">
+            <div class="l3d-modal-badge">🏝️ الجزيرة العائمة · CoffeDZ Games</div>
+            <h2>CoffeDZ LUDO 3D</h2>
+            <p>جزيرة عائمة · 16 شخصية كوميدية فريدة · قوانين CoffeDZ المعتمدة</p>
+            <div class="l3d-mode-grid">
+                <button type="button" class="l3d-mode-card primary" data-mode="vs3bots">
+                    <span class="l3d-m-ico">🤖</span>
+                    <strong>أنت ضد 3 بوتات</strong>
+                    <small>4 فرق كاملة · ذكاء اصطناعي</small>
+                </button>
+                <button type="button" class="l3d-mode-card" data-mode="vs1bot">
+                    <span class="l3d-m-ico">⚔️</span>
+                    <strong>مباراة سريعة (1 ضد 1)</strong>
+                    <small>أحمر ضد أصفر · سريعة وممتعة</small>
+                </button>
+                <button type="button" class="l3d-mode-card" data-mode="local2">
+                    <span class="l3d-m-ico">👥</span>
+                    <strong>صديقان (نفس الجهاز)</strong>
+                    <small>لاعبا الأحمر والأصفر</small>
+                </button>
+                <button type="button" class="l3d-mode-card" data-mode="local4">
+                    <span class="l3d-m-ico">🎉</span>
+                    <strong>4 أصدقاء (نفس الجهاز)</strong>
+                    <small>تحدي عائلي كامل</small>
+                </button>
+            </div>
+            <button type="button" class="l3d-btn subtle" data-mode="preview">👀 معاينة حرة للجزيرة فقط</button>
+        </div>
+    </div>
+
+    <!-- Victory Celebration Overlay -->
+    <div id="l3dVictoryOverlay" class="l3d-overlay" role="dialog" aria-modal="true" aria-label="نهاية المباراة">
+        <div class="l3d-modal">
+            <div class="l3d-victory-crown">👑</div>
+            <h2 id="l3dVictoryTitle">تهانينا للفائز!</h2>
+            <p id="l3dVictorySub"></p>
+            <div class="l3d-cap-btns">
+                <button type="button" class="l3d-btn gold" id="l3dRematchBtn"><i class="fas fa-redo"></i> مباراة جديدة</button>
+                <a href="{% url 'games_lobby' %}" class="l3d-btn">العودة لقائمة الألعاب</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Camera Presets Dock -->
+    <div class="l3d-dock" role="toolbar" aria-label="زوايا الكاميرا">
+        <button type="button" class="l3d-pill active" data-cam="isometric"><i class="fas fa-cube"></i> منظور اللعب</button>
+        <button type="button" class="l3d-pill" data-cam="closeup"><i class="fas fa-search-plus"></i> مقرّب</button>
+        <button type="button" class="l3d-pill" data-cam="top"><i class="fas fa-th"></i> علوي</button>
+        <button type="button" class="l3d-pill" data-cam="tour" id="l3dTourBtn"><i class="fas fa-sync-alt"></i> جولة</button>
+        <button type="button" class="l3d-pill" id="l3dZoomInBtn" title="تقريب"><i class="fas fa-plus"></i></button>
+        <button type="button" class="l3d-pill" id="l3dZoomOutBtn" title="تبعيد"><i class="fas fa-minus"></i></button>
+        <span class="l3d-hint">اضغط النرد للرمي · اضغط الشخصية المضيئة للتحريك</span>
+    </div>
+</div>
+
+<style>
+body:has(.l3d-shell) footer { display: none; }
+.l3d-shell {
+    position: relative;
+    width: 100%;
+    height: calc(100dvh - 64px);
+    overflow: hidden;
+    background: #1e88e5;
+    font-family: 'Cairo', 'Outfit', sans-serif;
+}
+.l3d-canvas-host { width: 100%; height: 100%; cursor: grab; }
+.l3d-canvas-host:active { cursor: grabbing; }
+
+.l3d-cine-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    background: linear-gradient(180deg, rgba(4, 7, 16, 0.94), rgba(4, 7, 16, 0.78));
+    pointer-events: none;
+    z-index: 12;
+    transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.l3d-cine-bar.top { top: 0; }
+.l3d-cine-bar.bottom { bottom: 0; background: linear-gradient(0deg, rgba(4, 7, 16, 0.94), rgba(4, 7, 16, 0.78)); }
+.l3d-cine-bar.active { height: 52px; }
+
+.l3d-impact-flash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 13;
+}
+.l3d-impact-flash.flash {
+    animation: l3dFlashAnim 0.42s ease-out forwards;
+}
+@keyframes l3dFlashAnim {
+    0% { opacity: 0.95; }
+    100% { opacity: 0; }
+}
+
+.l3d-topbar {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    pointer-events: none;
+    z-index: 10;
+}
+.l3d-brand, .l3d-actions {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(12, 19, 34, 0.88);
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    padding: 6px 11px;
+    border-radius: 15px;
+    color: #fff;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+}
+.l3d-brand strong { display: block; font-size: 0.94rem; color: #fde68a; line-height: 1.15; }
+.l3d-turn-pill {
+    display: inline-block;
+    margin-top: 2px;
+    font-size: 0.75rem;
+    color: #f8fafc;
+    border-right: 3px solid #fbbf24;
+    padding-right: 6px;
+}
+
+.l3d-btn {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    padding: 6px 11px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.14s ease, opacity 0.14s ease, background 0.14s ease;
+}
+.l3d-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); transform: translateY(-1px); }
+.l3d-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.l3d-btn.gold { background: linear-gradient(135deg, #f5c451, #d97706); border-color: transparent; color: #1c1306; }
+.l3d-btn.danger { background: linear-gradient(135deg, #ef233c, #b91c1c); border-color: transparent; color: #fff; }
+.l3d-btn.subtle { width: 100%; justify-content: center; margin-top: 10px; color: #cbd5e1; }
+
+.l3d-players-hud {
+    position: absolute;
+    top: 72px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 178px;
+    z-index: 9;
+    pointer-events: none;
+}
+.l3d-pcard {
+    background: rgba(12, 19, 34, 0.84);
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    border-right: 4px solid var(--pcol);
+    border-radius: 12px;
+    padding: 6px 9px;
+    color: #f8fafc;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.l3d-pcard.active {
+    border-color: var(--pcol);
+    transform: translateX(-4px) scale(1.03);
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45), 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.l3d-pcard-top { display: flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 800; }
+.l3d-pdot { width: 9px; height: 9px; border-radius: 50%; background: var(--pcol); flex-shrink: 0; }
+.l3d-pname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l3d-ppct { color: #fde68a; font-size: 0.76rem; }
+.l3d-pbar { height: 5px; background: rgba(255, 255, 255, 0.12); border-radius: 99px; overflow: hidden; margin: 5px 0 4px; }
+.l3d-pbar-fill { height: 100%; background: var(--pcol); border-radius: 99px; transition: width 0.35s ease; }
+.l3d-pmeta { display: flex; justify-content: space-between; font-size: 0.68rem; color: #cbd5e1; }
+
+.l3d-die-toast {
+    position: absolute;
+    bottom: 72px;
+    left: 50%;
+    transform: translateX(-50%) translateY(14px) scale(0.92);
+    opacity: 0;
+    pointer-events: none;
+    background: rgba(12, 19, 34, 0.94);
+    border: 1.5px solid rgba(250, 204, 21, 0.78);
+    color: #fef08a;
+    font-size: 0.92rem;
+    font-weight: 800;
+    padding: 8px 18px;
+    border-radius: 999px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+    transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    white-space: nowrap;
+    z-index: 14;
+}
+.l3d-die-toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+
+.l3d-capture-prompt {
+    position: absolute;
+    bottom: 78px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.9);
+    opacity: 0;
+    pointer-events: none;
+    background: rgba(15, 23, 42, 0.96);
+    border: 2px solid #f59e0b;
+    border-radius: 18px;
+    padding: 14px 18px;
+    color: #fff;
+    text-align: center;
+    max-width: 340px;
+    width: calc(100vw - 28px);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+    transition: opacity 0.2s ease, transform 0.22s ease;
+    z-index: 20;
+}
+.l3d-capture-prompt.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) scale(1); }
+.l3d-cap-icon { font-size: 2rem; line-height: 1; margin-bottom: 4px; }
+.l3d-capture-prompt p { margin: 0 0 12px; font-size: 0.88rem; font-weight: 700; color: #fef3c7; }
+.l3d-cap-btns { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+
+.l3d-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(7, 13, 28, 0.62);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+    z-index: 30;
+}
+.l3d-overlay.show { opacity: 1; pointer-events: auto; }
+.l3d-modal {
+    background: linear-gradient(160deg, #10192d, #0b1222);
+    border: 1.5px solid rgba(250, 204, 21, 0.45);
+    border-radius: 22px;
+    padding: 20px;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    color: #fff;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.l3d-modal-badge {
+    display: inline-block;
+    background: rgba(250, 204, 21, 0.14);
+    border: 1px solid rgba(250, 204, 21, 0.4);
+    color: #fde68a;
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+}
+.l3d-modal h2 { margin: 0 0 4px; font-size: 1.45rem; color: #fef08a; }
+.l3d-modal p { margin: 0 0 14px; font-size: 0.84rem; color: #cbd5e1; }
+.l3d-victory-crown { font-size: 3rem; line-height: 1; margin-bottom: 6px; }
+.l3d-mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.l3d-mode-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 12px 10px;
+    color: #fff;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.l3d-mode-card:hover { transform: translateY(-2px); border-color: #fbbf24; background: rgba(250, 204, 21, 0.12); }
+.l3d-mode-card.primary { border-color: rgba(250, 204, 21, 0.65); background: rgba(250, 204, 21, 0.12); }
+.l3d-m-ico { display: block; font-size: 1.5rem; margin-bottom: 4px; }
+.l3d-mode-card strong { display: block; font-size: 0.86rem; color: #fef3c7; }
+.l3d-mode-card small { display: block; font-size: 0.7rem; color: #94a3b8; margin-top: 2px; }
+
+.l3d-dock {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: calc(100vw - 20px);
+    background: rgba(12, 19, 34, 0.88);
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    border-radius: 15px;
+    padding: 6px 9px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    z-index: 10;
+}
+.l3d-pill {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.07);
+    color: #f8fafc;
+    padding: 5px 10px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.l3d-pill.active { background: linear-gradient(135deg, #f5c451, #d97706); color: #1c1306; border-color: transparent; }
+.l3d-hint { font-size: 0.72rem; color: #94a3b8; padding: 0 5px; }
+
+@media (max-width: 768px) {
+    .l3d-shell { height: calc(100dvh - 118px); }
+    .l3d-hint { display: none; }
+    .l3d-players-hud {
+        top: auto;
+        bottom: 66px;
+        right: 8px;
+        left: 8px;
+        width: auto;
+        flex-direction: row;
+        overflow-x: auto;
+    }
+    .l3d-pcard { min-width: 126px; flex: 1; }
+    .l3d-pcard.active { transform: translateY(-2px); }
+    .l3d-die-toast { bottom: 136px; font-size: 0.82rem; }
+}
+@media (max-width: 480px) {
+    .l3d-shell { height: calc(100dvh - 104px); }
+    .l3d-pcard { min-width: 108px; padding: 6px 8px; font-size: 0.78rem; }
+    .l3d-pill { padding: 5px 9px; font-size: 0.74rem; }
+}
+@media (max-height: 520px) {
+    .l3d-shell { height: calc(100dvh - 64px); }
+    .l3d-players-hud { bottom: 52px; }
+}
+</style>
+
+<script type="module" src="{% static 'games/ludo3d_scene.js' %}?v=11"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.l3d-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const cam = btn.dataset.cam;
+            const res = window.setLudo3DCamera && window.setLudo3DCamera(cam);
+            if (cam === 'tour') {
+                btn.classList.toggle('active', Boolean(res));
+            } else {
+                document.querySelectorAll('.l3d-pill').forEach((b) => b.classList.toggle('active', b === btn));
+            }
+        });
+    });
+
+    document.getElementById('l3dComedyBtn')?.addEventListener('click', () => {
+        if (window.triggerComedyWave3D) window.triggerComedyWave3D();
+    });
+
+    document.getElementById('l3dMuteBtn')?.addEventListener('click', (e) => {
+        const muted = window.toggleLudo3DMute && window.toggleLudo3DMute();
+        e.currentTarget.innerHTML = muted
+            ? '<i class="fas fa-volume-mute"></i>'
+            : '<i class="fas fa-volume-up"></i>';
+    });
+
+    document.getElementById('l3dZoomInBtn')?.addEventListener('click', () => {
+        if (window.zoomLudo3D) window.zoomLudo3D(1);
+    });
+    document.getElementById('l3dZoomOutBtn')?.addEventListener('click', () => {
+        if (window.zoomLudo3D) window.zoomLudo3D(-1);
+    });
+
+    document.getElementById('l3dRollBtn')?.addEventListener('click', () => {
+        if (window.rollPreviewDie3D) window.rollPreviewDie3D();
+    });
+
+    document.getElementById('l3dNewMatchBtn')?.addEventListener('click', () => {
+        document.getElementById('l3dSetupOverlay')?.classList.add('show');
+    });
+
+    document.getElementById('l3dRematchBtn')?.addEventListener('click', () => {
+        document.getElementById('l3dVictoryOverlay')?.classList.remove('show');
+        document.getElementById('l3dSetupOverlay')?.classList.add('show');
+    });
+
+    document.querySelectorAll('[data-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (window.startLudo3DMatch) window.startLudo3DMatch(btn.dataset.mode);
+        });
+    });
+
+    document.getElementById('l3dCapYesBtn')?.addEventListener('click', () => {
+        if (window.decideLudo3DCapture) window.decideLudo3DCapture(true);
+    });
+    document.getElementById('l3dCapNoBtn')?.addEventListener('click', () => {
+        if (window.decideLudo3DCapture) window.decideLudo3DCapture(false);
+    });
+
+    document.getElementById('l3dMoodBtn')?.addEventListener('click', (e) => {
+        const isSunset = window.toggleLudo3DMood && window.toggleLudo3DMood();
+        const btn = e.currentTarget;
+        btn.innerHTML = isSunset
+            ? '<i class="fas fa-cloud-sun"></i> <span>الغروب</span>'
+            : '<i class="fas fa-sun"></i> <span>النهار</span>';
+    });
+});
+</script>
+<script>window.GAME_INTRO_TYPE = 'ludo';</script>
+<script src="{% static 'games/game_intro_video.js' %}?v=1"></script>
+{% endblock %}

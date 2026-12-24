@@ -1,0 +1,984 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% if current_lang == 'ar' %}المكتبة{% elif current_lang == 'fr' %}Bibliothèque{% else %}Library{% endif %} - CoffeDZ{% endblock %}
+{% block main_class %}social-wide-main{% endblock %}
+
+{% block content %}
+<div class="lib-shell">
+    <!-- Hero Header -->
+    <header class="lib-hero">
+        <div class="lib-hero-copy">
+            <span class="lib-eyebrow"><i class="fas fa-book-open"></i> COFFEDZ LIBRARY</span>
+            <h1>{% if current_lang == 'ar' %}مكتبتك الرقمية للكتب{% elif current_lang == 'fr' %}Votre Bibliothèque Numérique{% else %}Your Digital Book Library{% endif %}</h1>
+            <p>{% if current_lang == 'ar' %}ارفع ملفات PDF مع أغلفة كتبها، رتّب مكتبتك الخاصة، واقرأ كتبك في أي وقت بسهولة تامة.{% elif current_lang == 'fr' %}Importez vos fichiers PDF avec leurs couvertures, organisez votre bibliothèque et lisez vos livres à tout moment.{% else %}Upload your PDF books with custom cover images, build your personal bookshelf, and read anytime.{% endif %}</p>
+        </div>
+        {% if user.is_authenticated %}
+        <button type="button" class="lib-add-btn" id="openAddBookBtn">
+            <i class="fas fa-plus-circle"></i>
+            <span>{% if current_lang == 'ar' %}إضافة كتاب جديد{% elif current_lang == 'fr' %}Ajouter un livre{% else %}Add New Book{% endif %}</span>
+        </button>
+        {% else %}
+        <a href="{% url 'login' %}" class="lib-add-btn">
+            <i class="fas fa-sign-in-alt"></i>
+            <span>{% if current_lang == 'ar' %}سجّل الدخول لإضافة كتبك{% elif current_lang == 'fr' %}Connectez-vous{% else %}Log in to Add Books{% endif %}</span>
+        </a>
+        {% endif %}
+    </header>
+
+    <!-- Toolbar: Tabs + Live Search + Category Filter -->
+    <div class="lib-toolbar">
+        <div class="lib-tabs" role="tablist">
+            {% if user.is_authenticated %}
+            <button type="button" class="lib-tab active" data-ltab="mine">
+                <i class="fas fa-bookmark"></i>
+                <span>{% if current_lang == 'ar' %}مكتبتي{% elif current_lang == 'fr' %}Ma bibliothèque{% else %}My Library{% endif %}</span>
+                <span class="lib-count">{{ my_books|length }}</span>
+            </button>
+            {% endif %}
+            <button type="button" class="lib-tab {% if not user.is_authenticated %}active{% endif %}" data-ltab="community">
+                <i class="fas fa-globe"></i>
+                <span>{% if current_lang == 'ar' %}مكتبة المجتمع{% elif current_lang == 'fr' %}Bibliothèque publique{% else %}Community Books{% endif %}</span>
+                <span class="lib-count">{{ community_books|length }}</span>
+            </button>
+        </div>
+
+        <div class="lib-search-wrap">
+            <i class="fas fa-search"></i>
+            <input type="search" id="libSearchInput" placeholder="{% if current_lang == 'ar' %}ابحث باسم الكتاب أو المؤلف...{% elif current_lang == 'fr' %}Rechercher un livre ou auteur…{% else %}Search by title or author…{% endif %}">
+        </div>
+    </div>
+
+    <!-- Category Filter Pills -->
+    <div class="lib-cats">
+        <button type="button" class="lib-cat-pill active" data-cat="all">{% if current_lang == 'ar' %}الكل{% elif current_lang == 'fr' %}Tous{% else %}All{% endif %}</button>
+        <button type="button" class="lib-cat-pill" data-cat="novel">{% if current_lang == 'ar' %}روايات وأدب{% elif current_lang == 'fr' %}Romans{% else %}Novels{% endif %}</button>
+        <button type="button" class="lib-cat-pill" data-cat="science">{% if current_lang == 'ar' %}علوم{% elif current_lang == 'fr' %}Sciences{% else %}Science{% endif %}</button>
+        <button type="button" class="lib-cat-pill" data-cat="tech">{% if current_lang == 'ar' %}تقنية وبرمجة{% elif current_lang == 'fr' %}Tech{% else %}Tech{% endif %}</button>
+        <button type="button" class="lib-cat-pill" data-cat="history">{% if current_lang == 'ar' %}تاريخ{% elif current_lang == 'fr' %}Histoire{% else %}History{% endif %}</button>
+        <button type="button" class="lib-cat-pill" data-cat="religion">{% if current_lang == 'ar' %}ديني{% elif current_lang == 'fr' %}Religion{% else %}Religion{% endif %}</button>
+        <button type="button" class="lib-cat-pill" data-cat="self_dev">{% if current_lang == 'ar' %}تطوير الذات{% elif current_lang == 'fr' %}Développement{% else %}Self-Dev{% endif %}</button>
+        <button type="button" class="lib-cat-pill" data-cat="general">{% if current_lang == 'ar' %}عام{% elif current_lang == 'fr' %}Général{% else %}General{% endif %}</button>
+    </div>
+
+    <!-- Pane 1: My Books -->
+    {% if user.is_authenticated %}
+    <section class="lib-pane active" data-lpane="mine">
+        {% if my_books %}
+        <div class="books-grid">
+            {% for book in my_books %}
+            <article class="book-card" data-cat="{{ book.category }}" data-search="{{ book.title|lower }} {{ book.author_name|lower }}">
+                <a href="{% url 'read_book' book.id %}" class="book-cover-wrap">
+                    <div class="book-spine"></div>
+                    {% if book.cover_image %}
+                        <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" loading="lazy">
+                    {% else %}
+                        <div class="book-cover-fallback">
+                            <i class="fas fa-book"></i>
+                            <span>{{ book.title|truncatechars:42 }}</span>
+                        </div>
+                    {% endif %}
+                    <span class="book-pdf-badge">PDF · {{ book.get_size_label }}</span>
+                    {% if not book.is_public %}
+                    <span class="book-priv-badge" title="{% if current_lang == 'ar' %}خاص بك فقط{% else %}Private{% endif %}"><i class="fas fa-lock"></i></span>
+                    {% endif %}
+                </a>
+                <div class="book-body">
+                    <h3 title="{{ book.title }}">{{ book.title }}</h3>
+                    <small class="book-author">
+                        <i class="fas fa-feather-alt"></i>
+                        {{ book.author_name|default:book.owner.username }}
+                    </small>
+                    {% if book.saved_page > 0 and book.saved_total > 0 %}
+                    <div class="book-prog-wrap">
+                        <div class="book-prog-meta">
+                            <span>🔖 {% if current_lang == 'ar' %}ص {{ book.saved_page }} / {{ book.saved_total }}{% else %}p. {{ book.saved_page }}/{{ book.saved_total }}{% endif %}</span>
+                            <strong>{{ book.saved_pct }}%</strong>
+                        </div>
+                        <div class="book-prog-bar"><div class="book-prog-fill" style="width:{{ book.saved_pct }}%"></div></div>
+                    </div>
+                    {% endif %}
+                    <div class="book-actions">
+                        <a href="{% url 'read_book' book.id %}" class="book-read-btn">
+                            <i class="fas fa-book-reader"></i>
+                            <span>{% if book.saved_page > 1 %}{% if current_lang == 'ar' %}متابعة{% elif current_lang == 'fr' %}Continuer{% else %}Continue{% endif %}{% else %}{% if current_lang == 'ar' %}قراءة{% elif current_lang == 'fr' %}Lire{% else %}Read{% endif %}{% endif %}</span>
+                        </a>
+                        <a href="{{ book.pdf_file.url }}" download class="book-icon-btn" title="{% if current_lang == 'ar' %}تحميل PDF{% else %}Download PDF{% endif %}">
+                            <i class="fas fa-download"></i>
+                        </a>
+                        <form method="post" action="{% url 'delete_book' book.id %}" style="margin:0;" onsubmit="return confirm('{% if current_lang == 'ar' %}هل تريد حذف هذا الكتاب؟{% else %}Delete this book?{% endif %}');">
+                            {% csrf_token %}
+                            <button type="submit" class="book-icon-btn danger" title="{% if current_lang == 'ar' %}حذف{% else %}Delete{% endif %}">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="lib-empty">
+            <div class="lib-empty-icon">📚</div>
+            <h3>{% if current_lang == 'ar' %}مكتبتك فارغة حالياً{% elif current_lang == 'fr' %}Votre bibliothèque est vide{% else %}Your library is empty{% endif %}</h3>
+            <p>{% if current_lang == 'ar' %}ابدأ برفع أول كتاب PDF مع صورة غلافه لتكوين مكتبتك الخاصة!{% elif current_lang == 'fr' %}Importez votre premier livre PDF avec sa couverture pour commencer !{% else %}Upload your first PDF book with its cover image to start building your shelf!{% endif %}</p>
+            <button type="button" class="lib-add-btn" onclick="document.getElementById('openAddBookBtn')?.click()">
+                <i class="fas fa-plus-circle"></i>
+                <span>{% if current_lang == 'ar' %}أضف أول كتاب الآن{% elif current_lang == 'fr' %}Ajouter mon premier livre{% else %}Add Your First Book{% endif %}</span>
+            </button>
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <!-- Pane 2: Community Public Books -->
+    <section class="lib-pane {% if not user.is_authenticated %}active{% endif %}" data-lpane="community">
+        {% if community_books %}
+        <div class="books-grid">
+            {% for book in community_books %}
+            <article class="book-card" data-cat="{{ book.category }}" data-search="{{ book.title|lower }} {{ book.author_name|lower }} {{ book.owner.username|lower }}">
+                <a href="{% url 'read_book' book.id %}" class="book-cover-wrap">
+                    <div class="book-spine"></div>
+                    {% if book.cover_image %}
+                        <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" loading="lazy">
+                    {% else %}
+                        <div class="book-cover-fallback">
+                            <i class="fas fa-book"></i>
+                            <span>{{ book.title|truncatechars:42 }}</span>
+                        </div>
+                    {% endif %}
+                    <span class="book-pdf-badge">PDF · {{ book.get_size_label }}</span>
+                </a>
+                <div class="book-body">
+                    <h3 title="{{ book.title }}">{{ book.title }}</h3>
+                    <small class="book-author">
+                        <i class="fas fa-feather-alt"></i>
+                        {{ book.author_name|default:book.owner.username }}
+                    </small>
+                    {% if book.saved_page > 0 and book.saved_total > 0 %}
+                    <div class="book-prog-wrap">
+                        <div class="book-prog-meta">
+                            <span>🔖 {% if current_lang == 'ar' %}ص {{ book.saved_page }} / {{ book.saved_total }}{% else %}p. {{ book.saved_page }}/{{ book.saved_total }}{% endif %}</span>
+                            <strong>{{ book.saved_pct }}%</strong>
+                        </div>
+                        <div class="book-prog-bar"><div class="book-prog-fill" style="width:{{ book.saved_pct }}%"></div></div>
+                    </div>
+                    {% endif %}
+                    <div class="book-actions">
+                        <a href="{% url 'read_book' book.id %}" class="book-read-btn">
+                            <i class="fas fa-book-reader"></i>
+                            <span>{% if book.saved_page > 1 %}{% if current_lang == 'ar' %}متابعة{% elif current_lang == 'fr' %}Continuer{% else %}Continue{% endif %}{% else %}{% if current_lang == 'ar' %}قراءة{% elif current_lang == 'fr' %}Lire{% else %}Read{% endif %}{% endif %}</span>
+                        </a>
+                        <a href="{{ book.pdf_file.url }}" download class="book-icon-btn" title="{% if current_lang == 'ar' %}تحميل PDF{% else %}Download PDF{% endif %}">
+                            <i class="fas fa-download"></i>
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="lib-empty">
+            <div class="lib-empty-icon">📖</div>
+            <h3>{% if current_lang == 'ar' %}لا توجد كتب عامة بعد{% elif current_lang == 'fr' %}Aucun livre public pour le moment{% else %}No public books yet{% endif %}</h3>
+            <p>{% if current_lang == 'ar' %}كن أول من يشارك كتاباً رائعاً في مكتبة CoffeDZ!{% elif current_lang == 'fr' %}Soyez le premier à partager un livre !{% else %}Be the first to share a great book!{% endif %}</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+
+<!-- Add New Book Modal (Step 1: PDF -> Step 2: Cover Image -> Save) -->
+{% if user.is_authenticated %}
+<div class="lib-modal-overlay" id="addBookModal" role="dialog" aria-modal="true" aria-label="Add Book">
+    <div class="lib-modal-dialog">
+        <div class="lib-modal-head">
+            <h3><i class="fas fa-book-medical"></i> {% if current_lang == 'ar' %}إضافة كتاب جديد إلى مكتبتك{% elif current_lang == 'fr' %}Ajouter un nouveau livre{% else %}Add a New Book to Your Library{% endif %}</h3>
+            <button type="button" class="lib-modal-close" id="closeAddBookBtn" aria-label="Close"><i class="fas fa-times"></i></button>
+        </div>
+
+        <form method="post" action="{% url 'add_book' %}" enctype="multipart/form-data" class="lib-upload-form" id="addBookForm">
+            {% csrf_token %}
+            <div class="lib-form-grid">
+                <div class="lib-form-fields">
+                    <!-- Step 1: Upload PDF -->
+                    <div class="lib-step-box">
+                        <label class="lib-step-label">
+                            <span class="step-num">1</span>
+                            <span>{% if current_lang == 'ar' %}اختر ملف الكتاب (PDF) *{% elif current_lang == 'fr' %}Fichier PDF du livre *{% else %}Upload Book PDF File *{% endif %}</span>
+                        </label>
+                        <div class="lib-drop-area" id="pdfDropArea">
+                            <i class="fas fa-file-pdf" style="color:#ef4444"></i>
+                            <strong id="pdfFileLabel">{% if current_lang == 'ar' %}اضغط لاختيار ملف PDF{% elif current_lang == 'fr' %}Cliquez pour choisir un PDF{% else %}Click to choose a PDF file{% endif %}</strong>
+                            <small>{% if current_lang == 'ar' %}حتى 50 ميجابايت{% else %}Max 50 MB{% endif %}</small>
+                            <input type="file" name="pdf_file" id="pdfFileInput" accept=".pdf,application/pdf" required style="display:none;">
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Upload Cover Image -->
+                    <div class="lib-step-box">
+                        <label class="lib-step-label">
+                            <span class="step-num">2</span>
+                            <span>{% if current_lang == 'ar' %}ارفع صورة غلاف الكتاب{% elif current_lang == 'fr' %}Image de couverture{% else %}Upload Book Cover Image{% endif %}</span>
+                        </label>
+                        <div class="lib-drop-area" id="coverDropArea">
+                            <i class="fas fa-image" style="color:#38bdf8"></i>
+                            <strong id="coverFileLabel">{% if current_lang == 'ar' %}اضغط لاختيار صورة الغلاف{% elif current_lang == 'fr' %}Cliquez pour choisir la couverture{% else %}Click to choose cover image{% endif %}</strong>
+                            <input type="file" name="cover_image" id="coverFileInput" accept="image/*" style="display:none;">
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Book Details -->
+                    <div class="lib-fields-row">
+                        <div>
+                            <label class="lib-field-lbl" for="bookTitleInput">{% if current_lang == 'ar' %}عنوان الكتاب *{% elif current_lang == 'fr' %}Titre du livre *{% else %}Book Title *{% endif %}</label>
+                            <input type="text" name="title" id="bookTitleInput" class="lib-input" maxlength="200" required placeholder="{% if current_lang == 'ar' %}مثال: مقدمة ابن خلدون{% else %}e.g. Clean Code{% endif %}">
+                        </div>
+                        <div>
+                            <label class="lib-field-lbl" for="bookAuthorInput">{% if current_lang == 'ar' %}المؤلف{% elif current_lang == 'fr' %}Auteur{% else %}Author{% endif %}</label>
+                            <input type="text" name="author_name" id="bookAuthorInput" class="lib-input" maxlength="150" placeholder="{% if current_lang == 'ar' %}اسم المؤلف (اختياري){% else %}Author name (optional){% endif %}">
+                        </div>
+                    </div>
+
+                    <div class="lib-fields-row">
+                        <div>
+                            <label class="lib-field-lbl" for="bookCatInput">{% if current_lang == 'ar' %}التصنيف{% elif current_lang == 'fr' %}Catégorie{% else %}Category{% endif %}</label>
+                            <select name="category" id="bookCatInput" class="lib-input">
+                                <option value="general">{% if current_lang == 'ar' %}عام{% elif current_lang == 'fr' %}Général{% else %}General{% endif %}</option>
+                                <option value="novel">{% if current_lang == 'ar' %}روايات وأدب{% elif current_lang == 'fr' %}Romans &amp; Littérature{% else %}Novel &amp; Literature{% endif %}</option>
+                                <option value="science">{% if current_lang == 'ar' %}علوم{% elif current_lang == 'fr' %}Sciences{% else %}Science{% endif %}</option>
+                                <option value="tech">{% if current_lang == 'ar' %}تقنية وبرمجة{% elif current_lang == 'fr' %}Technologie{% else %}Technology{% endif %}</option>
+                                <option value="history">{% if current_lang == 'ar' %}تاريخ{% elif current_lang == 'fr' %}Histoire{% else %}History{% endif %}</option>
+                                <option value="religion">{% if current_lang == 'ar' %}ديني{% elif current_lang == 'fr' %}Religion{% else %}Religion{% endif %}</option>
+                                <option value="self_dev">{% if current_lang == 'ar' %}تطوير الذات{% elif current_lang == 'fr' %}Développement personnel{% else %}Self Development{% endif %}</option>
+                                <option value="other">{% if current_lang == 'ar' %}أخرى{% elif current_lang == 'fr' %}Autre{% else %}Other{% endif %}</option>
+                            </select>
+                        </div>
+                        <div style="display:flex;align-items:flex-end;padding-bottom:6px;">
+                            <label class="lib-check-label">
+                                <input type="checkbox" name="is_public" value="1" checked>
+                                <span>{% if current_lang == 'ar' %}إظهاره في مكتبة المجتمع أيضاً{% elif current_lang == 'fr' %}Partager en public{% else %}Show in Community Library{% endif %}</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live 2:3 Hardcover Book Preview -->
+                <div class="lib-preview-col">
+                    <span class="lib-field-lbl" style="text-align:center;">{% if current_lang == 'ar' %}معاينة الكتاب{% elif current_lang == 'fr' %}Aperçu du livre{% else %}Book Preview{% endif %}</span>
+                    <div class="lib-book-preview" id="bookCoverPreview">
+                        <div class="book-spine"></div>
+                        <div class="book-cover-fallback" id="previewFallback">
+                            <i class="fas fa-book-open"></i>
+                            <span id="previewTitleText">{% if current_lang == 'ar' %}غلاف كتابك{% else %}Your Book Cover{% endif %}</span>
+                        </div>
+                        <img id="previewCoverImg" src="" alt="" style="display:none;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="lib-modal-actions">
+                <button type="button" class="lib-btn-cancel" id="cancelAddBookBtn">{% if current_lang == 'ar' %}إلغاء{% elif current_lang == 'fr' %}Annuler{% else %}Cancel{% endif %}</button>
+                <button type="submit" class="lib-add-btn" id="submitBookBtn">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>{% if current_lang == 'ar' %}حفظ الكتاب في مكتبتي{% elif current_lang == 'fr' %}Enregistrer le livre{% else %}Save Book to Library{% endif %}</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<style>
+.lib-shell {
+    max-width: 1320px;
+    margin: 0 auto;
+}
+
+.lib-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 26px 28px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, rgba(0, 168, 150, 0.22), rgba(247, 169, 98, 0.18));
+    border: 1px solid var(--shell-border, rgba(255, 255, 255, 0.12));
+    margin-bottom: 22px;
+    box-shadow: var(--shell-shadow);
+}
+
+.lib-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--shell-accent-2, #f7a962);
+    margin-bottom: 6px;
+}
+
+.lib-hero h1 {
+    margin: 0 0 6px;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 800;
+}
+
+.lib-hero p {
+    margin: 0;
+    color: var(--shell-muted);
+    font-size: 0.92rem;
+    max-width: 620px;
+}
+
+.lib-add-btn {
+    border: 0;
+    border-radius: 14px;
+    padding: 12px 20px;
+    background: linear-gradient(135deg, #00a896, #007c6c);
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 8px 22px rgba(0, 168, 150, 0.35);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.lib-add-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(0, 168, 150, 0.45);
+}
+
+.lib-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.lib-tabs {
+    display: flex;
+    gap: 8px;
+    background: var(--shell-surface);
+    padding: 5px;
+    border-radius: 14px;
+    border: 1px solid var(--shell-border);
+}
+
+.lib-tab {
+    border: 0;
+    background: transparent;
+    color: var(--shell-muted);
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.16s ease;
+}
+
+.lib-tab.active {
+    background: var(--shell-accent);
+    color: #fff;
+}
+
+.lib-count {
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.lib-search-wrap {
+    position: relative;
+    flex: 1;
+    max-width: 340px;
+    min-width: 220px;
+}
+
+.lib-search-wrap i {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: 14px;
+    transform: translateY(-50%);
+    color: var(--shell-muted);
+}
+
+.lib-search-wrap input {
+    width: 100%;
+    padding: 10px 14px;
+    padding-inline-start: 38px;
+    border-radius: 999px;
+    border: 1px solid var(--shell-border);
+    background: var(--shell-surface);
+    color: var(--shell-text);
+    font-family: inherit;
+    font-size: 0.9rem;
+}
+
+.lib-search-wrap input:focus {
+    outline: none;
+    border-color: var(--shell-accent);
+}
+
+.lib-cats {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 18px;
+    scrollbar-width: none;
+}
+
+.lib-cats::-webkit-scrollbar { display: none; }
+
+.lib-cat-pill {
+    flex-shrink: 0;
+    border: 1px solid var(--shell-border);
+    background: var(--shell-surface);
+    color: var(--shell-muted);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+
+.lib-cat-pill.active,
+.lib-cat-pill:hover {
+    background: var(--shell-accent);
+    border-color: var(--shell-accent);
+    color: #fff;
+}
+
+.lib-pane { display: none; }
+.lib-pane.active { display: block; }
+
+/* Bookshelf Grid */
+.books-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 18px;
+}
+
+.book-card {
+    background: var(--shell-surface);
+    border: 1px solid var(--shell-border);
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shell-shadow);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.book-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--shell-accent);
+    box-shadow: 0 18px 38px rgba(0, 0, 0, 0.34);
+}
+
+.book-card.hidden-book { display: none; }
+
+.book-cover-wrap {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    width: 100%;
+    overflow: hidden;
+    background: linear-gradient(145deg, #1e293b, #0f172a);
+    display: block;
+    text-decoration: none;
+}
+
+.book-spine {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    inset-inline-start: 0;
+    width: 12px;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.14) 55%, transparent);
+    z-index: 3;
+    pointer-events: none;
+}
+
+.book-cover-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.book-card:hover .book-cover-wrap img {
+    transform: scale(1.05);
+}
+
+.book-cover-fallback {
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+    background: linear-gradient(145deg, #0f766e, #1e3a8a);
+    color: #fff;
+}
+
+.book-cover-fallback i {
+    font-size: 2.6rem;
+    opacity: 0.85;
+}
+
+.book-cover-fallback span {
+    font-weight: 800;
+    font-size: 0.95rem;
+    line-height: 1.35;
+}
+
+.book-pdf-badge {
+    position: absolute;
+    bottom: 8px;
+    inset-inline-start: 8px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.82);
+    color: #fde68a;
+    font-size: 0.68rem;
+    font-weight: 800;
+    z-index: 4;
+}
+
+.book-priv-badge {
+    position: absolute;
+    top: 8px;
+    inset-inline-end: 8px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.8);
+    color: #fff;
+    font-size: 0.7rem;
+    display: grid;
+    place-items: center;
+    z-index: 4;
+}
+
+.book-body {
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+
+.book-body h3 {
+    margin: 0;
+    font-size: 0.94rem;
+    font-weight: 800;
+    color: var(--shell-text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.35;
+}
+
+.book-author {
+    color: var(--shell-muted);
+    font-size: 0.76rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 6px;
+}
+
+.book-prog-wrap {
+    margin: 2px 0 8px;
+}
+
+.book-prog-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: #5eead4;
+    margin-bottom: 3px;
+}
+
+.book-prog-bar {
+    height: 5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+}
+
+.book-prog-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #00a896, #34d399);
+}
+
+.book-actions {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.book-read-btn {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #00a896, #007c6c);
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: opacity 0.16s ease;
+}
+
+.book-read-btn:hover { opacity: 0.9; }
+
+.book-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--shell-border);
+    background: var(--shell-surface-hover);
+    color: var(--shell-text);
+    text-decoration: none;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    font-size: 0.84rem;
+}
+
+.book-icon-btn.danger:hover {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    border-color: rgba(239, 68, 68, 0.4);
+}
+
+.lib-empty {
+    text-align: center;
+    padding: 52px 20px;
+    background: var(--shell-surface);
+    border: 1px dashed var(--shell-border);
+    border-radius: 22px;
+}
+
+.lib-empty-icon { font-size: 3.4rem; margin-bottom: 10px; }
+.lib-empty h3 { margin: 0 0 8px; font-size: 1.15rem; }
+.lib-empty p { color: var(--shell-muted); margin: 0 0 18px; font-size: 0.9rem; }
+
+/* Upload Book Modal */
+.lib-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 3200;
+    background: rgba(8, 12, 24, 0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+}
+
+.lib-modal-overlay.open {
+    display: flex;
+    animation: fadeIn 0.18s ease;
+}
+
+.lib-modal-dialog {
+    width: min(760px, 100%);
+    max-height: 92dvh;
+    background: var(--shell-surface-solid, #181f32);
+    color: var(--shell-text);
+    border: 1px solid var(--shell-border);
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
+}
+
+.lib-modal-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--shell-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.lib-modal-head h3 {
+    margin: 0;
+    font-size: 1.08rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.lib-modal-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--shell-surface-hover);
+    color: var(--shell-text);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+
+.lib-upload-form {
+    padding: 18px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.lib-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 190px;
+    gap: 18px;
+    align-items: start;
+}
+
+.lib-form-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.lib-step-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--shell-accent);
+    color: #fff;
+    font-size: 0.74rem;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+}
+
+.lib-drop-area {
+    border: 2px dashed var(--shell-border);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+    background: var(--shell-surface-hover);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.lib-drop-area:hover {
+    border-color: var(--shell-accent);
+    background: rgba(0, 168, 150, 0.1);
+}
+
+.lib-drop-area i { font-size: 1.5rem; }
+.lib-drop-area strong { font-size: 0.84rem; word-break: break-word; }
+.lib-drop-area small { font-size: 0.72rem; color: var(--shell-muted); }
+
+.lib-fields-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.lib-field-lbl {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--shell-muted);
+    margin-bottom: 4px;
+}
+
+.lib-input {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 11px;
+    border: 1.5px solid var(--shell-border);
+    background: var(--input-bg, rgba(255, 255, 255, 0.06));
+    color: var(--shell-text);
+    font-family: inherit;
+    font-size: 0.88rem;
+}
+
+.lib-input:focus { outline: none; border-color: var(--shell-accent); }
+
+.lib-check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+
+.lib-book-preview {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+}
+
+.lib-book-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.lib-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--shell-border);
+}
+
+.lib-btn-cancel {
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--shell-border);
+    background: transparent;
+    color: var(--shell-text);
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+@media (max-width: 720px) {
+    .lib-hero { padding: 18px 16px; }
+    .books-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .lib-form-grid { grid-template-columns: 1fr; }
+    .lib-preview-col { max-width: 160px; margin: 0 auto; }
+    .lib-fields-row { grid-template-columns: 1fr; }
+    .lib-modal-overlay { padding: 0; align-items: flex-end; }
+    .lib-modal-dialog { border-radius: 20px 20px 0 0; max-height: 94dvh; }
+    .lib-search-wrap { max-width: none; width: 100%; }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Tabs (My Library vs Community)
+    const tabs = document.querySelectorAll('.lib-tab');
+    const panes = document.querySelectorAll('.lib-pane');
+    tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+            const target = tab.dataset.ltab;
+            tabs.forEach((t) => t.classList.toggle('active', t === tab));
+            panes.forEach((p) => p.classList.toggle('active', p.dataset.lpane === target));
+        });
+    });
+
+    // Live Search + Category Filter
+    let activeCat = 'all';
+    const searchInput = document.getElementById('libSearchInput');
+    const catPills = document.querySelectorAll('.lib-cat-pill');
+
+    function filterBooks() {
+        const q = (searchInput?.value || '').trim().toLowerCase();
+        document.querySelectorAll('.book-card').forEach((card) => {
+            const catOk = activeCat === 'all' || card.dataset.cat === activeCat;
+            const textOk = !q || (card.dataset.search || '').includes(q);
+            card.classList.toggle('hidden-book', !(catOk && textOk));
+        });
+    }
+
+    searchInput?.addEventListener('input', filterBooks);
+    catPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+            activeCat = pill.dataset.cat;
+            catPills.forEach((p) => p.classList.toggle('active', p === pill));
+            filterBooks();
+        });
+    });
+
+    // Add Book Modal + Live PDF & Cover Preview
+    const modal = document.getElementById('addBookModal');
+    document.getElementById('openAddBookBtn')?.addEventListener('click', () => modal?.classList.add('open'));
+    document.getElementById('closeAddBookBtn')?.addEventListener('click', () => modal?.classList.remove('open'));
+    document.getElementById('cancelAddBookBtn')?.addEventListener('click', () => modal?.classList.remove('open'));
+    modal?.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('open');
+    });
+
+    const pdfArea = document.getElementById('pdfDropArea');
+    const pdfInput = document.getElementById('pdfFileInput');
+    const pdfLabel = document.getElementById('pdfFileLabel');
+    const titleInput = document.getElementById('bookTitleInput');
+    const previewTitle = document.getElementById('previewTitleText');
+
+    pdfArea?.addEventListener('click', () => pdfInput?.click());
+    pdfInput?.addEventListener('change', () => {
+        const f = pdfInput.files && pdfInput.files[0];
+        if (!f) return;
+        if (pdfLabel) pdfLabel.textContent = `📄 ${f.name}`;
+        if (titleInput && !titleInput.value.trim()) {
+            const autoTitle = f.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
+            titleInput.value = autoTitle;
+            if (previewTitle) previewTitle.textContent = autoTitle;
+        }
+    });
+
+    titleInput?.addEventListener('input', () => {
+        if (previewTitle) previewTitle.textContent = titleInput.value.trim() || 'Book';
+    });
+
+    const coverArea = document.getElementById('coverDropArea');
+    const coverInput = document.getElementById('coverFileInput');
+    const coverLabel = document.getElementById('coverFileLabel');
+    const previewImg = document.getElementById('previewCoverImg');
+    const previewFallback = document.getElementById('previewFallback');
+
+    coverArea?.addEventListener('click', () => coverInput?.click());
+    coverInput?.addEventListener('change', () => {
+        const f = coverInput.files && coverInput.files[0];
+        if (!f) return;
+        if (coverLabel) coverLabel.textContent = `🖼️ ${f.name}`;
+        const url = URL.createObjectURL(f);
+        if (previewImg) {
+            previewImg.src = url;
+            previewImg.style.display = 'block';
+        }
+        if (previewFallback) previewFallback.style.display = 'none';
+    });
+});
+</script>
+{% endblock %}

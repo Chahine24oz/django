@@ -1,0 +1,1931 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}CoffeDZ - {% trans "Latest Posts" %}{% endblock %}
+{% block main_class %}social-wide-main{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'posts/fb_stories.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Floating Chats Container -->
+<div class="floating-chats-container" id="floatingChats"></div>
+
+<!-- Chat Button -->
+{% if user.is_authenticated %}
+<button class="chat-float-btn" id="chatFloatBtn" onclick="toggleChatFriends()" title="{% if current_lang == 'ar' %}المحادثة السريعة{% elif current_lang == 'fr' %}Chat rapide{% else %}Quick Chat{% endif %}">
+    <i class="fas fa-comment-dots"></i>
+</button>
+
+<!-- Friends Quick-Chat Popup -->
+<div class="friends-popup" id="friendsPopup" style="display: none;">
+    <div class="friends-popup-header">
+        <h3><i class="fas fa-comment-dots"></i> {% if current_lang == 'ar' %}محادثة سريعة{% elif current_lang == 'fr' %}Chat rapide{% else %}{% trans "Start Conversation" %}{% endif %}</h3>
+        <button type="button" onclick="toggleChatFriends()" aria-label="Close"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="friends-popup-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="quickChatFilter" placeholder="{% if current_lang == 'ar' %}ابحث عن صديق...{% elif current_lang == 'fr' %}Chercher un ami…{% else %}Search friends…{% endif %}">
+    </div>
+    <div class="friends-popup-list" id="quickFriendsList">
+        {% if friends_list %}
+            {% for item in friends_list %}
+            <a href="#" class="friend-item" data-friend="{{ item.username|lower }}" onclick="openFloatingChat('{{ item.username }}', '{{ item.status_full|escapejs }}', {{ item.is_online|yesno:'true,false' }}); return false;">
+                <div class="qfriend-avatar-wrap">
+                    {% if item.avatar_url %}
+                        <img src="{{ item.avatar_url }}" alt="{{ item.username }}">
+                    {% else %}
+                        <div class="avatar-placeholder-popup">{{ item.initial }}</div>
+                    {% endif %}
+                    <span class="q-presence-dot {% if item.is_online %}online{% else %}offline{% endif %}"></span>
+                </div>
+                <div class="qfriend-info">
+                    <strong>{{ item.username }}</strong>
+                    <small class="{% if item.is_online %}q-online{% else %}q-offline{% endif %}">{{ item.status_full }}</small>
+                </div>
+                <i class="fas fa-paper-plane"></i>
+            </a>
+            {% endfor %}
+        {% else %}
+            <p class="no-friends">{% trans "No friends yet" %}</p>
+        {% endif %}
+    </div>
+    <a href="{% url 'chat_page' %}" class="friends-popup-footer">
+        <i class="fas fa-comments"></i>
+        <span>{% if current_lang == 'ar' %}فتح كل المحادثات / البحث عن مستخدم{% elif current_lang == 'fr' %}Toutes les conversations{% else %}Open Full Chat &amp; Search Users{% endif %}</span>
+    </a>
+</div>
+{% endif %}
+
+<div class="home-layout cdz-social-shell" id="homeLayout">
+    <!-- Start Sticky Sidebar (Profile + Shortcuts) -->
+    <aside class="cdz-rail cdz-rail-start">
+        {% if user.is_authenticated %}
+        <div class="cdz-rail-card">
+            <a href="{% url 'profile' %}" class="cdz-mini-user">
+                <div class="cdz-mini-user-pic">
+                    {% if user.profile.picture and user.profile.picture.name != 'default_avatar.png' %}
+                        <img src="{{ user.profile.picture.url }}" alt="{{ user.username }}">
+                    {% else %}
+                        <span>{{ user.username.0|upper }}</span>
+                    {% endif %}
+                </div>
+                <div>
+                    <strong>{{ user.username }}</strong>
+                    <small>{% if current_lang == 'ar' %}عرض الملف الشخصي{% elif current_lang == 'fr' %}Voir le profil{% else %}View your profile{% endif %}</small>
+                </div>
+            </a>
+        </div>
+        {% endif %}
+
+        <div class="cdz-rail-card">
+            <h3 class="cdz-rail-title">{% if current_lang == 'ar' %}اختصارات سريعة{% elif current_lang == 'fr' %}Raccourcis{% else %}Shortcuts{% endif %}</h3>
+            <div class="cdz-shortcut-list">
+                {% if user.is_authenticated %}
+                <a href="{% url 'friends' %}" class="cdz-shortcut">
+                    <span class="cdz-shortcut-icon" style="background:linear-gradient(135deg,#1877f2,#38bdf8)"><i class="fas fa-user-friends"></i></span>
+                    <span>{% if current_lang == 'ar' %}الأصدقاء{% elif current_lang == 'fr' %}Amis{% else %}Friends{% endif %}</span>
+                </a>
+                <a href="{% url 'chat_page' %}" class="cdz-shortcut">
+                    <span class="cdz-shortcut-icon" style="background:linear-gradient(135deg,#00a896,#34d399)"><i class="fas fa-comment-dots"></i></span>
+                    <span>{% if current_lang == 'ar' %}المحادثات{% elif current_lang == 'fr' %}Messages{% else %}Messenger{% endif %}</span>
+                </a>
+                <a href="{% url 'notifications_page' %}" class="cdz-shortcut">
+                    <span class="cdz-shortcut-icon" style="background:linear-gradient(135deg,#f59e0b,#ef4444)"><i class="fas fa-bell"></i></span>
+                    <span>{% if current_lang == 'ar' %}الإشعارات{% elif current_lang == 'fr' %}Notifications{% else %}Notifications{% endif %}</span>
+                </a>
+                <a href="{% url 'create_post' %}" class="cdz-shortcut">
+                    <span class="cdz-shortcut-icon" style="background:linear-gradient(135deg,#ec4899,#8b5cf6)"><i class="fas fa-pen-nib"></i></span>
+                    <span>{% if current_lang == 'ar' %}أستوديو المنشورات{% elif current_lang == 'fr' %}Créer un post{% else %}Post Studio{% endif %}</span>
+                </a>
+                {% endif %}
+                <a href="{% url 'games_lobby' %}" class="cdz-shortcut">
+                    <span class="cdz-shortcut-icon" style="background:linear-gradient(135deg,#6366f1,#06b6d4)"><i class="fas fa-gamepad"></i></span>
+                    <span>{% if current_lang == 'ar' %}قاعة الألعاب{% elif current_lang == 'fr' %}Salle de jeux{% else %}Games Arcade{% endif %}</span>
+                </a>
+                <a href="{% url 'library_page' %}" class="cdz-shortcut">
+                    <span class="cdz-shortcut-icon" style="background:linear-gradient(135deg,#d97706,#f59e0b)"><i class="fas fa-book-open"></i></span>
+                    <span>{% if current_lang == 'ar' %}مكتبة الكتب{% elif current_lang == 'fr' %}Bibliothèque{% else %}Book Library{% endif %}</span>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Center Main Feed Column -->
+    <div class="main-column">
+        <!-- Facebook-Style Stories Tray -->
+        {% if story_groups or user.is_authenticated %}
+        <div class="fb-stories-wrap" id="fbStoriesWrap">
+            <button type="button" class="fb-tray-nav prev hidden" id="fbTrayPrev" aria-label="Previous stories">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <div class="fb-stories-track" id="fbStoriesTrack"></div>
+            <button type="button" class="fb-tray-nav next hidden" id="fbTrayNext" aria-label="Next stories">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+        <!-- Quick Composer Card -->
+        <div class="cdz-composer-card">
+            <div class="cdz-composer-top">
+                <div class="cdz-mini-user-pic" style="width:42px;height:42px;font-size:1rem;">
+                    {% if user.profile.picture and user.profile.picture.name != 'default_avatar.png' %}
+                        <img src="{{ user.profile.picture.url }}" alt="{{ user.username }}">
+                    {% else %}
+                        <span>{{ user.username.0|upper }}</span>
+                    {% endif %}
+                </div>
+                <a href="{% url 'create_post' %}" class="cdz-composer-pill">
+                    {% if current_lang == 'ar' %}بماذا تفكر يا {{ user.username }}؟{% elif current_lang == 'fr' %}Quoi de neuf, {{ user.username }} ?{% else %}What's on your mind, {{ user.username }}?{% endif %}
+                </a>
+            </div>
+            <div class="cdz-composer-actions">
+                <a href="{% url 'create_post' %}" class="cdz-comp-act">
+                    <i class="fas fa-images" style="color:#22c55e"></i>
+                    <span>{% if current_lang == 'ar' %}صورة / فيديو{% elif current_lang == 'fr' %}Photo / Vidéo{% else %}Photo / Video{% endif %}</span>
+                </a>
+                <a href="{% url 'create_post' %}" class="cdz-comp-act">
+                    <i class="fas fa-palette" style="color:#f59e0b"></i>
+                    <span>{% if current_lang == 'ar' %}خلفية ملونة{% elif current_lang == 'fr' %}Arrière-plan{% else %}Styled Post{% endif %}</span>
+                </a>
+                <button type="button" class="cdz-comp-act" onclick="document.getElementById('fbOpenCreatorCard')?.click()">
+                    <i class="fas fa-bolt" style="color:#38bdf8"></i>
+                    <span>{% if current_lang == 'ar' %}قصة جديدة{% elif current_lang == 'fr' %}Nouvelle story{% else %}New Story{% endif %}</span>
+                </button>
+            </div>
+        </div>
+        {% else %}
+        <!-- Guest Header -->
+        <div class="feed-header">
+            <h1>{% trans "Latest Posts" %}</h1>
+            <a href="{% url 'register' %}" class="btn btn-create-post">
+                <i class="fas fa-user-plus"></i> {% trans "Join Now" %}
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Posts Feed -->
+        <div class="feed">
+            {% if posts %}
+                {% for post in posts %}
+                <article class="post-item {% if post.id in first_reposts %}repost-item{% endif %}">
+                    {% if post.id in first_reposts %}
+                    {% with first_reposts|get_item:post.id as repost_info %}
+                    <div class="repost-header">
+                        <a href="{% url 'user_profile' repost_info.user.username %}">
+                            {% if repost_info.user.profile.picture %}
+                                <img src="{{ repost_info.user.profile.picture.url }}" alt="{{ repost_info.user.username }}" class="reposter-avatar" loading="lazy" decoding="async">
+                            {% else %}
+                                <div class="reposter-avatar reposter-placeholder">{{ repost_info.user.username.0|upper }}</div>
+                            {% endif %}
+                        </a>
+                        <a href="{% url 'user_profile' repost_info.user.username %}" class="reposter-name">{{ repost_info.user.username }}</a>
+                        <span class="repost-label">{% trans "reposted" %}</span>
+                        <span class="repost-time">{{ repost_info.created_at|timesince }} {% trans "ago" %}</span>
+                    </div>
+                    {% endwith %}
+                    {% endif %}
+
+                    <div class="post-author">
+                        {% if post.author.profile.picture %}
+                            <img src="{{ post.author.profile.picture.url }}" alt="{{ post.author.username }}" class="author-avatar" loading="lazy" decoding="async">
+                        {% else %}
+                            <div class="author-avatar author-avatar-placeholder">{{ post.author.username.0|upper }}</div>
+                        {% endif %}
+                        <div class="author-info">
+                            <a href="{% url 'user_profile' post.author.username %}" class="author-name">{{ post.author.username }}</a>
+                            <span class="post-time">{{ post.created_at|timesince }} {% trans "ago" %}</span>
+                        </div>
+                        <div class="dropdown">
+                            <button class="post-menu-btn" onclick="toggleDropdown(this)">
+                                <i class="fas fa-ellipsis-h"></i>
+                            </button>
+                            <div class="dropdown-menu">
+                                {% if user.is_authenticated and user == post.author %}
+                                    <a href="{% url 'edit_post' post.id %}" class="dropdown-item">
+                                        <i class="fas fa-edit"></i> {% trans "Edit" %}
+                                    </a>
+                                    <form method="post" action="{% url 'delete_post' post.id %}" onsubmit="return confirm('{% trans "Delete this post?" %}');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item delete">
+                                            <i class="fas fa-trash"></i> {% trans "Delete" %}
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <a href="{% url 'post_detail' post.id %}" class="dropdown-item">
+                                        <i class="fas fa-eye"></i> {% trans "View Details" %}
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    {% with post.media.all as media_items %}
+                    {% if media_items %}
+                    <div class="post-media-grid">
+                        {% if media_items|length == 1 %}
+                            {% with media_items.0 as media %}
+                                {% if media.media_type == 'video' %}
+                                    <video controls preload="metadata" src="{{ media.file.url }}"></video>
+                                {% else %}
+                                    <img src="{{ media.file.url }}" alt="Post" loading="lazy" decoding="async">
+                                {% endif %}
+                            {% endwith %}
+                        {% else %}
+                            <div class="media-gallery" data-count="{{ media_items|length }}">
+                            {% for media in media_items %}
+                                {% if media.media_type == 'video' %}
+                                    <video controls preload="metadata" src="{{ media.file.url }}"></video>
+                                {% else %}
+                                    <img src="{{ media.file.url }}" alt="Post {{ forloop.counter }}" loading="lazy" decoding="async">
+                                {% endif %}
+                            {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% endwith %}
+
+                    {% include 'partials/post_styled_content.html' with post=post truncate=True %}
+
+                    <div class="engage-bar">
+                        {% if user.is_authenticated %}
+                        <button type="button" class="engage-btn js-like-btn {% if post.id in liked_post_ids %}liked{% endif %}" data-post-id="{{ post.id }}">
+                            <i class="{% if post.id in liked_post_ids %}fas{% else %}far{% endif %} fa-heart"></i>
+                            <span>{% if current_lang == 'ar' %}إعجاب{% elif current_lang == 'fr' %}J'aime{% else %}Like{% endif %}</span>
+                            <span class="engage-count">{{ post.likes_total|default:0 }}</span>
+                        </button>
+                        {% else %}
+                        <a href="{% url 'login' %}" class="engage-btn">
+                            <i class="far fa-heart"></i>
+                            <span class="engage-count">{{ post.likes_total|default:0 }}</span>
+                        </a>
+                        {% endif %}
+
+                        <button type="button" class="engage-btn js-comment-toggle" data-post-id="{{ post.id }}">
+                            <i class="far fa-comment"></i>
+                            <span>{% if current_lang == 'ar' %}تعليق{% elif current_lang == 'fr' %}Commenter{% else %}Comment{% endif %}</span>
+                            <span class="engage-count">{{ post.comments_total|default:0 }}</span>
+                        </button>
+
+                        {% if user.is_authenticated %}
+                        <button type="button" class="engage-btn js-share-btn {% if post.id in reposted_post_ids %}reposted{% endif %}" data-post-id="{{ post.id }}" data-post-url="{{ request.scheme }}://{{ request.get_host }}{% url 'post_detail' post.id %}">
+                            <i class="fas fa-retweet"></i>
+                            <span>{% if current_lang == 'ar' %}مشاركة{% elif current_lang == 'fr' %}Partager{% else %}Share{% endif %}</span>
+                            <span class="engage-count">{{ post.reposts_total|default:0 }}</span>
+                        </button>
+                        {% else %}
+                        <a href="{% url 'login' %}" class="engage-btn">
+                            <i class="fas fa-retweet"></i>
+                            <span class="engage-count">{{ post.reposts_total|default:0 }}</span>
+                        </a>
+                        {% endif %}
+                    </div>
+
+                    <!-- Expandable Inline Comments Drawer -->
+                    <div class="inline-comments-box" id="commentsBox-{{ post.id }}">
+                        <div class="inline-comments-list"></div>
+                        {% if user.is_authenticated %}
+                        <form class="ic-form" data-post-id="{{ post.id }}" autocomplete="off">
+                            <input type="text" class="ic-input" maxlength="1000" placeholder="{% if current_lang == 'ar' %}اكتب تعليقاً...{% elif current_lang == 'fr' %}Écrire un commentaire…{% else %}Write a comment…{% endif %}">
+                            <button type="submit" class="ic-send-btn" aria-label="Send comment"><i class="fas fa-paper-plane"></i></button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </article>
+                {% endfor %}
+                {% if posts.has_other_pages %}
+                <nav class="feed-pagination" aria-label="Feed pages" style="display:flex;justify-content:center;align-items:center;gap:12px;margin:18px 0 8px;">
+                    {% if posts.has_previous %}
+                        <a href="?page={{ posts.previous_page_number }}" class="btn btn-secondary" style="padding:8px 18px;border-radius:12px;">
+                            <i class="fas fa-chevron-right"></i> {% if current_lang == 'ar' %}السابق{% elif current_lang == 'fr' %}Précédent{% else %}Previous{% endif %}
+                        </a>
+                    {% endif %}
+                    <span style="font-size:0.88rem;font-weight:700;opacity:0.8;">{{ posts.number }} / {{ posts.paginator.num_pages }}</span>
+                    {% if posts.has_next %}
+                        <a href="?page={{ posts.next_page_number }}" class="btn btn-primary" style="padding:8px 18px;border-radius:12px;">
+                            {% if current_lang == 'ar' %}عرض المزيد{% elif current_lang == 'fr' %}Suivant{% else %}Load More{% endif %} <i class="fas fa-chevron-left"></i>
+                        </a>
+                    {% endif %}
+                </nav>
+                {% endif %}
+            {% else %}
+                <div class="empty-feed">
+                    <div class="empty-icon"><i class="fas fa-feather-alt"></i></div>
+                    <h2>{% trans "No posts yet" %}</h2>
+                    <p>{% trans "Be the first to share something!" %}</p>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'create_post' %}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> {% trans "Create Post" %}
+                        </a>
+                    {% else %}
+                        <a href="{% url 'register' %}" class="btn btn-primary">
+                            <i class="fas fa-user-plus"></i> {% trans "Join Now" %}
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- End Sticky Sidebar (Live Game Streaming + Games Spotlight + Live Online Contacts) -->
+    <aside class="cdz-rail cdz-rail-end">
+        {% if user.is_authenticated %}
+        <div class="cdz-rail-card" id="cdzLiveStreamsCard" style="border-color:rgba(239,68,68,0.4);">
+            <h3 class="cdz-rail-title">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                    <span style="width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 8px #ef4444;display:inline-block;"></span>
+                    {% if current_lang == 'ar' %}بث مباشر للمباريات{% elif current_lang == 'fr' %}Matchs en Direct{% else %}Live Game Streams{% endif %}
+                </span>
+                <a href="{% url 'live_streams_hub' %}" style="color:#f87171;text-decoration:none;font-size:0.74rem;font-weight:800;">
+                    {% if current_lang == 'ar' %}الكل 📺{% else %}All 📺{% endif %}
+                </a>
+            </h3>
+            <div id="cdzHomeLiveList" style="display:flex;flex-direction:column;gap:8px;">
+                <a href="{% url 'live_streams_hub' %}" class="cdz-game-mini" style="background:linear-gradient(135deg,#991b1b,#c2410c);">
+                    <span class="cdz-game-mini-icon"><i class="fas fa-broadcast-tower"></i></span>
+                    <div>
+                        <strong>{% if current_lang == 'ar' %}مركز البث المباشر{% else %}Live Streaming Hub{% endif %}</strong>
+                        <small>{% if current_lang == 'ar' %}شاهد اللاعبين مباشرة أثناء اللعب{% else %}Watch players competing live{% endif %}</small>
+                    </div>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="cdz-rail-card">
+            <h3 class="cdz-rail-title">
+                <span>{% if current_lang == 'ar' %}ألعاب CoffeDZ{% elif current_lang == 'fr' %}Jeux CoffeDZ{% else %}CoffeDZ Games{% endif %}</span>
+                <i class="fas fa-gamepad"></i>
+            </h3>
+            <a href="{% url 'games_lobby' %}" class="cdz-game-mini ludo">
+                <span class="cdz-game-mini-icon"><i class="fas fa-dice"></i></span>
+                <div>
+                    <strong>Royal Ludo 3D</strong>
+                    <small>{% if current_lang == 'ar' %}ضد الذكاء الاصطناعي أو أصدقاء{% elif current_lang == 'fr' %}Contre IA ou amis{% else %}Play vs AI or Friends{% endif %}</small>
+                </div>
+            </a>
+            <a href="{% url 'worms_lobby' %}" class="cdz-game-mini" style="background:linear-gradient(135deg,#0f766e,#0284c7);">
+                <span class="cdz-game-mini-icon"><i class="fas fa-crosshairs"></i></span>
+                <div>
+                    <strong>CoffeDZ Worms 2D</strong>
+                    <small>{% if current_lang == 'ar' %}معارك مدفعية أونلاين وتضاريس قابلة للتدمير{% elif current_lang == 'fr' %}Artillerie en ligne &amp; terrain destructible{% else %}Online Artillery &amp; Destructible Maps{% endif %}</small>
+                </div>
+            </a>
+            <a href="{% url 'pingpong_game' %}" class="cdz-game-mini" style="background:linear-gradient(135deg,#0891b2,#be123c);">
+                <span class="cdz-game-mini-icon"><i class="fas fa-table-tennis-paddle-ball"></i></span>
+                <div>
+                    <strong>Neon Ping Pong</strong>
+                    <small>{% if current_lang == 'ar' %}ضد بوت ذكي أو صديق (60fps){% elif current_lang == 'fr' %}Contre IA ou Ami (60fps){% else %}vs Smart Bot or Friend{% endif %}</small>
+                </div>
+            </a>
+            <a href="{% url 'chess_game' %}" class="cdz-game-mini" style="background:linear-gradient(135deg,#5b3a24,#b45309);">
+                <span class="cdz-game-mini-icon"><i class="fas fa-chess-knight"></i></span>
+                <div>
+                    <strong>Royal Chess 2D</strong>
+                    <small>{% if current_lang == 'ar' %}شطرنج احترافي ضد AI أو صديق{% elif current_lang == 'fr' %}Échecs pro vs IA ou Ami{% else %}Pro 2D Chess vs AI or Friend{% endif %}</small>
+                </div>
+            </a>
+        </div>
+
+        {% if user.is_authenticated %}
+        <div class="cdz-rail-card">
+            <h3 class="cdz-rail-title">
+                <span>{% if current_lang == 'ar' %}جهات الاتصال{% elif current_lang == 'fr' %}Contacts{% else %}Contacts{% endif %}</span>
+                <a href="{% url 'chat_page' %}" style="color:var(--shell-accent);text-decoration:none;font-size:0.74rem;">{% if current_lang == 'ar' %}الكل{% elif current_lang == 'fr' %}Tout{% else %}See all{% endif %}</a>
+            </h3>
+            {% if friends_list %}
+            <div class="cdz-contact-list">
+                {% for item in friends_list|slice:":10" %}
+                <a href="#" class="cdz-contact-row" onclick="openFloatingChat('{{ item.username }}', '{{ item.status_full|escapejs }}', {{ item.is_online|yesno:'true,false' }}); return false;">
+                    <div class="cdz-contact-avatar">
+                        {% if item.avatar_url %}
+                            <img src="{{ item.avatar_url }}" alt="{{ item.username }}">
+                        {% else %}
+                            <span>{{ item.username.0|upper }}</span>
+                        {% endif %}
+                        <span class="cdz-contact-dot {% if item.is_online %}online{% endif %}"></span>
+                    </div>
+                    <div class="cdz-contact-meta">
+                        <strong>{{ item.username }}</strong>
+                        <small class="{% if item.is_online %}online{% endif %}">{{ item.status_full }}</small>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="font-size:0.82rem;color:var(--shell-muted);margin:0;">
+                {% if current_lang == 'ar' %}أضف أصدقاء للبدء بالمحادثة المباشرة{% elif current_lang == 'fr' %}Ajoutez des amis pour discuter{% else %}Add friends to start chatting live{% endif %}
+            </p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </aside>
+</div>
+
+<style>
+    /* Quick Chat Surface Tokens (High Contrast, Opaque Frosted Glass) */
+    :root {
+        --qchat-bg: {% if theme == 'light' %}rgba(255, 255, 255, 0.97){% else %}rgba(19, 26, 46, 0.97){% endif %};
+        --qchat-head-bg: {% if theme == 'light' %}rgba(241, 245, 249, 0.95){% else %}rgba(28, 38, 66, 0.96){% endif %};
+        --qchat-border: {% if theme == 'light' %}rgba(15, 23, 42, 0.12){% else %}rgba(255, 255, 255, 0.14){% endif %};
+        --qchat-bubble-in: {% if theme == 'light' %}#f1f5f9{% else %}rgba(255, 255, 255, 0.1){% endif %};
+        --qchat-input-bg: {% if theme == 'light' %}#ffffff{% else %}rgba(11, 16, 30, 0.88){% endif %};
+    }
+
+    /* Smoothly shift posts aside on wide screens so quick chat NEVER covers posts */
+    .home-layout {
+        transition: padding 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 1120px) {
+        body.quick-chat-open main {
+            max-width: 1220px;
+            transition: max-width 0.32s ease;
+        }
+        body.quick-chat-open .home-layout {
+            padding-inline-end: 340px;
+        }
+    }
+
+    /* Floating Chats Container - Docked cleanly at viewport edge */
+    .floating-chats-container {
+        position: fixed;
+        bottom: 18px;
+        inset-inline-end: 86px;
+        z-index: 260;
+        display: flex;
+        flex-direction: row-reverse;
+        gap: 12px;
+        align-items: flex-end;
+        pointer-events: none;
+    }
+
+    /* Floating Chat Window */
+    .floating-chat-window {
+        width: 312px;
+        height: 410px;
+        max-height: calc(100vh - 110px);
+        background: var(--qchat-bg);
+        border: 1px solid var(--qchat-border);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(0, 168, 150, 0.16);
+        display: flex;
+        flex-direction: column;
+        animation: qChatPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        pointer-events: auto;
+        transition: height 0.24s ease, box-shadow 0.24s ease;
+    }
+
+    @keyframes qChatPop {
+        from { opacity: 0; transform: translateY(18px) scale(0.95); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .floating-chat-window.minimized {
+        height: 56px;
+    }
+
+    .floating-chat-window.minimized .floating-chat-body,
+    .floating-chat-window.minimized .floating-chat-input {
+        display: none;
+    }
+
+    .floating-chat-header {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.72rem 0.9rem;
+        background: var(--qchat-head-bg);
+        border-bottom: 1px solid var(--qchat-border);
+        cursor: pointer;
+    }
+
+    .floating-chat-header .avatar-placeholder {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 0.92rem;
+        flex-shrink: 0;
+    }
+
+    .floating-chat-header-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .floating-chat-header-info .name {
+        font-weight: 700;
+        color: var(--text);
+        font-size: 0.92rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .floating-chat-header-info .status {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .floating-chat-header-info .status.online {
+        color: #34d399;
+    }
+
+    .floating-chat-header-info .status::before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #64748b;
+        flex-shrink: 0;
+    }
+
+    .floating-chat-header-info .status.online::before {
+        background: #10b981;
+        box-shadow: 0 0 7px #10b981;
+    }
+
+    .floating-chat-header-actions {
+        display: flex;
+        gap: 4px;
+    }
+
+    .floating-chat-header-actions button,
+    .floating-chat-header-actions a {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        font-size: 0.85rem;
+        text-decoration: none;
+        transition: all 0.18s ease;
+    }
+
+    .floating-chat-header-actions button:hover,
+    .floating-chat-header-actions a:hover {
+        background: rgba(0, 168, 150, 0.16);
+        color: var(--primary-light);
+    }
+
+    .floating-chat-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 0.85rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+    }
+
+    .floating-chat-body .message {
+        display: flex;
+        gap: 0.45rem;
+        max-width: 84%;
+        animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(5px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .floating-chat-body .message.mine {
+        align-self: flex-end;
+        flex-direction: row-reverse;
+    }
+
+    .floating-chat-body .message.theirs {
+        align-self: flex-start;
+    }
+
+    .floating-chat-body .message-content {
+        padding: 0.58rem 0.85rem;
+        border-radius: 16px;
+        font-size: 0.86rem;
+        line-height: 1.45;
+    }
+
+    .floating-chat-body .message.mine .message-content {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        border-end-end-radius: 4px;
+    }
+
+    .floating-chat-body .message.theirs .message-content {
+        background: var(--qchat-bubble-in);
+        color: var(--text);
+        border: 1px solid var(--qchat-border);
+        border-end-start-radius: 4px;
+    }
+
+    .floating-chat-body .message-content p {
+        margin: 0;
+        word-break: break-word;
+    }
+
+    .floating-chat-body .message-time {
+        font-size: 0.64rem;
+        opacity: 0.68;
+        display: block;
+        margin-top: 0.22rem;
+        text-align: end;
+    }
+
+    .floating-chat-input {
+        display: flex;
+        gap: 0.5rem;
+        padding: 0.7rem 0.75rem;
+        border-top: 1px solid var(--qchat-border);
+        background: var(--qchat-head-bg);
+    }
+
+    .floating-chat-input input {
+        flex: 1;
+        padding: 0.62rem 0.95rem;
+        border: 1px solid var(--qchat-border);
+        border-radius: 999px;
+        background: var(--qchat-input-bg);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.86rem;
+        outline: none;
+    }
+
+    .floating-chat-input input:focus {
+        border-color: var(--primary);
+    }
+
+    .floating-chat-input button {
+        width: 38px;
+        height: 38px;
+        border: none;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: transform 0.18s ease;
+    }
+
+    .floating-chat-input button:hover {
+        transform: scale(1.07);
+    }
+
+    .floating-chat-empty {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+    }
+
+    /* Chat Float Button */
+    .chat-float-btn {
+        position: fixed;
+        bottom: 20px;
+        inset-inline-end: 20px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        border: 2px solid rgba(255, 255, 255, 0.22);
+        font-size: 1.35rem;
+        cursor: pointer;
+        box-shadow: 0 10px 28px rgba(0, 168, 150, 0.42);
+        z-index: 280;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+    }
+
+    .chat-float-btn:hover {
+        transform: translateY(-3px) scale(1.07);
+        box-shadow: 0 14px 34px rgba(0, 168, 150, 0.54);
+    }
+
+    /* Friends Quick-Chat Popup - Solid Frosted Glass, Visually Comfortable */
+    .friends-popup {
+        position: fixed;
+        bottom: 88px;
+        inset-inline-end: 20px;
+        width: 300px;
+        max-height: 430px;
+        background: var(--qchat-bg);
+        border: 1px solid var(--qchat-border);
+        border-radius: 20px;
+        overflow: hidden;
+        z-index: 290;
+        box-shadow: 0 20px 55px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(0, 168, 150, 0.14);
+        animation: qChatPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .friends-popup-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.9rem 1rem;
+        background: var(--qchat-head-bg);
+        border-bottom: 1px solid var(--qchat-border);
+    }
+
+    .friends-popup-header h3 {
+        margin: 0;
+        font-size: 0.96rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .friends-popup-header h3 i {
+        color: var(--primary-light);
+    }
+
+    .friends-popup-header button {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        font-size: 0.95rem;
+    }
+
+    .friends-popup-header button:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text);
+    }
+
+    .friends-popup-search {
+        position: relative;
+        padding: 0.65rem 0.8rem;
+        border-bottom: 1px solid var(--qchat-border);
+    }
+
+    .friends-popup-search i {
+        position: absolute;
+        top: 50%;
+        inset-inline-start: 1.45rem;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        font-size: 0.8rem;
+    }
+
+    .friends-popup-search input {
+        width: 100%;
+        padding: 0.5rem 0.8rem;
+        padding-inline-start: 2rem;
+        border-radius: 12px;
+        border: 1px solid var(--qchat-border);
+        background: var(--qchat-input-bg);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.84rem;
+        outline: none;
+    }
+
+    .friends-popup-search input:focus {
+        border-color: var(--primary);
+    }
+
+    .friends-popup-list {
+        max-height: 250px;
+        overflow-y: auto;
+        padding: 0.4rem;
+    }
+
+    .friend-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.62rem 0.75rem;
+        border-radius: 13px;
+        color: var(--text);
+        text-decoration: none;
+        transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .friend-item:hover {
+        background: rgba(0, 168, 150, 0.14);
+        transform: translateX(-2px);
+    }
+
+    .friend-item img {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .avatar-placeholder-popup {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 0.92rem;
+    }
+
+    .qfriend-avatar-wrap {
+        position: relative;
+        flex-shrink: 0;
+    }
+
+    .q-presence-dot {
+        position: absolute;
+        bottom: -1px;
+        inset-inline-end: -1px;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        border: 2px solid #16213e;
+    }
+
+    .q-presence-dot.online {
+        background: #10b981;
+        box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
+    }
+
+    .q-presence-dot.offline {
+        background: #64748b;
+    }
+
+    .qfriend-info {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        line-height: 1.25;
+    }
+
+    .qfriend-info strong {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .qfriend-info small {
+        font-size: 0.71rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .qfriend-info small.q-online {
+        color: #34d399;
+        font-weight: 600;
+    }
+
+    .qfriend-info small.q-offline {
+        color: var(--text-muted);
+    }
+
+    .friend-item i {
+        color: var(--primary-light);
+        font-size: 0.85rem;
+    }
+
+    .friends-popup-footer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 0.78rem 1rem;
+        background: var(--qchat-head-bg);
+        border-top: 1px solid var(--qchat-border);
+        color: var(--primary-light);
+        text-decoration: none;
+        font-size: 0.83rem;
+        font-weight: 700;
+        transition: background 0.18s ease;
+    }
+
+    .friends-popup-footer:hover {
+        background: rgba(0, 168, 150, 0.18);
+    }
+
+    .no-friends {
+        padding: 1.5rem 1rem;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.86rem;
+    }
+
+    @media (max-width: 768px) {
+        .floating-chats-container {
+            inset-inline-end: 12px;
+            inset-inline-start: 12px;
+            bottom: 84px;
+            justify-content: center;
+        }
+        .floating-chat-window {
+            width: 100%;
+            max-width: 360px;
+            height: 370px;
+        }
+        .friends-popup {
+            inset-inline-end: 12px;
+            width: min(320px, calc(100vw - 24px));
+        }
+    }
+
+    /* Home Layout (uses .cdz-social-shell grid from site_shell.css) */
+    .home-layout {
+        margin: 0 auto;
+        padding: 0;
+    }
+
+    .main-column {
+        min-width: 0;
+        width: 100%;
+    }
+
+    /* Stories Bar */
+    .stories-bar {
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--glass-border);
+    }
+
+    .stories-scroll {
+        display: flex;
+        gap: 1rem;
+        overflow-x: auto;
+        padding: 0.5rem 0;
+        scrollbar-width: thin;
+    }
+
+    .stories-scroll::-webkit-scrollbar {
+        height: 4px;
+    }
+
+    .stories-scroll::-webkit-scrollbar-thumb {
+        background: var(--primary);
+        border-radius: 2px;
+    }
+
+    .story-item {
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+    }
+
+    .story-ring-small {
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        padding: 3px;
+        background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .story-ring-small img, .story-ring-small .story-avatar {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid var(--card-bg);
+    }
+
+    .story-avatar {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+
+    .add-ring {
+        background: var(--glass-bg);
+        border: 2px dashed var(--text-muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        font-size: 1.2rem;
+    }
+
+    .story-label {
+        font-size: 0.7rem;
+        color: var(--text-light);
+        margin-top: 0.4rem;
+        max-width: 65px;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Feed Header */
+    .feed-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .feed-header h1 {
+        margin: 0;
+    }
+
+    .btn-create-post {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.6rem 1.2rem;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn-create-post:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(0, 168, 150, 0.4);
+    }
+
+    /* Feed */
+    .feed {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    /* Post Item */
+    .post-item {
+        background: var(--card-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        overflow: visible;
+        transition: all 0.3s ease;
+    }
+
+    .post-item:hover {
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Repost Header */
+    .repost-header {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.8rem 1.2rem;
+        background: var(--glass-bg);
+        border-bottom: 1px solid var(--glass-border);
+        border-radius: 20px 20px 0 0;
+    }
+
+    .reposter-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .reposter-placeholder {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+
+    .reposter-name {
+        font-weight: 600;
+        color: var(--text);
+        font-size: 0.9rem;
+    }
+
+    .reposter-name:hover {
+        color: var(--primary);
+    }
+
+    .repost-label {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+    }
+
+    .repost-time {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        margin-left: auto;
+    }
+
+    /* Author */
+    .post-author {
+        display: flex;
+        align-items: center;
+        padding: 0.8rem 1rem;
+        gap: 0.6rem;
+    }
+
+    .author-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .author-avatar-placeholder {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 0.9rem;
+        font-weight: 600;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+    }
+
+    .author-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .author-name {
+        font-weight: 600;
+        color: var(--text);
+        font-size: 0.85rem;
+    }
+
+    .post-time {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    .post-menu-btn {
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        font-size: 1.2rem;
+        cursor: pointer;
+        padding: 0.5rem;
+    }
+
+    /* Dropdown Menu */
+    .dropdown {
+        position: relative;
+    }
+
+    .dropdown-menu {
+        display: none;
+        position: absolute;
+        top: 100%;
+        right: 0;
+        background: var(--card-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        padding: 0.5rem;
+        min-width: 150px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        z-index: 100;
+    }
+
+    .dropdown-menu.show {
+        display: block;
+    }
+
+    .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.7rem 1rem;
+        color: var(--text-light);
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        border: none;
+        background: none;
+        width: 100%;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .dropdown-item:hover {
+        background: var(--glass-bg);
+        color: var(--primary);
+    }
+
+    .dropdown-item.delete:hover {
+        color: var(--error);
+    }
+
+    /* Post Media */
+    .post-media-grid {
+        width: 100%;
+    }
+
+    .post-media-grid img, .post-media-grid video {
+        width: 100%;
+        max-height: 300px;
+        object-fit: cover;
+    }
+
+    .media-gallery {
+        display: grid;
+        gap: 2px;
+    }
+
+    .media-gallery[data-count="2"] {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .media-gallery[data-count="3"] {
+        grid-template-columns: 2fr 1fr;
+        grid-template-rows: 1fr 1fr;
+    }
+
+    .media-gallery[data-count="3"] img:first-child {
+        grid-row: span 2;
+    }
+
+    .media-gallery[data-count="4"] {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .media-gallery img, .media-gallery video {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+    }
+
+    /* Post Content */
+    .post-title {
+        padding: 0 1rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text);
+        margin: 0.5rem 0 0.3rem;
+    }
+
+    .post-text {
+        padding: 0 1rem;
+        color: var(--text-light);
+        line-height: 1.5;
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+    /* Actions */
+    .post-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.8rem 1.2rem;
+        border-top: 1px solid var(--glass-border);
+    }
+
+    .action-btn {
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        cursor: pointer;
+        padding: 0.5rem 0.8rem;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .action-btn span {
+        font-size: 0.85rem;
+    }
+
+    .action-btn:hover {
+        background: var(--glass-bg);
+        color: var(--primary);
+    }
+
+    .action-btn.liked {
+        color: #e74c3c;
+    }
+
+    .action-btn.reposted {
+        color: #27ae60;
+    }
+
+    .action-form {
+        display: inline;
+    }
+
+    .view-post-link {
+        margin-inline-start: auto;
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        transition: color 0.2s;
+    }
+
+    .view-post-link:hover {
+        color: var(--primary);
+    }
+
+    /* Empty State */
+    .empty-feed {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        color: var(--primary);
+        opacity: 0.3;
+        margin-bottom: 1rem;
+    }
+
+    .empty-feed h2 {
+        color: var(--text);
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-feed p {
+        color: var(--text-muted);
+        margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .feed {
+            padding: 0;
+            gap: 12px;
+        }
+
+        .feed-header {
+            flex-direction: column;
+            gap: 0.75rem;
+            align-items: stretch;
+        }
+
+        .btn-create-post {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .post-item {
+            border-radius: 16px;
+        }
+
+        .post-author {
+            padding: 0.75rem 0.9rem;
+        }
+
+        .post-title, .post-text {
+            padding: 0 0.9rem;
+        }
+
+        .post-actions {
+            padding: 0.5rem 0.75rem;
+            justify-content: space-between;
+            gap: 0.25rem;
+        }
+
+        .action-btn {
+            padding: 0.45rem 0.6rem;
+            font-size: 1rem;
+        }
+
+        .media-gallery img, .media-gallery video {
+            height: 170px;
+        }
+    }
+</style>
+
+<script>
+    // Chat windows management
+    let chatWindows = {};
+
+    // Translations for JavaScript
+    const transFriends = "{% trans 'Friends'|escapejs %}";
+    const transNoMessages = "{% trans 'No messages yet'|escapejs %}";
+    const transTypeMessage = "{% trans 'Type a message...'|escapejs %}";
+
+    function syncQuickChatLayout() {
+        const popup = document.getElementById('friendsPopup');
+        const popupOpen = popup && popup.style.display !== 'none';
+        const anyChatOpen = Object.keys(chatWindows).some(function(u) { return !chatWindows[u].minimized; });
+        document.body.classList.toggle('quick-chat-open', Boolean(popupOpen || anyChatOpen));
+    }
+
+    let quickSearchTimer = null;
+
+    function renderQuickChatList(users) {
+        const list = document.getElementById('quickFriendsList');
+        if (!list) return;
+        if (!users || !users.length) {
+            list.innerHTML = '<p class="no-friends">{% if current_lang == "ar" %}لا يوجد مستخدم مطابق{% elif current_lang == "fr" %}Aucun résultat{% else %}No matching users{% endif %}</p>';
+            return;
+        }
+        list.innerHTML = users.map(function(u) {
+            const safeUser = escapeHtml(u.username);
+            const safeStatus = escapeHtml(u.status_full || '');
+            const avatar = u.avatar_url
+                ? '<img src="' + escapeHtml(u.avatar_url) + '" alt="">'
+                : '<div class="avatar-placeholder-popup">' + escapeHtml(u.initial) + '</div>';
+            return '<a href="#" class="friend-item" data-friend="' + safeUser.toLowerCase() + '" onclick="openFloatingChat(\'' + safeUser + '\', \'' + safeStatus.replace(/'/g, "\\'") + '\', ' + (u.is_online ? 'true' : 'false') + '); return false;">' +
+                '<div class="qfriend-avatar-wrap">' + avatar +
+                    '<span class="q-presence-dot ' + (u.is_online ? 'online' : 'offline') + '"></span>' +
+                '</div>' +
+                '<div class="qfriend-info">' +
+                    '<strong>' + safeUser + '</strong>' +
+                    '<small class="' + (u.is_online ? 'q-online' : 'q-offline') + '">' + safeStatus + '</small>' +
+                '</div>' +
+                '<i class="fas fa-paper-plane"></i>' +
+            '</a>';
+        }).join('');
+    }
+
+    function loadQuickChatUsers(query) {
+        const url = query
+            ? '/api/chat/users/?q=' + encodeURIComponent(query)
+            : '/api/chat/users/';
+        fetch(url)
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.status === 'ok') renderQuickChatList(data.users || []);
+            })
+            .catch(function() {});
+    }
+
+    // Toggle friends popup
+    function toggleChatFriends() {
+        const popup = document.getElementById('friendsPopup');
+        if (!popup) return;
+        const willOpen = popup.style.display === 'none';
+        popup.style.display = willOpen ? 'block' : 'none';
+        if (willOpen) {
+            const inp = document.getElementById('quickChatFilter');
+            if (inp) { inp.value = ''; setTimeout(() => inp.focus(), 50); }
+            loadQuickChatUsers('');
+        }
+        syncQuickChatLayout();
+    }
+
+    document.getElementById('quickChatFilter')?.addEventListener('input', function(e) {
+        const q = (e.target.value || '').trim();
+        clearTimeout(quickSearchTimer);
+        quickSearchTimer = setTimeout(function() { loadQuickChatUsers(q); }, 160);
+    });
+
+    // Open floating chat with specific friend (keeps 1 clean window open so posts stay completely visible!)
+    function openFloatingChat(username, statusText, isOnline) {
+        const popup = document.getElementById('friendsPopup');
+        if (popup) popup.style.display = 'none';
+
+        // Minimize other open quick chats so they don't pile across the posts
+        Object.keys(chatWindows).forEach(function(other) {
+            if (other !== username && !chatWindows[other].minimized) {
+                toggleMinimize(other);
+            }
+        });
+
+        if (chatWindows[username]) {
+            if (chatWindows[username].minimized) toggleMinimize(username);
+            document.getElementById('input-' + username)?.focus();
+            syncQuickChatLayout();
+            return;
+        }
+
+        const container = document.getElementById('floatingChats');
+        const windowId = 'chat-' + username;
+
+        const chatDiv = document.createElement('div');
+        chatDiv.className = 'floating-chat-window';
+        chatDiv.id = windowId;
+
+        const safeName = escapeHtml(username);
+        const safeStatus = escapeHtml(statusText || transFriends);
+        chatDiv.innerHTML =
+            '<div class="floating-chat-header" onclick="toggleMinimize(\'' + safeName + '\')">' +
+                '<div class="avatar-placeholder">' + safeName.charAt(0).toUpperCase() + '</div>' +
+                '<div class="floating-chat-header-info">' +
+                    '<div class="name">' + safeName + '</div>' +
+                    '<div class="status ' + (isOnline ? 'online' : '') + '" id="status-' + safeName + '">' + safeStatus + '</div>' +
+                '</div>' +
+                '<div class="floating-chat-header-actions">' +
+                    '<a href="/chat/' + encodeURIComponent(username) + '/" onclick="event.stopPropagation()" title="Full Chat"><i class="fas fa-expand-alt"></i></a>' +
+                    '<button type="button" onclick="event.stopPropagation(); toggleMinimize(\'' + safeName + '\')" title="Minimize"><i class="fas fa-minus"></i></button>' +
+                    '<button type="button" onclick="event.stopPropagation(); closeFloatingChat(\'' + safeName + '\')" title="Close"><i class="fas fa-times"></i></button>' +
+                '</div>' +
+            '</div>' +
+            '<div class="floating-chat-body" id="body-' + safeName + '">' +
+                '<div class="floating-chat-empty">' + transNoMessages + '</div>' +
+            '</div>' +
+            '<form class="floating-chat-input" onsubmit="sendFloatingMessage(event, \'' + safeName + '\')">' +
+                '<input type="text" placeholder="' + transTypeMessage + '" id="input-' + safeName + '" autocomplete="off">' +
+                '<button type="submit"><i class="fas fa-paper-plane"></i></button>' +
+            '</form>';
+
+        container.appendChild(chatDiv);
+        const timerId = setInterval(function() { pollChatMessages(username); }, 2500);
+        chatWindows[username] = { lastId: 0, minimized: false, timerId: timerId };
+
+        loadChatMessages(username);
+        syncQuickChatLayout();
+        setTimeout(() => document.getElementById('input-' + username)?.focus(), 60);
+    }
+
+    function toggleMinimize(username) {
+        const win = document.getElementById('chat-' + username);
+        if (!win || !chatWindows[username]) return;
+        chatWindows[username].minimized = !chatWindows[username].minimized;
+        win.classList.toggle('minimized', chatWindows[username].minimized);
+        syncQuickChatLayout();
+    }
+
+    function closeFloatingChat(username) {
+        const win = document.getElementById('chat-' + username);
+        if (win) win.remove();
+        if (chatWindows[username] && chatWindows[username].timerId) {
+            clearInterval(chatWindows[username].timerId);
+        }
+        delete chatWindows[username];
+        syncQuickChatLayout();
+    }
+
+    function updateQuickStatus(username, presence) {
+        if (!presence) return;
+        const st = document.getElementById('status-' + username);
+        if (!st) return;
+        st.textContent = presence.status_full || '';
+        st.classList.toggle('online', Boolean(presence.is_online));
+    }
+
+    function loadChatMessages(username) {
+        fetch('/chat/messages/' + username + '/')
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.other_presence) updateQuickStatus(username, data.other_presence);
+                if (data.messages && data.messages.length > 0) {
+                    const body = document.getElementById('body-' + username);
+                    body.innerHTML = '';
+                    data.messages.forEach(function(msg) {
+                        body.appendChild(createMessageElement(msg, username));
+                        chatWindows[username].lastId = Math.max(chatWindows[username].lastId, msg.id);
+                    });
+                    body.scrollTop = body.scrollHeight;
+                }
+            });
+    }
+
+    function pollChatMessages(username) {
+        if (!chatWindows[username]) return;
+        fetch('/chat/messages/' + username + '/?after_id=' + chatWindows[username].lastId)
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.other_presence) updateQuickStatus(username, data.other_presence);
+                if (data.messages && data.messages.length > 0) {
+                    const body = document.getElementById('body-' + username);
+                    const empty = body.querySelector('.floating-chat-empty');
+                    if (empty) empty.remove();
+
+                    data.messages.forEach(function(msg) {
+                        if (!body.querySelector('[data-id="' + msg.id + '"]')) {
+                            body.appendChild(createMessageElement(msg, username));
+                            chatWindows[username].lastId = Math.max(chatWindows[username].lastId, msg.id);
+                        }
+                    });
+                    body.scrollTop = body.scrollHeight;
+                }
+            });
+    }
+
+    function linkifyQuickText(text) {
+        const safe = escapeHtml(text || '');
+        return safe.replace(/((?:https?:\/\/|www\.)[^\s<>"']+)/gi, function(m) {
+            const href = m.toLowerCase().startsWith('http') ? m : 'https://' + m;
+            return '<a href="' + href + '" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;word-break:break-all;">' + m + '</a>';
+        }).replace(/\n/g, '<br>');
+    }
+
+    function createMessageElement(msg, username) {
+        const div = document.createElement('div');
+        div.className = 'message ' + (msg.is_mine ? 'mine' : 'theirs');
+        div.setAttribute('data-id', msg.id);
+
+        let avatarHtml = '';
+        if (!msg.is_mine) {
+            const initial = msg.sender.charAt(0).toUpperCase();
+            avatarHtml = '<div class="avatar-placeholder-small" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg, var(--primary), var(--secondary));display:flex;align-items:center;justify-content:center;color:white;font-size:0.7rem;font-weight:600;">' + initial + '</div>';
+        }
+
+        const time = new Date(msg.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        let attachHtml = '';
+        if (msg.attachment_url) {
+            if (msg.attachment_type === 'image') {
+                attachHtml = '<a href="' + escapeHtml(msg.attachment_url) + '" target="_blank" rel="noopener noreferrer"><img src="' + escapeHtml(msg.attachment_url) + '" style="max-width:190px;max-height:160px;border-radius:10px;display:block;margin-bottom:5px;object-fit:cover;"></a>';
+            } else {
+                attachHtml = '<a href="' + escapeHtml(msg.attachment_url) + '" download target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,0.22);color:inherit;text-decoration:none;font-size:0.8rem;margin-bottom:5px;"><i class="fas fa-file-alt"></i> ' + escapeHtml(msg.attachment_name || 'File') + '</a>';
+            }
+        }
+        const textHtml = msg.content ? '<p>' + linkifyQuickText(msg.content) + '</p>' : '';
+
+        div.innerHTML = '<div class="message-avatar">' + avatarHtml + '</div>' +
+            '<div class="message-content">' + attachHtml + textHtml +
+            '<span class="message-time">' + time + '</span></div>';
+
+        return div;
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    function sendFloatingMessage(e, username) {
+        e.preventDefault();
+        const input = document.getElementById('input-' + username);
+        const content = input.value.trim();
+        if (!content) return;
+
+        const formData = new FormData();
+        formData.append('content', content);
+
+        fetch('/chat/send/' + username + '/', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.status === 'ok') {
+                input.value = '';
+                pollChatMessages(username);
+            }
+        });
+    }
+
+    // Toggle dropdown menu
+    function toggleDropdown(btn) {
+        document.querySelectorAll('.dropdown-menu.show').forEach(function(menu) {
+            if (menu !== btn.nextElementSibling) {
+                menu.classList.remove('show');
+            }
+        });
+        btn.nextElementSibling.classList.toggle('show');
+    }
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.dropdown')) {
+            document.querySelectorAll('.dropdown-menu.show').forEach(function(menu) {
+                menu.classList.remove('show');
+            });
+        }
+    });
+
+    // Close popup when clicking outside
+    document.addEventListener('click', function(e) {
+        const popup = document.getElementById('friendsPopup');
+        const btn = document.getElementById('chatFloatBtn');
+        if (popup && btn && !popup.contains(e.target) && !btn.contains(e.target)) {
+            popup.style.display = 'none';
+            syncQuickChatLayout();
+        }
+    });
+</script>
+
+<!-- Facebook-Style Fullscreen Story Viewer Modal -->
+<div class="fb-viewer-overlay" id="fbStoryViewer" role="dialog" aria-modal="true" aria-label="Story viewer">
+    <aside class="fb-viewer-rail">
+        <div class="fb-rail-head">
+            <h2>{% if current_lang == 'ar' %}القصص{% elif current_lang == 'fr' %}Stories{% else %}Stories{% endif %}</h2>
+            <button type="button" class="fb-rail-close-btn" id="fbRailClose" aria-label="Close"><i class="fas fa-times"></i></button>
+        </div>
+        {% if user.is_authenticated %}
+        <button type="button" class="fb-rail-create-btn" id="fbRailCreateBtn">
+            <i class="fas fa-plus-circle"></i>
+            <span>{% if current_lang == 'ar' %}إنشاء قصة جديدة{% elif current_lang == 'fr' %}Créer une story{% else %}Create a Story{% endif %}</span>
+        </button>
+        {% endif %}
+        <div class="fb-rail-list" id="fbViewerRailList"></div>
+    </aside>
+
+    <div class="fb-viewer-stage">
+        <button type="button" class="fb-stage-nav prev" id="fbStagePrev" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>
+
+        <div class="fb-story-frame">
+            <div class="fb-story-top">
+                <div class="fb-progress-row" id="fbProgressRow"></div>
+                <div class="fb-story-header-row">
+                    <a href="#" class="fb-story-author" id="fbAuthorLink">
+                        <div class="fb-story-author-pic" id="fbAuthorPic"></div>
+                        <div class="fb-story-author-meta">
+                            <strong id="fbAuthorName"></strong>
+                            <span id="fbAuthorTime"></span>
+                        </div>
+                    </a>
+                    <div class="fb-story-controls">
+                        <button type="button" class="fb-ctrl-btn" id="fbPauseBtn" aria-label="Pause"><i class="fas fa-pause"></i></button>
+                        <button type="button" class="fb-ctrl-btn danger" id="fbDeleteBtn" style="display:none;" aria-label="Delete"><i class="fas fa-trash-alt"></i></button>
+                        <button type="button" class="fb-ctrl-btn" id="fbViewerClose" aria-label="Close"><i class="fas fa-times"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fb-story-canvas" id="fbStoryCanvas"></div>
+            <div class="fb-story-bottom" id="fbStoryBottom"></div>
+
+            <!-- Owner Viewers Slide-up Sheet -->
+            <div class="fb-viewers-sheet" id="fbViewersSheet">
+                <div class="fb-viewers-head">
+                    <strong id="fbViewersTitle"></strong>
+                    <button type="button" class="fb-ctrl-btn" id="fbViewersClose" aria-label="Close"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="fb-viewers-list" id="fbViewersList"></div>
+            </div>
+        </div>
+
+        <button type="button" class="fb-stage-nav next" id="fbStageNext" aria-label="Next"><i class="fas fa-chevron-right"></i></button>
+    </div>
+</div>
+
+<!-- Facebook-Style Story Creator Studio Modal -->
+{% if user.is_authenticated %}
+<div class="fb-creator-overlay" id="fbStoryCreator" role="dialog" aria-modal="true" aria-label="Create story">
+    <div class="fb-creator-dialog">
+        <div class="fb-creator-controls">
+            <div class="fb-creator-head">
+                <h3>{% if current_lang == 'ar' %}إنشاء قصة{% elif current_lang == 'fr' %}Créer une story{% else %}Create Story{% endif %}</h3>
+                <button type="button" class="fb-ctrl-btn" id="fbCreatorClose" aria-label="Close"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div class="fb-mode-tabs">
+                <button type="button" class="fb-mode-tab active" data-mode="image">
+                    <i class="fas fa-image"></i>
+                    <span>{% if current_lang == 'ar' %}قصة صورة{% elif current_lang == 'fr' %}Photo{% else %}Photo Story{% endif %}</span>
+                </button>
+                <button type="button" class="fb-mode-tab" data-mode="text">
+                    <i class="fas fa-font"></i>
+                    <span>{% if current_lang == 'ar' %}قصة نصية{% elif current_lang == 'fr' %}Texte{% else %}Text Story{% endif %}</span>
+                </button>
+            </div>
+
+            <div id="fbPhotoFields">
+                <div class="fb-dropzone" id="fbStoryDropzone">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <strong>{% if current_lang == 'ar' %}اضغط لاختيار صورة أو اسحبها هنا{% elif current_lang == 'fr' %}Cliquez ou déposez une image{% else %}Click to choose a photo or drop it here{% endif %}</strong>
+                    <input type="file" id="fbStoryFileInput" accept="image/*" style="display:none;">
+                </div>
+                <div style="margin-top:12px;">
+                    <label class="fb-field-label" for="fbStoryCaptionInput">{% if current_lang == 'ar' %}تعليق على الصورة (اختياري){% elif current_lang == 'fr' %}Légende (optionnel){% else %}Caption (optional){% endif %}</label>
+                    <textarea id="fbStoryCaptionInput" class="fb-textarea" style="min-height:66px;" maxlength="300" placeholder="{% if current_lang == 'ar' %}أضف تعليقاً قصيراً...{% elif current_lang == 'fr' %}Ajouter une légende...{% else %}Add a short caption...{% endif %}"></textarea>
+                </div>
+            </div>
+
+            <div id="fbTextFields" style="display:none;">
+                <label class="fb-field-label" for="fbStoryTextInput">{% if current_lang == 'ar' %}نص القصة{% elif current_lang == 'fr' %}Texte de la story{% else %}Story text{% endif %}</label>
+                <textarea id="fbStoryTextInput" class="fb-textarea" maxlength="400" placeholder="{% if current_lang == 'ar' %}بماذا تفكر؟{% elif current_lang == 'fr' %}Exprimez-vous...{% else %}Start typing...{% endif %}"></textarea>
+
+                <div style="margin-top:10px;">
+                    <span class="fb-field-label">{% if current_lang == 'ar' %}الخلفية{% elif current_lang == 'fr' %}Arrière-plan{% else %}Background{% endif %}</span>
+                    <div class="fb-swatches" id="fbBgSwatches"></div>
+                </div>
+
+                <div style="margin-top:10px;">
+                    <span class="fb-field-label">{% if current_lang == 'ar' %}الخط{% elif current_lang == 'fr' %}Police{% else %}Font{% endif %}</span>
+                    <div class="fb-font-pills" id="fbFontPills"></div>
+                </div>
+            </div>
+
+            <div>
+                <span class="fb-field-label">{% if current_lang == 'ar' %}ملصقات سريعة{% elif current_lang == 'fr' %}Stickers rapides{% else %}Quick Stickers{% endif %}</span>
+                <div class="fb-sticker-picker" id="fbStickerPicker"></div>
+            </div>
+
+            <div class="fb-creator-actions">
+                <button type="button" class="fb-btn-ghost" id="fbCreatorCancel">{% if current_lang == 'ar' %}إلغاء{% elif current_lang == 'fr' %}Annuler{% else %}Cancel{% endif %}</button>
+                <button type="button" class="fb-btn-primary" id="fbShareStoryBtn">
+                    <i class="fas fa-paper-plane"></i>
+                    <span>{% if current_lang == 'ar' %}مشاركة القصة{% elif current_lang == 'fr' %}Partager la story{% else %}Share to Story{% endif %}</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="fb-creator-preview-col">
+            <div class="fb-creator-preview-frame" id="fbCreatorPreview"></div>
+            <span class="fb-preview-hint">{% if current_lang == 'ar' %}معاينة 9:16 — اضغط على أي ملصق لإزالته{% elif current_lang == 'fr' %}Aperçu 9:16 — cliquez un sticker pour le retirer{% else %}9:16 preview — click any sticker to remove{% endif %}</span>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script id="fbStoriesConfig" type="application/json">
+{
+    "lang": "{{ current_lang|default:'en'|escapejs }}",
+    "isAuthenticated": {% if user.is_authenticated %}true{% else %}false{% endif %},
+    "myAvatar": "{% if user.is_authenticated and user.profile.picture and user.profile.picture.name != 'default_avatar.png' %}{{ user.profile.picture.url|escapejs }}{% endif %}",
+    "myInitial": "{% if user.is_authenticated %}{{ user.username.0|upper|escapejs }}{% endif %}",
+    "groups": {{ story_groups_json|safe }},
+    "backgrounds": {{ story_backgrounds_json|safe }}
+}
+</script>
+<script src="{% static 'posts/fb_stories.js' %}"></script>
+{% if user.is_authenticated %}
+<script>
+(function () {
+    const listEl = document.getElementById('cdzHomeLiveList');
+    if (!listEl) return;
+    const isAr = (document.documentElement.lang || '').startsWith('ar');
+    function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    async function refreshHomeLive() {
+        try {
+            const r = await fetch('{% url "api_live_streams" %}');
+            const d = await r.json();
+            if (!d || !d.ok) return;
+            const streams = (d.streams || []).slice(0, 4);
+            if (!streams.length) return;
+            listEl.innerHTML = streams.map(s => `
+                <a href="${esc(s.watch_url)}" class="cdz-game-mini" style="background:${s.game_type === 'ludo' ? 'linear-gradient(135deg,#991b1b,#b45309)' : 'linear-gradient(135deg,#0f766e,#0369a1)'};">
+                    <span class="cdz-game-mini-icon"><i class="fas ${esc(s.icon)}"></i></span>
+                    <div style="min-width:0;flex:1;">
+                        <strong style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🔴 ${esc(s.room_name)}</span>
+                            <span style="font-size:0.7rem;background:rgba(0,0,0,0.4);padding:1px 6px;border-radius:99px;">👁 ${s.spectators_count}</span>
+                        </strong>
+                        <small>${esc(isAr ? s.game_label_ar : s.game_label_en)} · ${esc(s.meta_text)}</small>
+                    </div>
+                </a>
+            `).join('');
+        } catch (_) {}
+    }
+    refreshHomeLive();
+    setInterval(() => { if (!document.hidden) refreshHomeLive(); }, 10000);
+})();
+</script>
+{% endif %}
+{% endblock %}

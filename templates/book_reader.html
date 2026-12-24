@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{{ book.title }} - {% if current_lang == 'ar' %}قارئ الكتاب{% else %}Book Reader{% endif %}{% endblock %}
+{% block main_class %}full-bleed-main{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'posts/book_reader.css' %}?v=3">
+{% endblock %}
+
+{% block content %}
+<div class="flip-reader-shell theme-paper" id="flipReaderShell">
+    <!-- Top Controls Bar -->
+    <header class="fr-topbar">
+        <div class="fr-left">
+            <a href="{% url 'library_page' %}" class="fr-btn" title="{% if current_lang == 'ar' %}العودة للمكتبة{% else %}Back to Library{% endif %}">
+                <i class="fas fa-arrow-left fr-back-icon"></i>
+            </a>
+            <div class="fr-title-wrap">
+                <strong>{{ book.title }}</strong>
+                <small>
+                    <span>{{ book.author_name|default:book.owner.username }}</span>
+                    <span class="fr-saved-pill" id="frSavedPill"><i class="fas fa-bookmark"></i> {% if current_lang == 'ar' %}تم حفظ مكانك{% elif current_lang == 'fr' %}Page enregistrée{% else %}Saved{% endif %}</span>
+                </small>
+            </div>
+        </div>
+
+        <div class="fr-controls">
+            <!-- Smart Studio Drawer Toggle (Search / Thumbnails / Bookmarks & Notes) -->
+            <button type="button" class="fr-btn fr-accent-btn" id="frDrawerBtn" title="{% if current_lang == 'ar' %}الأدوات الذكية: بحث، فهرس، ملاحظات{% else %}Smart Tools: Search, Pages & Notes{% endif %}">
+                <i class="fas fa-sparkles"></i><i class="fas fa-bars-staggered"></i>
+                <span class="fr-btn-txt">{% if current_lang == 'ar' %}أدوات ذكية{% else %}Tools{% endif %}</span>
+            </button>
+
+            <!-- 1-Click Page Bookmark -->
+            <button type="button" class="fr-btn" id="frBookmarkBtn" title="{% if current_lang == 'ar' %}إشارة مرجعية لهذه الصفحة{% else %}Bookmark this page{% endif %}">
+                <i class="far fa-bookmark"></i>
+            </button>
+
+            <!-- Focus Reading Ruler -->
+            <button type="button" class="fr-btn" id="frRulerBtn" title="{% if current_lang == 'ar' %}مسطرة التركيز القرائي{% else %}Focus Reading Ruler{% endif %}">
+                <i class="fas fa-highlighter"></i>
+            </button>
+
+            <!-- Ambient Reading Soundscape (Rain / Café / Off) -->
+            <button type="button" class="fr-btn" id="frAmbientBtn" title="{% if current_lang == 'ar' %}أجواء صوتية للقراءة (مطر / مقهى / صامت){% else %}Ambient Sound (Rain / Café / Off){% endif %}">
+                <i class="fas fa-cloud-rain"></i>
+                <span class="fr-btn-txt" id="frAmbientLbl">{% if current_lang == 'ar' %}أجواء{% else %}Ambience{% endif %}</span>
+            </button>
+
+            <!-- Pomodoro Reading Timer -->
+            <button type="button" class="fr-btn" id="frPomoBtn" title="{% if current_lang == 'ar' %}مؤقّت التركيز 25 دقيقة{% else %}25m Focus Timer{% endif %}">
+                <i class="fas fa-stopwatch"></i>
+                <span id="frPomoLbl">25:00</span>
+            </button>
+
+            <!-- Zoom Controls -->
+            <button type="button" class="fr-btn" id="frZoomOut" title="{% if current_lang == 'ar' %}تصغير{% else %}Zoom Out{% endif %}"><i class="fas fa-search-minus"></i></button>
+            <button type="button" class="fr-btn fr-zoom-val" id="frZoomReset" title="{% if current_lang == 'ar' %}إعادة الحجم{% else %}Reset Zoom{% endif %}"><span id="frZoomVal">100%</span></button>
+            <button type="button" class="fr-btn" id="frZoomIn" title="{% if current_lang == 'ar' %}تكبير{% else %}Zoom In{% endif %}"><i class="fas fa-search-plus"></i></button>
+
+            <!-- 1-Page / 2-Page Spread Toggle -->
+            <button type="button" class="fr-btn" id="frSpreadBtn" title="{% if current_lang == 'ar' %}صفحة واحدة / صفحتان{% else %}1 or 2 pages{% endif %}">
+                <i class="fas fa-book-open"></i>
+            </button>
+
+            <!-- Reading Direction RTL/LTR -->
+            <button type="button" class="fr-btn" id="frDirBtn" title="{% if current_lang == 'ar' %}اتجاه التقليب{% else %}Flip direction{% endif %}">
+                <span class="dir-lbl">RTL</span>
+            </button>
+
+            <!-- Themes: Paper / Sepia / Emerald / Night -->
+            <button type="button" class="fr-btn active" data-rtheme="paper" title="{% if current_lang == 'ar' %}ورق{% else %}Paper{% endif %}"><i class="fas fa-sun"></i></button>
+            <button type="button" class="fr-btn" data-rtheme="sepia" title="{% if current_lang == 'ar' %}سيبيا دافئ{% else %}Warm Sepia{% endif %}"><i class="fas fa-mug-hot"></i></button>
+            <button type="button" class="fr-btn" data-rtheme="emerald" title="{% if current_lang == 'ar' %}زمرد مريح للعين{% else %}Eye-Care Emerald{% endif %}"><i class="fas fa-leaf"></i></button>
+            <button type="button" class="fr-btn" data-rtheme="night" title="{% if current_lang == 'ar' %}ليلي{% else %}Night{% endif %}"><i class="fas fa-moon"></i></button>
+
+            <!-- Page Turn Sound -->
+            <button type="button" class="fr-btn active" id="frSoundBtn" title="{% if current_lang == 'ar' %}صوت تقليب الورق{% else %}Page turn sound{% endif %}"><i class="fas fa-volume-up"></i></button>
+
+            <!-- Fullscreen & Download -->
+            <button type="button" class="fr-btn" id="frFullscreenBtn" title="{% if current_lang == 'ar' %}ملء الشاشة{% else %}Fullscreen{% endif %}"><i class="fas fa-expand"></i></button>
+            <a href="{% url 'serve_book_pdf' book.id %}" download="{{ book.title }}.pdf" class="fr-btn" title="{% if current_lang == 'ar' %}تحميل PDF{% else %}Download PDF{% endif %}"><i class="fas fa-download"></i></a>
+        </div>
+    </header>
+
+    <!-- 3D Physical Open Book Stage -->
+    <div class="fr-stage" id="frStage">
+        <button type="button" class="fr-nav-arrow prev" id="frPrevBtn" aria-label="Previous page">
+            <i class="fas fa-chevron-left fr-back-icon"></i>
+        </button>
+
+        <div class="book-binding" id="bookBinding">
+            <div class="book-page-slot slot-left" id="slotLeft">
+                <canvas id="pageCanvasLeft"></canvas>
+                <span class="page-num-tag" id="pageTagLeft"></span>
+                <div class="page-corner-hint left"></div>
+            </div>
+            <div class="book-center-spine"></div>
+            <div class="book-page-slot slot-right" id="slotRight">
+                <canvas id="pageCanvasRight"></canvas>
+                <span class="page-num-tag" id="pageTagRight"></span>
+                <div class="page-corner-hint right"></div>
+            </div>
+            <div class="flip-cast-shadow" id="flipCastShadow" aria-hidden="true"></div>
+            <div class="flip-leaf" id="flipLeaf" aria-hidden="true">
+                <div class="flip-face flip-front">
+                    <canvas id="flipCanvasFront"></canvas>
+                    <div class="flip-lighting"></div>
+                </div>
+                <div class="flip-face flip-back">
+                    <canvas id="flipCanvasBack"></canvas>
+                    <div class="flip-lighting"></div>
+                </div>
+            </div>
+        </div>
+        <div class="fr-resume-toast" id="frResumeToast"></div>
+
+        <button type="button" class="fr-nav-arrow next" id="frNextBtn" aria-label="Next page">
+            <i class="fas fa-chevron-right fr-back-icon"></i>
+        </button>
+
+        <div class="fr-loader" id="frLoader">
+            <div class="fr-spinner"></div>
+            <span>{% if current_lang == 'ar' %}جاري فتح الكتاب وتجهيز الصفحات...{% elif current_lang == 'fr' %}Ouverture du livre…{% else %}Opening book &amp; rendering pages…{% endif %}</span>
+        </div>
+
+        <!-- Focus Reading Ruler Overlay -->
+        <div class="fr-focus-ruler" id="frFocusRuler" aria-hidden="true">
+            <div class="fr-ruler-shade top" id="frRulerTop"></div>
+            <div class="fr-ruler-band" id="frRulerBand"></div>
+            <div class="fr-ruler-shade bot" id="frRulerBot"></div>
+        </div>
+
+        <!-- Smart Reading Studio Drawer (Search · Notes & Bookmarks · Thumbnails · Extract Text) -->
+        <aside class="fr-smart-drawer" id="frSmartDrawer" aria-label="Smart Reading Tools">
+            <div class="fr-drawer-head">
+                <strong><i class="fas fa-wand-magic-sparkles"></i> {% if current_lang == 'ar' %}استوديو القراءة الذكي{% else %}Smart Reading Studio{% endif %}</strong>
+                <button type="button" class="fr-btn" id="frDrawerClose" aria-label="Close"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="fr-drawer-tabs" role="tablist">
+                <button type="button" class="fr-dtab active" data-dtab="search"><i class="fas fa-search"></i> {% if current_lang == 'ar' %}بحث{% else %}Search{% endif %}</button>
+                <button type="button" class="fr-dtab" data-dtab="notes"><i class="fas fa-note-sticky"></i> {% if current_lang == 'ar' %}ملاحظات{% else %}Notes{% endif %}</button>
+                <button type="button" class="fr-dtab" data-dtab="thumbs"><i class="fas fa-th-large"></i> {% if current_lang == 'ar' %}الصفحات{% else %}Pages{% endif %}</button>
+                <button type="button" class="fr-dtab" data-dtab="extract"><i class="fas fa-align-right"></i> {% if current_lang == 'ar' %}نص الصفحة{% else %}Text{% endif %}</button>
+            </div>
+
+            <!-- Tab 1: Full-Text In-Book Search -->
+            <div class="fr-dpanel active" data-dpanel="search">
+                <form id="frSearchForm" class="fr-search-row">
+                    <input type="search" id="frSearchInput" class="fr-input" placeholder="{% if current_lang == 'ar' %}ابحث عن كلمة أو جملة داخل الكتاب...{% else %}Search words inside the book…{% endif %}">
+                    <button type="submit" class="fr-btn active"><i class="fas fa-search"></i></button>
+                </form>
+                <div class="fr-search-status" id="frSearchStatus"></div>
+                <div class="fr-search-results" id="frSearchResults"></div>
+            </div>
+
+            <!-- Tab 2: Bookmarks & Personal Page Notes -->
+            <div class="fr-dpanel" data-dpanel="notes">
+                <div class="fr-note-composer">
+                    <textarea id="frNoteInput" class="fr-textarea" rows="3" placeholder="{% if current_lang == 'ar' %}اكتب ملاحظة أو اقتباساً مرتبطاً بالصفحة الحالية...{% else %}Write a note or quote for the current page…{% endif %}"></textarea>
+                    <div style="display:flex;gap:6px;margin-top:6px;">
+                        <button type="button" class="fr-btn active" id="frAddNoteBtn" style="flex:1;"><i class="fas fa-plus"></i> {% if current_lang == 'ar' %}حفظ الملاحظة{% else %}Save Note{% endif %}</button>
+                        <button type="button" class="fr-btn" id="frExportNotesBtn" title="{% if current_lang == 'ar' %}تصدير ملاحظاتي{% else %}Export Notes{% endif %}"><i class="fas fa-file-export"></i></button>
+                    </div>
+                </div>
+                <div class="fr-drawer-subhead">{% if current_lang == 'ar' %}الإشارات المرجعية{% else %}Bookmarks{% endif %}</div>
+                <div class="fr-bookmarks-list" id="frBookmarksList"></div>
+                <div class="fr-drawer-subhead">{% if current_lang == 'ar' %}ملاحظاتي واقتباساتي{% else %}My Notes & Quotes{% endif %}</div>
+                <div class="fr-notes-list" id="frNotesList"></div>
+            </div>
+
+            <!-- Tab 3: Visual Page Thumbnails -->
+            <div class="fr-dpanel" data-dpanel="thumbs">
+                <div class="fr-thumbs-grid" id="frThumbsGrid"></div>
+            </div>
+
+            <!-- Tab 4: Clean Page Text Extractor (for copying/studying Arabic & Latin text) -->
+            <div class="fr-dpanel" data-dpanel="extract">
+                <div style="display:flex;gap:6px;margin-bottom:8px;">
+                    <button type="button" class="fr-btn active" id="frExtractBtn" style="flex:1;"><i class="fas fa-file-lines"></i> {% if current_lang == 'ar' %}استخراج نص الصفحة الحالية{% else %}Extract Current Page Text{% endif %}</button>
+                    <button type="button" class="fr-btn" id="frCopyExtractBtn" title="{% if current_lang == 'ar' %}نسخ النص{% else %}Copy Text{% endif %}"><i class="fas fa-copy"></i></button>
+                </div>
+                <div class="fr-extract-box" id="frExtractBox" dir="auto">{% if current_lang == 'ar' %}اضغط «استخراج نص الصفحة الحالية» لنسخ الفقرات أو دراستها بسهولة.{% else %}Click Extract to copy or study text from the current page.{% endif %}</div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Bottom Page Scrubber, Progress & Smart Reading ETA -->
+    <footer class="fr-bottombar">
+        <div class="fr-page-jump">
+            <span>{% if current_lang == 'ar' %}صفحة{% elif current_lang == 'fr' %}Page{% else %}Page{% endif %}</span>
+            <input type="number" id="frPageInput" class="fr-page-input" min="1" value="{{ saved_page }}">
+            <span id="frTotalPages">/ —</span>
+        </div>
+        <input type="range" id="frScrubber" class="fr-scrubber" min="1" max="1" value="{{ saved_page }}">
+        <span class="fr-eta-pill" id="frEtaPill" title="{% if current_lang == 'ar' %}الوقت التقديري المتبقي{% else %}Estimated time remaining{% endif %}"><i class="far fa-clock"></i> <span>—</span></span>
+        <span class="fr-pct-badge" id="frPctBadge">0%</span>
+    </footer>
+</div>
+
+<script id="bookReaderConfig" type="application/json">{{ book_reader_config_json|safe }}</script>
+<script src="{% static 'posts/vendor/pdfjs/pdf.min.js' %}"></script>
+<script src="{% static 'posts/book_reader.js' %}?v=4"></script>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% with sd=post.style_data bg_css=post.get_background_css %}
+{% if bg_css and not post.media.exists %}
+<div class="styled-post-banner
+    ps-font-{{ sd.font_family|default:'cairo' }}
+    ps-size-{{ sd.font_size|default:'lg' }}
+    ps-align-{{ sd.text_align|default:'center' }}
+    {% if sd.is_bold %}ps-bold{% endif %}
+    {% if sd.is_italic %}ps-italic{% endif %}
+    {% if sd.is_underline %}ps-underline{% endif %}"
+    style="background: {{ bg_css }}; {% if sd.text_color %}color: {{ sd.text_color }};{% endif %}">
+    {% if post.title %}<h2 class="post-title">{{ post.title }}</h2>{% endif %}
+    {% if post.content %}<div class="post-text">{{ post.content|linebreaksbr }}</div>{% endif %}
+</div>
+{% else %}
+<div class="styled-post-plain
+    ps-font-{{ sd.font_family|default:'cairo' }}
+    ps-size-{{ sd.font_size|default:'md' }}
+    ps-align-{{ sd.text_align|default:'start' }}
+    {% if sd.is_bold %}ps-bold{% endif %}
+    {% if sd.is_italic %}ps-italic{% endif %}
+    {% if sd.is_underline %}ps-underline{% endif %}"
+    {% if sd.text_color %}style="color: {{ sd.text_color }};"{% endif %}>
+    {% if post.title %}<h2 class="post-title" {% if sd.text_color %}style="color: {{ sd.text_color }};"{% endif %}>{{ post.title }}</h2>{% endif %}
+    {% if post.content %}<p class="post-text" {% if sd.text_color %}style="color: {{ sd.text_color }};"{% endif %}>{% if truncate %}{{ post.content|truncatechars:280 }}{% else %}{{ post.content|linebreaksbr }}{% endif %}</p>{% endif %}
+</div>
+{% endif %}
+{% endwith %}

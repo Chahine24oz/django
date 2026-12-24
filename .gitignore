@@ -1,0 +1,26 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+myenv/
+venv/
+.venv/
+*.egg-info/
+
+# Local Database & Secrets
+db.sqlite3
+db.sqlite3-shm
+db.sqlite3-wal
+.env
+certs/
+
+# Collected Static & Uploaded Media
+staticfiles/
+media/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/settings.local.json

@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if current_lang == 'ar' %}البث المباشر للألعاب{% else %}Live Game Streams{% endif %} - CoffeDZ{% endblock %}
+{% block main_class %}full-bleed-main{% endblock %}
+
+{% block content %}
+<div class="live-hub-shell" dir="{% if current_lang == 'ar' %}rtl{% else %}ltr{% endif %}">
+    <header class="lh-hero">
+        <div>
+            <span class="lh-live-pill"><span class="lh-dot"></span> LIVE STREAMING · CoffeDZ</span>
+            <h1>{% if current_lang == 'ar' %}شاهد المباريات المباشرة الآن{% elif current_lang == 'fr' %}Regardez les matchs en direct{% else %}Watch Live Matches Now{% endif %}</h1>
+            <p>{% if current_lang == 'ar' %}اختر أي مباراة جارية الآن وادخل لمشاهدتها مباشرةً مع الإحصائيات والتشجيع الحي — سيعرف اللاعبون أنك تشاهدهم!{% else %}Pick any ongoing match and watch live in real time with stats &amp; crowd reactions — players will see you watching!{% endif %}</p>
+        </div>
+        <div class="lh-hero-actions">
+            <a href="{% url 'games_lobby' %}" class="lh-btn primary"><i class="fas fa-gamepad"></i> {% if current_lang == 'ar' %}صالة الألعاب{% else %}Games Lobby{% endif %}</a>
+            <button type="button" class="lh-btn ghost" id="lhRefreshBtn"><i class="fas fa-sync-alt"></i> {% if current_lang == 'ar' %}تحديث{% else %}Refresh{% endif %}</button>
+        </div>
+    </header>
+
+    <div class="lh-filters">
+        <button type="button" class="lh-filter active" data-game="all">{% if current_lang == 'ar' %}كل البثوث{% else %}All Streams{% endif %}</button>
+        <button type="button" class="lh-filter" data-game="ludo">👑 Royal Ludo</button>
+        <button type="button" class="lh-filter" data-game="worms">🚀 Worms 2D</button>
+    </div>
+
+    <section class="lh-grid" id="lhStreamsGrid" data-api="{% url 'api_live_streams' %}"></section>
+</div>
+
+<style>
+.live-hub-shell {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 1.5rem 1.1rem 4rem;
+}
+.lh-hero {
+    background: linear-gradient(135deg, #111827 0%, #1e1b4b 55%, #31102f 100%);
+    border: 1.5px solid rgba(244, 63, 94, 0.4);
+    border-radius: 22px;
+    padding: 1.65rem 1.8rem;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+}
+.lh-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(239, 68, 68, 0.22);
+    border: 1px solid rgba(239, 68, 68, 0.6);
+    color: #fecaca;
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 4px 11px;
+    border-radius: 999px;
+    margin-bottom: 0.5rem;
+}
+.lh-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef4444;
+    box-shadow: 0 0 10px #ef4444;
+    animation: lhPulse 1.1s ease infinite;
+}
+@keyframes lhPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+.lh-hero h1 { margin: 0 0 0.35rem; font-size: 1.65rem; }
+.lh-hero p { margin: 0; color: rgba(255, 255, 255, 0.78); max-width: 620px; font-size: 0.92rem; line-height: 1.65; }
+.lh-hero-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.lh-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0.62rem 1.15rem;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    font-family: inherit;
+}
+.lh-btn.primary { background: linear-gradient(135deg, #ef4444, #f97316); color: #fff; }
+.lh-btn.ghost { background: rgba(255, 255, 255, 0.08); color: #fff; border-color: rgba(255, 255, 255, 0.2); }
+
+.lh-filters {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.15rem;
+    flex-wrap: wrap;
+}
+.lh-filter {
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background: var(--card-bg);
+    color: var(--text);
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+.lh-filter.active {
+    background: linear-gradient(135deg, #ef4444, #f97316);
+    color: #fff;
+    border-color: transparent;
+}
+
+.lh-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 1.1rem;
+}
+.lh-card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--glass-border);
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.lh-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(239, 68, 68, 0.65);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.28);
+}
+.lh-thumb {
+    height: 122px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #fff;
+    position: relative;
+}
+.lh-thumb.ludo { background: linear-gradient(135deg, #7f1d1d, #b45309, #1e3a8a); }
+.lh-thumb.worms { background: linear-gradient(135deg, #0f766e, #0369a1, #312e81); }
+.lh-thumb-top { display: flex; justify-content: space-between; align-items: center; }
+.lh-viewers-pill {
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 800;
+}
+.lh-card-body { padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.7rem; flex: 1; }
+.lh-card-body h3 { margin: 0; font-size: 1.05rem; }
+.lh-players-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.lh-player-chip {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--glass-border);
+}
+.lh-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3rem 1.2rem;
+    border-radius: 20px;
+    background: var(--card-bg);
+    border: 1px dashed var(--glass-border);
+}
+</style>
+
+<script>
+(function () {
+    const grid = document.getElementById('lhStreamsGrid');
+    const apiUrl = grid?.dataset.api;
+    const isAr = (document.documentElement.lang || '').startsWith('ar');
+    let allStreams = [];
+    let activeFilter = 'all';
+
+    function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderStreams() {
+        if (!grid) return;
+        const list = activeFilter === 'all' ? allStreams : allStreams.filter(s => s.game_type === activeFilter);
+        if (!list.length) {
+            grid.innerHTML = `
+                <div class="lh-empty">
+                    <div style="font-size:2.4rem;margin-bottom:0.5rem;">📺</div>
+                    <h3 style="margin:0 0 0.4rem;">${isAr ? 'لا توجد مباريات مباشرة حالياً' : 'No live matches streaming right now'}</h3>
+                    <p style="color:var(--text-light);margin:0 0 1rem;">${isAr ? 'ابدأ مباراة جديدة في صالة الألعاب ليتمكن أصدقاؤك من مشاهدتك مباشرة!' : 'Start a match in the Games Lobby so friends can watch you live!'}</p>
+                    <a href="{% url 'games_lobby' %}" class="lh-btn primary"><i class="fas fa-gamepad"></i> ${isAr ? 'اذهب لصالة الألعاب' : 'Go to Games Lobby'}</a>
+                </div>
+            `;
+            return;
+        }
+        grid.innerHTML = list.map(s => `
+            <article class="lh-card">
+                <div class="lh-thumb ${esc(s.game_type)}">
+                    <div class="lh-thumb-top">
+                        <span class="lh-live-pill" style="margin:0;"><span class="lh-dot"></span> LIVE</span>
+                        <span class="lh-viewers-pill"><i class="fas fa-eye"></i> ${s.spectators_count} ${isAr ? 'مشاهد' : 'watching'}</span>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <strong style="font-size:1.05rem;"><i class="fas ${esc(s.icon)}"></i> ${esc(isAr ? s.game_label_ar : s.game_label_en)}</strong>
+                        <small style="opacity:0.88;">${esc(s.meta_text)}</small>
+                    </div>
+                </div>
+                <div class="lh-card-body">
+                    <h3>${esc(s.room_name)}</h3>
+                    <div class="lh-players-row">
+                        ${(s.participants || []).map(p => `<span class="lh-player-chip">${p.is_bot ? '🤖 ' : '👤 '}${esc(p.name)}</span>`).join('')}
+                    </div>
+                    <a href="${esc(s.watch_url)}" class="lh-btn primary" style="justify-content:center;margin-top:auto;">
+                        <i class="fas fa-eye"></i>
+                        <span>${isAr ? 'شاهد البث المباشر الآن' : 'Watch Live Stream'}</span>
+                    </a>
+                </div>
+            </article>
+        `).join('');
+    }
+
+    async function loadStreams() {
+        try {
+            const r = await fetch(apiUrl);
+            const d = await r.json();
+            if (d && d.ok) {
+                allStreams = d.streams || [];
+                renderStreams();
+            }
+        } catch (_) {}
+    }
+
+    document.querySelectorAll('.lh-filter').forEach(btn => {
+        btn.addEventListener('click', () => {
+            activeFilter = btn.dataset.game;
+            document.querySelectorAll('.lh-filter').forEach(b => b.classList.toggle('active', b === btn));
+            renderStreams();
+        });
+    });
+
+    document.getElementById('lhRefreshBtn')?.addEventListener('click', loadStreams);
+    loadStreams();
+    setInterval(() => { if (!document.hidden) loadStreams(); }, 5000);
+})();
+</script>
+{% endblock %}

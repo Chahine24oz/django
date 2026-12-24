@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if current_lang == 'ar' %}البلياردو الملكي 2D · Royal 8-Ball{% elif current_lang == 'fr' %}Billard Royal 8-Ball 2D{% else %}Royal 8-Ball Billiards 2D{% endif %} - CoffeDZ{% endblock %}
+{% block main_class %}full-bleed-main{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'games/billiards.css' %}?v=1">
+
+<div class="pool-arena" id="poolArena" data-lang="{{ current_lang|default:'ar' }}" data-felt="emerald">
+    <!-- Top Luxury Club Bar -->
+    <header class="pool-topbar">
+        <div class="pool-brand">
+            <a class="pool-back-btn" href="{% url 'games_lobby' %}" title="{% if current_lang == 'ar' %}العودة لصالة الألعاب{% else %}Back to Lobby{% endif %}">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <div class="pool-logo-ball" aria-hidden="true"><span>8</span></div>
+            <div>
+                <p class="pool-eyebrow">COFFEDZ PRO BILLIARDS</p>
+                <h1>{% if current_lang == 'ar' %}البلياردو الملكي 2D{% elif current_lang == 'fr' %}Billard Royal 8-Ball{% else %}Royal 8-Ball Billiards{% endif %}</h1>
+            </div>
+        </div>
+
+        <div class="pool-toolbar">
+            <!-- Mode Selector -->
+            <div class="pool-seg-group" role="group" aria-label="Game Mode">
+                <button type="button" class="pool-seg active" data-mode="ai" id="modeAiBtn">
+                    <i class="fas fa-robot"></i>
+                    <span>{% if current_lang == 'ar' %}ضد AI{% elif current_lang == 'fr' %}vs IA{% else %}vs AI{% endif %}</span>
+                </button>
+                <button type="button" class="pool-seg" data-mode="local" id="modeLocalBtn">
+                    <i class="fas fa-users"></i>
+                    <span>{% if current_lang == 'ar' %}لاعبان{% elif current_lang == 'fr' %}2 Joueurs{% else %}2 Players{% endif %}</span>
+                </button>
+            </div>
+
+            <!-- AI Difficulty -->
+            <div class="pool-seg-group" id="aiLevelGroup" role="group" aria-label="AI Difficulty">
+                <button type="button" class="pool-seg" data-diff="easy">{% if current_lang == 'ar' %}سهل{% elif current_lang == 'fr' %}Facile{% else %}Easy{% endif %}</button>
+                <button type="button" class="pool-seg active" data-diff="pro">{% if current_lang == 'ar' %}محترف{% elif current_lang == 'fr' %}Pro{% else %}Pro{% endif %}</button>
+                <button type="button" class="pool-seg" data-diff="master">{% if current_lang == 'ar' %}أسطوري{% elif current_lang == 'fr' %}Maître{% else %}Master{% endif %}</button>
+            </div>
+
+            <!-- Table Felt Theme -->
+            <div class="felt-swatches" title="{% if current_lang == 'ar' %}لون الطاولة{% else %}Table Felt{% endif %}">
+                <button type="button" class="felt-dot emerald active" data-felt="emerald" aria-label="Emerald"></button>
+                <button type="button" class="felt-dot sapphire" data-felt="sapphire" aria-label="Sapphire"></button>
+                <button type="button" class="felt-dot burgundy" data-felt="burgundy" aria-label="Burgundy"></button>
+            </div>
+
+            <button type="button" class="pool-icon-btn" id="guideToggleBtn" title="{% if current_lang == 'ar' %}خط التصويب{% else %}Aim Guide{% endif %}" aria-pressed="true">
+                <i class="fas fa-crosshairs"></i>
+            </button>
+            <button type="button" class="pool-icon-btn" id="soundToggleBtn" title="{% if current_lang == 'ar' %}الصوت{% else %}Sound{% endif %}" aria-pressed="true">
+                <i class="fas fa-volume-up"></i>
+            </button>
+            <button type="button" class="pool-icon-btn accent" id="newRackBtn" title="{% if current_lang == 'ar' %}جولة جديدة{% else %}New Rack{% endif %}">
+                <i class="fas fa-redo-alt"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Players & Remaining Balls Scoreboard -->
+    <section class="pool-scoreboard">
+        <div class="pool-player-card active" id="p1Card">
+            <div class="p-avatar p1">P1</div>
+            <div class="p-meta">
+                <div class="p-name-row">
+                    <strong id="p1Name">{{ request.user.username|default:"Player 1" }}</strong>
+                    <span class="p-suit-tag" id="p1Suit">{% if current_lang == 'ar' %}طاولة مفتوحة{% elif current_lang == 'fr' %}Table ouverte{% else %}Open Table{% endif %}</span>
+                </div>
+                <div class="p-balls-rack" id="p1Balls"></div>
+            </div>
+            <div class="p-wins-badge" id="p1Wins" title="{% if current_lang == 'ar' %}الانتصارات{% else %}Wins{% endif %}">0</div>
+        </div>
+
+        <div class="pool-status-pill" id="statusPill">
+            <span class="status-dot"></span>
+            <span id="statusText">{% if current_lang == 'ar' %}ضربة البداية — صوّب واسحب للخلف{% elif current_lang == 'fr' %}Casse — Visez et tirez en arrière{% else %}Break Shot — Aim &amp; pull back to shoot{% endif %}</span>
+        </div>
+
+        <div class="pool-player-card" id="p2Card">
+            <div class="p-wins-badge" id="p2Wins" title="{% if current_lang == 'ar' %}الانتصارات{% else %}Wins{% endif %}">0</div>
+            <div class="p-meta right">
+                <div class="p-name-row">
+                    <span class="p-suit-tag" id="p2Suit">{% if current_lang == 'ar' %}طاولة مفتوحة{% elif current_lang == 'fr' %}Table ouverte{% else %}Open Table{% endif %}</span>
+                    <strong id="p2Name">{% if current_lang == 'ar' %}البوت المحترف{% elif current_lang == 'fr' %}IA Pro{% else %}Pro AI{% endif %}</strong>
+                </div>
+                <div class="p-balls-rack" id="p2Balls"></div>
+            </div>
+            <div class="p-avatar p2" id="p2Avatar"><i class="fas fa-robot"></i></div>
+        </div>
+    </section>
+
+    <!-- Main 2D Billiards Table Stage -->
+    <main class="pool-stage-wrap">
+        <div class="pool-canvas-shell" id="canvasShell">
+            <canvas id="billiardsCanvas" width="1200" height="680"></canvas>
+
+            <!-- Floating Toast Banner (Foul / Ball-in-Hand / Combo) -->
+            <div class="pool-toast" id="poolToast" aria-live="polite"></div>
+
+            <!-- Victory / Game Over Modal Overlay -->
+            <div class="pool-modal" id="victoryModal" aria-hidden="true">
+                <div class="pool-modal-card">
+                    <div class="modal-trophy">🏆</div>
+                    <h2 id="victoryTitle"></h2>
+                    <p id="victorySub"></p>
+                    <div class="modal-stats" id="victoryStats"></div>
+                    <button type="button" class="modal-play-btn" id="playAgainBtn">
+                        <i class="fas fa-play"></i>
+                        <span>{% if current_lang == 'ar' %}جولة جديدة{% elif current_lang == 'fr' %}Nouvelle manche{% else %}Play New Rack{% endif %}</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Pro Shot Controls Dock: Power Pull Bar + Cue-Ball Spin Pad + Fine Aim -->
+    <footer class="pool-controls-dock">
+        <!-- Interactive Cue-Ball Spin (English / Follow / Draw) -->
+        <div class="spin-widget">
+            <div class="spin-ball-pad" id="spinPad" title="{% if current_lang == 'ar' %}اختر نقطة ضرب الكرة البيضاء (دوران){% else %}Set Cue-Ball Spin (Follow / Draw / English){% endif %}">
+                <div class="spin-crosshair"></div>
+                <div class="spin-dot" id="spinDot"></div>
+            </div>
+            <div class="spin-info">
+                <span class="dock-label">{% if current_lang == 'ar' %}الدوران (Spin){% elif current_lang == 'fr' %}Effet (Spin){% else %}Cue Spin{% endif %}</span>
+                <strong id="spinReadout">{% if current_lang == 'ar' %}متوسط{% elif current_lang == 'fr' %}Centre{% else %}Center{% endif %}</strong>
+                <button type="button" class="spin-reset-btn" id="spinResetBtn">{% if current_lang == 'ar' %}إعادة ضبط{% elif current_lang == 'fr' %}Reset{% else %}Center{% endif %}</button>
+            </div>
+        </div>
+
+        <!-- Tactile Pull-to-Shoot Power Slider (great on Desktop & Mobile) -->
+        <div class="power-widget">
+            <div class="power-header">
+                <span class="dock-label"><i class="fas fa-bolt"></i> {% if current_lang == 'ar' %}اسحب للتسديد أو استخدم الماوس على الطاولة{% elif current_lang == 'fr' %}Glissez pour tirer ou tirez sur la table{% else %}Pull bar or drag on table to shoot{% endif %}</span>
+                <span class="power-pct" id="powerPct">0%</span>
+            </div>
+            <div class="power-track" id="powerTrack">
+                <div class="power-fill" id="powerFill"></div>
+                <div class="power-cue-thumb" id="powerThumb">
+                    <span class="cue-tip"></span>
+                    <span class="cue-shaft"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Precision Aim Toggle & Quick Help -->
+        <div class="precision-widget">
+            <button type="button" class="fine-aim-btn" id="fineAimBtn" aria-pressed="false">
+                <i class="fas fa-bullseye"></i>
+                <span>{% if current_lang == 'ar' %}تصويب دقيق{% elif current_lang == 'fr' %}Visée fine{% else %}Fine Aim{% endif %}</span>
+            </button>
+            <div class="hint-keys">
+                <span><kbd>Shift</kbd> {% if current_lang == 'ar' %}دقة عالية{% else %}Fine{% endif %}</span>
+                <span><kbd>Space</kbd> {% if current_lang == 'ar' %}ضربة سريعة{% else %}Quick{% endif %}</span>
+            </div>
+        </div>
+    </footer>
+</div>
+
+{% if online_mode %}
+{{ initial_table_state|json_script:"biInitialTableState" }}
+<script>
+window.TABLE_ROOM_CONFIG = {
+    roomId: {{ room.id }},
+    gameType: "billiards",
+    playerIndex: {{ your_player_index|default:0 }},
+    initialState: JSON.parse(document.getElementById('biInitialTableState').textContent || '{}'),
+    wsPath: "/ws/table/{{ room.id }}/",
+    actionUrl: "{% url 'api_table_action' room.id %}",
+    stateUrl: "{% url 'api_table_state' room.id %}",
+    csrfToken: "{{ csrf_token }}"
+};
+</script>
+<script src="{% static 'games/table_online_bridge.js' %}?v=1"></script>
+{% endif %}
+<script>window.GAME_INTRO_TYPE = 'billiards';</script>
+<script src="{% static 'games/game_intro_video.js' %}?v=1"></script>
+<script src="{% static 'games/billiards.js' %}?v=1"></script>
+{% endblock %}

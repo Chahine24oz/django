@@ -1,0 +1,144 @@
+{% extends 'quran/base_quran.html' %}
+
+{% block quran_content %}
+<div class="rq-stats-grid" style="margin-bottom:1.5rem;">
+    <div class="rq-stat-card">
+        <div class="rq-stat-icon"><i class="fas fa-book-open"></i></div>
+        <div>
+            <div class="rq-stat-val">{{ memorized_count }} / {{ total_verses }}</div>
+            <div class="rq-stat-lbl">إجمالي الآيات المحفوظة ({{ overall_percent }}%)</div>
+        </div>
+    </div>
+    <div class="rq-stat-card">
+        <div class="rq-stat-icon"><i class="fas fa-award"></i></div>
+        <div>
+            <div class="rq-stat-val">{{ completed_surahs_count }} / 37</div>
+            <div class="rq-stat-lbl">السور المكتملة في جزء عمّ</div>
+        </div>
+    </div>
+    <div class="rq-stat-card">
+        <div class="rq-stat-icon"><i class="fas fa-sync-alt"></i></div>
+        <div>
+            <div class="rq-stat-val">{% if profile %}{{ profile.total_revisions_completed }}{% else %}0{% endif %}</div>
+            <div class="rq-stat-lbl">مراجعة ذكية مكتملة</div>
+        </div>
+    </div>
+    <div class="rq-stat-card">
+        <div class="rq-stat-icon"><i class="fas fa-calendar-check"></i></div>
+        <div>
+            <div class="rq-stat-val">{{ active_days_14 }} / 14</div>
+            <div class="rq-stat-lbl">أيام الصحبة خلال أسبوعين</div>
+        </div>
+    </div>
+</div>
+
+<div class="rq-hero-grid" style="margin-bottom:1.5rem;">
+    <!-- Personal Daily Goal & Reminder Settings -->
+    <section class="rq-card">
+        <h3 class="rq-card-title"><i class="fas fa-sliders-h"></i> هدفي اليومي والتذكير الهادئ</h3>
+        <p style="font-size:0.88rem;color:var(--rq-ink-muted);margin-top:0;line-height:1.65;">
+            اختر هدفاً يناسب يومك — القليل الدائم خيرٌ وبركة، وتقدمك هنا خاصٌّ بك وحدك.
+        </p>
+        <form id="rqGoalForm" data-url="{% url 'quran:api_update_goal' %}" style="display:grid;gap:0.9rem;">
+            <div>
+                <label for="rqDailyGoalInput" style="display:block;font-weight:700;font-size:0.88rem;margin-bottom:0.35rem;">
+                    عدد الآيات اليومية المستهدفة (1 – 50)
+                </label>
+                <input type="number" id="rqDailyGoalInput" min="1" max="50" value="{{ daily_goal }}" class="rq-select" style="width:120px;">
+            </div>
+            <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;font-size:0.9rem;">
+                <input type="checkbox" id="rqReminderInput" {% if profile and profile.reminder_enabled %}checked{% endif %}>
+                <span>إظهار تذكير يومي لطيف داخل قسم رِفْقَةُ القُرْآن</span>
+            </label>
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+                <button type="submit" class="rq-btn rq-btn-primary rq-btn-sm">حفظ الإعدادات</button>
+                <span id="rqGoalSavedMsg" style="font-size:0.84rem;color:#0f7653;font-weight:700;"></span>
+            </div>
+        </form>
+
+        <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--rq-surface-border);">
+            <div style="display:flex;justify-content:space-between;font-size:0.85rem;font-weight:700;">
+                <span>انتظامك الهادئ (آخر 14 يوماً)</span>
+                <span style="color:var(--rq-gold-dark);">الأيام النشطة: {{ active_days_14 }}</span>
+            </div>
+            <div class="rq-days-strip">
+                {% for d in days_history %}
+                <div class="rq-day-dot {% if d.active %}active{% endif %}"
+                     title="{{ d.date|date:'Y/m/d' }} — حفظ: {{ d.verses }} • مراجعة: {{ d.revisions }}">
+                    {{ d.day_num }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Shareable Achievement Card -->
+    <section class="rq-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:1rem;">
+        <div>
+            <h3 class="rq-card-title"><i class="fas fa-share-alt"></i> بطاقة إنجاز قابلة للمشاركة</h3>
+            <div class="rq-share-card" id="rqShareCard"
+                 data-username="{{ user.username }}"
+                 data-memorized="{{ memorized_count }}"
+                 data-total="{{ total_verses }}"
+                 data-surahs="{{ completed_surahs_count }}"
+                 data-percent="{{ overall_percent }}">
+                <div style="font-size:0.82rem;color:var(--rq-gold-light);margin-bottom:0.35rem;">رِفْقَةُ القُرْآن • CoffeDZ</div>
+                <h3 style="margin:0 0 0.4rem;font-size:1.35rem;">رحلة {{ user.username }} مع جزء عمّ</h3>
+                <div style="font-size:2.1rem;font-weight:700;color:var(--rq-gold-light);margin:0.4rem 0;">
+                    {{ memorized_count }} آية محفوظة
+                </div>
+                <div style="font-size:0.9rem;color:rgba(251,246,234,0.88);">
+                    {{ completed_surahs_count }} سورة مكتملة من 37 • {{ overall_percent }}% من جزء عمّ
+                </div>
+                <div style="margin-top:0.85rem;font-size:0.78rem;color:rgba(231,203,133,0.85);">
+                    «رحلة نحفظ فيها كلام الله، ونقترب منه آيةً بعد آية»
+                </div>
+            </div>
+        </div>
+        <div style="display:flex;justify-content:center;gap:0.65rem;flex-wrap:wrap;">
+            <button type="button" class="rq-btn rq-btn-gold rq-btn-sm" id="rqDownloadCardBtn">
+                <i class="fas fa-download"></i> تحميل البطاقة كصورة
+            </button>
+            <button type="button" class="rq-btn rq-btn-outline rq-btn-sm" id="rqCopySummaryBtn">
+                <i class="fas fa-copy"></i> نسخ ملخص الإنجاز
+            </button>
+        </div>
+    </section>
+</div>
+
+<!-- Respectful Personal Milestone Badges -->
+<section class="rq-card" style="margin-bottom:1.5rem;">
+    <h3 class="rq-card-title"><i class="fas fa-medal"></i> محطات وإنجازات شخصية</h3>
+    <p style="font-size:0.85rem;color:var(--rq-ink-muted);margin-top:0;">
+        شارات تشجيعية توثّق خطواتك الشخصية في الحفظ والمراجعة، والبركة دائماً في الإخلاص والمداومة.
+    </p>
+    <div class="rq-badges-grid">
+        {% for b in badges %}
+        <div class="rq-badge-card {% if b.unlocked %}unlocked{% endif %}">
+            <div class="rq-badge-icon"><i class="fas {{ b.icon }}"></i></div>
+            <div style="font-weight:700;margin-bottom:0.2rem;">{{ b.title }}</div>
+            <div style="font-size:0.8rem;color:var(--rq-ink-muted);">{{ b.desc }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Visual Journey Through the 37 Surahs -->
+<section class="rq-card">
+    <h3 class="rq-card-title"><i class="fas fa-route"></i> رحلتك البصرية عبر سور جزء عمّ (37 سورة)</h3>
+    <div class="rq-surah-grid">
+        {% for item in surah_cards %}
+        <a href="{% url 'quran:memorize_surah' item.surah.number %}" style="text-decoration:none;color:inherit;" class="rq-surah-card {% if item.completed %}completed{% endif %}">
+            <div class="rq-surah-head">
+                <span style="font-weight:700;">{{ item.surah.number }}. سورة {{ item.surah.name_ar }}</span>
+                <span style="font-size:0.82rem;font-weight:700;color:var(--rq-gold-dark);">{{ item.percent }}%</span>
+            </div>
+            <div class="rq-bar"><div class="rq-bar-fill" style="width:{{ item.percent }}%;"></div></div>
+            <div style="font-size:0.78rem;color:var(--rq-ink-muted);">
+                {{ item.memorized }} من {{ item.surah.verses_count }} آية
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,494 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if current_lang == 'ar' %}بوكر السحب 2D · Five Card Draw{% elif current_lang == 'fr' %}Poker 5 Cartes 2D · Five Card Draw{% else %}Five-Card Draw Poker 2D{% endif %}{% endblock %}
+{% block main_class %}full-bleed-main{% endblock %}
+
+{% block content %}
+<div class="pk-shell" data-lang="{{ current_lang|default:'ar' }}" dir="{% if current_lang == 'ar' %}rtl{% else %}ltr{% endif %}">
+    <div id="poker2dHost" class="pk-canvas-host" aria-label="CoffeDZ Five-Card Draw Poker 2D"></div>
+
+    <!-- Top-Center 4-Step Phase Bar -->
+    <nav class="pk-phase-bar" aria-label="Phases">
+        <span class="pk-phase-step" data-phase="BETTING_1">{% if current_lang == 'ar' %}1. المراهنة الأولى{% elif current_lang == 'fr' %}1. 1er Tour{% else %}1. First Bet{% endif %}</span>
+        <span class="pk-phase-step" data-phase="DRAW">{% if current_lang == 'ar' %}2. التبديل (0-3){% elif current_lang == 'fr' %}2. Échange (0-3){% else %}2. Draw (0-3){% endif %}</span>
+        <span class="pk-phase-step" data-phase="BETTING_2">{% if current_lang == 'ar' %}3. المراهنة الأخيرة{% elif current_lang == 'fr' %}3. Dernier Tour{% else %}3. Final Bet{% endif %}</span>
+        <span class="pk-phase-step" data-phase="SHOWDOWN">{% if current_lang == 'ar' %}4. كشف الأوراق{% elif current_lang == 'fr' %}4. Abattage{% else %}4. Showdown{% endif %}</span>
+    </nav>
+
+    <!-- Top-Left Minimal Info -->
+    <aside class="pk-top-left">
+        <a href="{% url 'games_lobby' %}" class="pk-icon-btn" title="{% if current_lang == 'ar' %}العودة للألعاب{% elif current_lang == 'fr' %}Retour au salon{% else %}Back to Lobby{% endif %}"><i class="fas fa-arrow-right"></i></a>
+        <div class="pk-info-pill">
+            <span>{% if current_lang == 'ar' %}رصيدك:{% elif current_lang == 'fr' %}Jetons :{% else %}Chips:{% endif %} <strong class="gold" id="pkYourChipsVal">20,000</strong></span>
+            <span class="pk-sep">•</span>
+            <span>{% if current_lang == 'ar' %}الرهان:{% elif current_lang == 'fr' %}Mise :{% else %}Bet:{% endif %} <strong id="pkCurrBetVal">0</strong></span>
+            {% if online_mode %}
+            <span class="pk-sep">•</span>
+            <span class="pk-online-dot">● {% if current_lang == 'ar' %}غرفة #{{ room.id }}{% elif current_lang == 'fr' %}Salon #{{ room.id }}{% else %}Room #{{ room.id }}{% endif %}</span>
+            {% endif %}
+        </div>
+    </aside>
+
+    <!-- Top-Right Minimal Controls -->
+    <aside class="pk-top-right">
+        <button type="button" class="pk-icon-btn" id="pkMuteBtn" title="{% if current_lang == 'ar' %}كتم/تشغيل الصوت{% elif current_lang == 'fr' %}Son{% else %}Mute/Unmute{% endif %}"><i class="fas fa-volume-up"></i></button>
+        <button type="button" class="pk-log-pill" id="pkHandLogBtn">
+            <i class="fas fa-clipboard-list"></i> {% if current_lang == 'ar' %}السجل والتشكيلات{% elif current_lang == 'fr' %}Historique &amp; Mains{% else %}Log &amp; Ranks{% endif %}
+        </button>
+        <div class="pk-drawer" id="pkDrawer" hidden>
+            <div class="pk-drawer-title">{% if current_lang == 'ar' %}ترتيب التشكيلات (32 ورقة: 7,8,9,10,V,D,R,A){% elif current_lang == 'fr' %}Classement des mains (32 cartes){% else %}Hand Rankings (32-card deck){% endif %}</div>
+            <ol class="pk-rank-list">
+                <li>Royal Flush</li>
+                <li>Four of a Kind</li>
+                <li>Full House</li>
+                <li>Flush</li>
+                <li>Straight</li>
+                <li>Three of a Kind</li>
+                <li>Two Pair</li>
+                <li>One Pair</li>
+                <li>High Card</li>
+            </ol>
+            <div class="pk-drawer-title" style="margin-top:8px;">{% if current_lang == 'ar' %}سجل اليد{% elif current_lang == 'fr' %}Journal{% else %}Hand Log{% endif %}</div>
+            <div class="pk-log-list" id="pkHandLogList"></div>
+        </div>
+    </aside>
+
+    <!-- Unified Bottom-Center Action Dock -->
+    <section class="pk-bottom-center" id="pkActionBar">
+        <div class="pk-wait-pill" id="pkWaitPill" hidden>...</div>
+
+        <button type="button" class="pk-act-btn blue" id="pkCallBtn" hidden>
+            <strong id="pkCallLabel"></strong>
+            <span id="pkCallSub"></span>
+        </button>
+
+        <div class="pk-raise-group" id="pkRaiseGroup" hidden>
+            <button type="button" class="pk-step-btn" id="pkMinusBtn">−</button>
+            <button type="button" class="pk-act-btn purple" id="pkRaiseBtn">
+                <strong>{% if current_lang == 'ar' %}رفع الرهان{% elif current_lang == 'fr' %}Relancer{% else %}Raise{% endif %}</strong>
+                <span id="pkRaiseBtnSub">+2,000</span>
+            </button>
+            <button type="button" class="pk-step-btn" id="pkPlusBtn">+</button>
+        </div>
+
+        <button type="button" class="pk-act-btn green" id="pkConfirmDrawBtn" hidden>
+            <strong id="pkDrawLabel"></strong>
+            <span id="pkDrawSub"></span>
+        </button>
+
+        <button type="button" class="pk-act-btn red" id="pkFoldBtn" hidden>
+            <strong>{% if current_lang == 'ar' %}انسحاب{% elif current_lang == 'fr' %}Se coucher{% else %}Fold{% endif %}</strong>
+            <span>{% if current_lang == 'ar' %}طي{% elif current_lang == 'fr' %}Passer{% else %}Drop{% endif %}</span>
+        </button>
+
+        <button type="button" class="pk-act-btn green" id="pkNewHandBtn" hidden>
+            <strong>{% if current_lang == 'ar' %}يد جديدة{% elif current_lang == 'fr' %}Nouvelle main{% else %}New Hand{% endif %}</strong>
+            <span>{% if current_lang == 'ar' %}الجولة التالية{% elif current_lang == 'fr' %}Tour suivant{% else %}Next Round{% endif %}</span>
+        </button>
+    </section>
+</div>
+
+<style>
+.pk-shell {
+    position: relative;
+    width: 100%;
+    height: calc(100dvh - 64px);
+    overflow: hidden;
+    background: #060a14;
+    font-family: 'Cairo', 'Outfit', sans-serif;
+    user-select: none;
+}
+.pk-canvas-host { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pk-online-dot { color: #4ade80; font-weight: 800; }
+
+.pk-phase-bar {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    gap: 6px;
+    background: rgba(10, 14, 24, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    padding: 4px 8px;
+}
+.pk-phase-step {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #94a3b8;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+.pk-phase-step.active {
+    background: linear-gradient(135deg, #fbbf24, #d97706);
+    color: #1c1306;
+    font-weight: 900;
+}
+
+.pk-top-left { position: absolute; top: 10px; left: 14px; z-index: 20; display: flex; align-items: center; gap: 8px; }
+.pk-top-right { position: absolute; top: 10px; right: 14px; z-index: 20; display: flex; align-items: center; gap: 8px; }
+.pk-info-pill {
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 11px;
+    background: rgba(12, 16, 28, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #e2e8f0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+.pk-info-pill strong { font-family: 'Outfit', sans-serif; color: #fff; font-weight: 900; }
+.pk-info-pill strong.gold { color: #fbbf24; }
+.pk-sep { opacity: 0.4; }
+
+.pk-icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(15, 23, 42, 0.88);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.pk-log-pill {
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 11px;
+    border: 1px solid rgba(232, 121, 249, 0.45);
+    background: linear-gradient(180deg, #9333ea, #6b21a8);
+    color: #fff;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.pk-drawer {
+    position: absolute;
+    top: 46px;
+    right: 0;
+    width: 276px;
+    max-height: 330px;
+    overflow-y: auto;
+    background: rgba(10, 14, 24, 0.95);
+    backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(251, 191, 36, 0.35);
+    border-radius: 14px;
+    padding: 10px 12px;
+    color: #f8fafc;
+    font-size: 0.76rem;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+}
+.pk-drawer-title { color: #fde047; font-weight: 800; margin-bottom: 5px; }
+.pk-rank-list { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 2px; color: #cbd5e1; }
+.pk-log-list { display: flex; flex-direction: column; gap: 3px; }
+.pk-log-item.gold { color: #fde047; }
+.pk-log-item.green { color: #4ade80; }
+.pk-log-item.blue { color: #60a5fa; }
+.pk-log-item.red { color: #f87171; }
+
+.pk-bottom-center {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-width: calc(100vw - 24px);
+    gap: 10px;
+    padding: 8px 14px;
+    border-radius: 18px;
+    background: rgba(10, 14, 24, 0.78);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.pk-bottom-center.your-turn {
+    border-color: rgba(250, 204, 21, 0.7);
+    box-shadow: 0 0 22px rgba(250, 204, 21, 0.3);
+}
+.pk-wait-pill {
+    min-height: 44px;
+    padding: 8px 20px;
+    color: #fde047;
+    font-weight: 800;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+}
+.pk-raise-group { display: inline-flex; align-items: center; gap: 6px; }
+.pk-step-btn {
+    width: 38px;
+    min-height: 54px;
+    padding: 0;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: #1e293b;
+    color: #fff;
+    font-weight: 900;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pk-act-btn {
+    width: auto;
+    min-width: 126px;
+    min-height: 54px;
+    height: auto;
+    padding: 8px 20px;
+    border-radius: 13px;
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    font-family: inherit;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    white-space: nowrap;
+    box-sizing: border-box;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    transition: transform 0.12s ease;
+}
+.pk-act-btn:active { transform: scale(0.95); }
+.pk-act-btn strong { font-size: 0.92rem; font-weight: 900; line-height: 1.2; }
+.pk-act-btn span { font-family: 'Outfit', 'Cairo', sans-serif; font-size: 0.76rem; font-weight: 800; line-height: 1.2; opacity: 0.95; }
+.pk-act-btn.green { background: linear-gradient(180deg, #4ade80, #15803d); }
+.pk-act-btn.blue { background: linear-gradient(180deg, #38bdf8, #1d4ed8); }
+.pk-act-btn.purple { background: linear-gradient(180deg, #a855f7, #6b21a8); }
+.pk-act-btn.red { background: linear-gradient(180deg, #f87171, #b91c1c); }
+
+@media (max-width: 768px) {
+    .pk-shell { height: calc(100dvh - 118px); }
+    .pk-phase-bar, .pk-info-pill { display: none; }
+    .pk-act-btn { min-width: 96px; min-height: 46px; padding: 6px 14px; }
+}
+@media (max-width: 600px) {
+    .pk-shell {
+        display: flex;
+        flex-direction: column;
+        height: calc(100dvh - 118px);
+    }
+    .pk-canvas-host {
+        position: relative;
+        inset: auto;
+        flex: 1 1 0;
+        min-height: 0;
+        width: 100%;
+        height: auto;
+        overflow: hidden;
+    }
+    .pk-top-left { top: 6px; left: 8px; gap: 5px; }
+    .pk-top-right { top: 6px; right: 8px; gap: 5px; }
+    .pk-icon-btn { width: 34px; height: 34px; border-radius: 9px; }
+    .pk-log-pill { height: 34px; padding: 0 9px; font-size: 0.72rem; }
+    .pk-drawer { width: min(276px, calc(100vw - 16px)); top: 40px; }
+    .pk-bottom-center {
+        position: static;
+        transform: none;
+        width: 100%;
+        max-width: 100%;
+        flex: 0 0 auto;
+        border-radius: 0;
+        border-inline: 0;
+        border-bottom: 0;
+        padding: 6px 8px;
+        gap: 5px;
+        flex-wrap: wrap;
+        overflow: visible;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+    .pk-raise-group { gap: 3px; flex: 1 1 44%; min-width: 0; display: inline-flex; }
+    .pk-step-btn { width: 28px; flex: 0 0 28px; min-height: 38px; font-size: 0.95rem; border-radius: 9px; }
+    .pk-act-btn { min-width: 0; flex: 1 1 26%; min-height: 38px; padding: 4px 6px; border-radius: 10px; overflow: hidden; }
+    .pk-act-btn strong { font-size: 0.74rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .pk-act-btn span { font-size: 0.64rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .pk-wait-pill { min-height: 36px; padding: 4px 12px; font-size: 0.78rem; }
+}
+@media (max-height: 520px) {
+    .pk-shell { height: calc(100dvh - 64px); }
+    .pk-act-btn { min-height: 36px; padding: 4px 10px; }
+}
+</style>
+
+{% if online_mode %}
+{{ initial_table_state|json_script:"pkInitialTableState" }}
+<script>
+window.POKER_ROOM_CONFIG = {
+    roomId: {{ room.id }},
+    playerIndex: {{ your_player_index|default:0 }},
+    initialState: JSON.parse(document.getElementById('pkInitialTableState').textContent || '{}'),
+    wsPath: "/ws/table/{{ room.id }}/",
+    actionUrl: "{% url 'api_table_action' room.id %}",
+    stateUrl: "{% url 'api_table_state' room.id %}",
+    csrfToken: "{{ csrf_token }}"
+};
+</script>
+{% endif %}
+
+<script>window.GAME_INTRO_TYPE = 'poker';</script>
+<script src="{% static 'games/game_intro_video.js' %}?v=1"></script>
+<script type="module" src="{% static 'games/poker2d_scene.js' %}?v=15"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const lang = document.querySelector('.pk-shell')?.dataset.lang || 'ar';
+    const UI_T = {
+        ar: {
+            waitPrefix: 'انتظر... دور ',
+            waitSuffix: ' الآن',
+            keepAll: 'احتفاظ بالكل',
+            noChange: 'بدون تغيير',
+            confirmSwap: 'تأكيد التبديل',
+            swapSub: 'أوراق للتبديل',
+            check: 'فحص',
+            free: 'مجاناً',
+            call: 'متابعة',
+        },
+        fr: {
+            waitPrefix: 'Attente... tour de ',
+            waitSuffix: '',
+            keepAll: 'Tout garder',
+            noChange: 'Aucun échange',
+            confirmSwap: 'Confirmer',
+            swapSub: 'cartes à changer',
+            check: 'Parole',
+            free: 'Gratuit',
+            call: 'Suivre',
+        },
+        en: {
+            waitPrefix: 'Waiting... ',
+            waitSuffix: "'s turn",
+            keepAll: 'Keep All',
+            noChange: 'No change',
+            confirmSwap: 'Confirm Draw',
+            swapSub: 'cards to swap',
+            check: 'Check',
+            free: 'Free',
+            call: 'Call',
+        },
+    }[lang] || {};
+
+    let raiseVal = 2000;
+
+    window.pokerPushHandLog = (msg, cls = 'gold') => {
+        const list = document.getElementById('pkHandLogList');
+        if (!list) return;
+        const item = document.createElement('div');
+        item.className = `pk-log-item ${cls}`;
+        item.textContent = msg;
+        list.prepend(item);
+        while (list.children.length > 14) list.removeChild(list.lastChild);
+    };
+
+    window.pokerSyncHud = (s) => {
+        document.getElementById('pkCurrBetVal').textContent = (s.currentBet || 0).toLocaleString('en-US');
+        document.getElementById('pkYourChipsVal').textContent = (s.yourChips || 0).toLocaleString('en-US');
+
+        document.querySelectorAll('.pk-phase-step').forEach((el) => {
+            el.classList.toggle('active', el.dataset.phase === s.phase);
+        });
+
+        const bar = document.getElementById('pkActionBar');
+        const waitPill = document.getElementById('pkWaitPill');
+        const callBtn = document.getElementById('pkCallBtn');
+        const raiseGroup = document.getElementById('pkRaiseGroup');
+        const drawBtn = document.getElementById('pkConfirmDrawBtn');
+        const foldBtn = document.getElementById('pkFoldBtn');
+        const newHandBtn = document.getElementById('pkNewHandBtn');
+
+        bar.classList.toggle('your-turn', !!s.isYourTurn);
+        waitPill.hidden = true;
+        callBtn.hidden = true;
+        raiseGroup.hidden = true;
+        drawBtn.hidden = true;
+        foldBtn.hidden = true;
+        newHandBtn.hidden = true;
+
+        if (s.phase === 'SHOWDOWN') {
+            newHandBtn.hidden = false;
+            return;
+        }
+
+        if (!s.isYourTurn) {
+            waitPill.hidden = false;
+            waitPill.textContent = `${UI_T.waitPrefix}${s.turnName || ''}${UI_T.waitSuffix}`;
+            return;
+        }
+
+        if (s.phase === 'DRAW') {
+            drawBtn.hidden = false;
+            foldBtn.hidden = false;
+            document.getElementById('pkDrawLabel').textContent = s.selectedCount === 0
+                ? UI_T.keepAll
+                : `${UI_T.confirmSwap} (${s.selectedCount})`;
+            document.getElementById('pkDrawSub').textContent = s.selectedCount === 0
+                ? UI_T.noChange
+                : `${s.selectedCount} ${UI_T.swapSub}`;
+            return;
+        }
+
+        const toCall = Math.max(0, (s.currentBet || 0) - (s.yourBet || 0));
+        callBtn.hidden = false;
+        foldBtn.hidden = false;
+        document.getElementById('pkCallLabel').textContent = toCall === 0 ? UI_T.check : UI_T.call;
+        document.getElementById('pkCallSub').textContent = toCall === 0 ? UI_T.free : toCall.toLocaleString('en-US');
+
+        if ((s.yourChips || 0) > toCall) {
+            raiseGroup.hidden = false;
+        }
+    };
+
+    const syncRaise = () => {
+        document.getElementById('pkRaiseBtnSub').textContent = `+${raiseVal.toLocaleString('en-US')}`;
+    };
+
+    document.getElementById('pkCallBtn')?.addEventListener('click', () => window.pokerActionCallOrCheck?.());
+    document.getElementById('pkRaiseBtn')?.addEventListener('click', () => window.pokerActionRaise?.(raiseVal));
+    document.getElementById('pkConfirmDrawBtn')?.addEventListener('click', () => window.pokerActionConfirmDraw?.());
+    document.getElementById('pkFoldBtn')?.addEventListener('click', () => window.pokerActionFold?.());
+    document.getElementById('pkNewHandBtn')?.addEventListener('click', () => window.pokerStartNewHand?.());
+    document.getElementById('pkPlusBtn')?.addEventListener('click', () => {
+        raiseVal = Math.min(20000, raiseVal + 1000);
+        syncRaise();
+    });
+    document.getElementById('pkMinusBtn')?.addEventListener('click', () => {
+        raiseVal = Math.max(1000, raiseVal - 1000);
+        syncRaise();
+    });
+    document.getElementById('pkHandLogBtn')?.addEventListener('click', () => {
+        const d = document.getElementById('pkDrawer');
+        if (d) d.hidden = !d.hidden;
+    });
+    document.getElementById('pkMuteBtn')?.addEventListener('click', (e) => {
+        const isMuted = window.pokerToggleMute?.();
+        const icon = e.currentTarget.querySelector('i');
+        if (icon) icon.className = isMuted ? 'fas fa-volume-mute' : 'fas fa-volume-up';
+    });
+});
+</script>
+{% endblock %}

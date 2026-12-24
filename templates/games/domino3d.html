@@ -1,0 +1,497 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if current_lang == 'ar' %}دومينو المقهى الجزائري · CoffeDZ Dominoes{% elif current_lang == 'fr' %}Dominos Café 2D · CoffeDZ{% else %}CoffeDZ Café Dominoes 2D{% endif %}{% endblock %}
+{% block main_class %}full-bleed-main{% endblock %}
+
+{% block content %}
+<div class="dom-shell" data-lang="{{ current_lang|default:'ar' }}" dir="{% if current_lang == 'ar' %}rtl{% else %}ltr{% endif %}">
+    <div id="domino3dHost" class="dom-canvas-host" aria-label="Dominoes Table"></div>
+
+    <!-- Top-Right (RTL Start): Settings & Emote Buttons -->
+    <div class="dom-top-corner end">
+        <button type="button" class="dom-sq-btn yellow" id="domEmoteToggle" title="{% if current_lang == 'ar' %}تفاعلات سريعة{% elif current_lang == 'fr' %}Réactions{% else %}Emotes{% endif %}"><i class="far fa-smile"></i></button>
+        {% if not online_mode %}
+        <button type="button" class="dom-sq-btn blue" id="domNewMatchBtn" title="{% if current_lang == 'ar' %}إعدادات المباراة{% elif current_lang == 'fr' %}Paramètres{% else %}Match Settings{% endif %}"><i class="fas fa-cog"></i></button>
+        {% endif %}
+        <button type="button" class="dom-sq-btn wood" id="domMuteBtn" title="{% if current_lang == 'ar' %}كتم/تشغيل الصوت{% elif current_lang == 'fr' %}Son{% else %}Mute{% endif %}"><i class="fas fa-volume-up"></i></button>
+    </div>
+
+    <!-- Top-Left (RTL End): Menu, Theme & Target Goal Pill -->
+    <div class="dom-top-corner start">
+        <a href="{% url 'games_lobby' %}" class="dom-sq-btn blue" title="{% if current_lang == 'ar' %}العودة للألعاب{% elif current_lang == 'fr' %}Retour au salon{% else %}Back to Lobby{% endif %}"><i class="fas fa-bars"></i></a>
+        <button type="button" class="dom-sq-btn blue" id="domThemeBtn" title="{% if current_lang == 'ar' %}تغيير لون الأحجار{% elif current_lang == 'fr' %}Style des dominos{% else %}Tile Theme{% endif %}"><i class="fas fa-palette"></i></button>
+        <div class="dom-goal-pill" id="domTurnBadge">{% if current_lang == 'ar' %}هدف اللعبة: 100 نقطة{% elif current_lang == 'fr' %}Objectif : 100 pts{% else %}Target: 100 pts{% endif %}</div>
+    </div>
+
+    <!-- Quick Emote Popover -->
+    <div class="dom-emote-pop" id="domEmotePop">
+        <button type="button" onclick="window.sendDominoTaunt?.('☕ 😂')">☕ {% if current_lang == 'ar' %}القهوة عليك{% elif current_lang == 'fr' %}Le café pour toi{% else %}Coffee's on you{% endif %}</button>
+        <button type="button" onclick="window.sendDominoTaunt?.('💥')">💥 {% if current_lang == 'ar' %}طرااااخ!{% elif current_lang == 'fr' %}Boum !{% else %}Boom!{% endif %}</button>
+        <button type="button" onclick="window.sendDominoTaunt?.('🔒')">🔒 {% if current_lang == 'ar' %}مقفولة{% elif current_lang == 'fr' %}Bloqué !{% else %}Blocked!{% endif %}</button>
+        <button type="button" onclick="window.sendDominoTaunt?.('👏')">👏 {% if current_lang == 'ar' %}برافو{% elif current_lang == 'fr' %}Bravo !{% else %}Bravo!{% endif %}</button>
+    </div>
+
+    <!-- Floating Toast -->
+    <div id="domToast" class="dom-toast" role="status" aria-live="polite"></div>
+
+    <!-- Bottom Center: Player's Ivory Dominoes -->
+    <div class="dom-hand-dock">
+        <div class="dom-hand-tray" id="domHandTray" aria-label="Hand"></div>
+    </div>
+
+    <!-- Bottom-Right (RTL Left): Bank Pill + Draw/Pass Button -->
+    <div class="dom-bank-corner">
+        <div class="dom-bank-pill">
+            <span>{% if current_lang == 'ar' %}البنك{% elif current_lang == 'fr' %}Pioche{% else %}Boneyard{% endif %}</span>
+            <strong id="domBoneyardCount">14</strong>
+            <span class="dom-mini-tile">🁢</span>
+        </div>
+        <button type="button" class="dom-draw-big" id="domDrawBtn" disabled>{% if current_lang == 'ar' %}سحب قطعة{% elif current_lang == 'fr' %}Piocher{% else %}Draw Tile{% endif %}</button>
+        <button type="button" class="dom-draw-big pass" id="domPassBtn" style="display:none;" disabled>{% if current_lang == 'ar' %}دقّة (Pass){% elif current_lang == 'fr' %}Passer{% else %}Pass{% endif %}</button>
+    </div>
+
+    <!-- Setup Match Overlay (Solo / Bot modes only) -->
+    <div id="domSetupOverlay" class="dom-modal-backdrop {% if not online_mode %}show{% endif %}" role="dialog" aria-modal="true" aria-label="Domino Setup">
+        <div class="dom-modal-card">
+            <div class="dom-modal-badge">☕ {% if current_lang == 'ar' %}دومينو المقهى الجزائري{% elif current_lang == 'fr' %}Dominos du Café{% else %}Café Dominoes{% endif %}</div>
+            <h2>{% if current_lang == 'ar' %}دومينو CoffeDZ{% elif current_lang == 'fr' %}Dominos CoffeDZ{% else %}CoffeDZ Dominoes{% endif %}</h2>
+            <p class="dom-modal-sub">{% if current_lang == 'ar' %}طاولة خشبية كلاسيكية، أحجار عاجية أصلية، وذكاء اصطناعي بـ 3 مستويات!{% elif current_lang == 'fr' %}Table en bois classique, dominos en ivoire et IA à 3 niveaux !{% else %}Classic wooden table, ivory tiles &amp; 3-level AI!{% endif %}</p>
+
+            <div class="dom-setup-group">
+                <label>{% if current_lang == 'ar' %}مستوى الذكاء الاصطناعي{% elif current_lang == 'fr' %}Niveau de l'IA{% else %}AI Difficulty{% endif %}</label>
+                <div class="dom-seg-row" id="domAiSeg">
+                    <button type="button" class="dom-seg" data-ai="easy">{% if current_lang == 'ar' %}سهل{% elif current_lang == 'fr' %}Facile{% else %}Easy{% endif %}</button>
+                    <button type="button" class="dom-seg active" data-ai="medium">{% if current_lang == 'ar' %}متوسط{% elif current_lang == 'fr' %}Moyen{% else %}Medium{% endif %}</button>
+                    <button type="button" class="dom-seg" data-ai="hard">{% if current_lang == 'ar' %}محترف{% elif current_lang == 'fr' %}Difficile{% else %}Hard{% endif %}</button>
+                </div>
+            </div>
+
+            <div class="dom-setup-group">
+                <label>{% if current_lang == 'ar' %}نظام النقاط{% elif current_lang == 'fr' %}Score cible{% else %}Target Score{% endif %}</label>
+                <div class="dom-seg-row" id="domTargetSeg">
+                    <button type="button" class="dom-seg active" data-target="100">{% if current_lang == 'ar' %}هدف اللعبة: 100 نقطة{% elif current_lang == 'fr' %}Objectif : 100 pts{% else %}Target: 100 pts{% endif %}</button>
+                    <button type="button" class="dom-seg" data-target="0">{% if current_lang == 'ar' %}جولة واحدة سريعة{% elif current_lang == 'fr' %}Manche rapide{% else %}Single Quick Round{% endif %}</button>
+                </div>
+            </div>
+
+            <div class="dom-mode-grid">
+                <button type="button" class="dom-mode-btn primary" data-mode="vs3bots">
+                    <i class="fas fa-users"></i>
+                    <strong>{% if current_lang == 'ar' %}طاولة رباعية (4 لاعبين){% elif current_lang == 'fr' %}Table à 4 joueurs{% else %}4-Player Table{% endif %}</strong>
+                    <small>{% if current_lang == 'ar' %}سامي · مازن · نور · أنت{% elif current_lang == 'fr' %}Sami · Mazen · Nour · Vous{% else %}Sami · Mazen · Nour · You{% endif %}</small>
+                </button>
+                <button type="button" class="dom-mode-btn" data-mode="vs1bot">
+                    <i class="fas fa-robot"></i>
+                    <strong>{% if current_lang == 'ar' %}1 ضد 1 (مع البنك 14 قطعة){% elif current_lang == 'fr' %}1 vs 1 (Pioche 14){% else %}1 vs 1 (14-Tile Boneyard){% endif %}</strong>
+                    <small>{% if current_lang == 'ar' %}سحب من البنك عند الحاجة{% elif current_lang == 'fr' %}Piocher si bloqué{% else %}Draw from boneyard{% endif %}</small>
+                </button>
+                <button type="button" class="dom-mode-btn" data-mode="local2">
+                    <i class="fas fa-user-friends"></i>
+                    <strong>{% if current_lang == 'ar' %}لاعبان على نفس الجهاز{% elif current_lang == 'fr' %}2 joueurs locaux{% else %}2 Players Local{% endif %}</strong>
+                    <small>{% if current_lang == 'ar' %}تحدّ صديقك وجهاً لوجه{% elif current_lang == 'fr' %}Défiez un ami côte à côte{% else %}Pass &amp; play{% endif %}</small>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Round / Match End Overlay -->
+    <div id="domRoundOverlay" class="dom-modal-backdrop" role="dialog" aria-modal="true" aria-label="Round Result">
+        <div class="dom-modal-card">
+            <div class="dom-modal-badge">🏆 {% if current_lang == 'ar' %}نهاية الجولة{% elif current_lang == 'fr' %}Fin de manche{% else %}Round Over{% endif %}</div>
+            <h2 id="domRoundTitle">{% if current_lang == 'ar' %}فاز اللاعب!{% elif current_lang == 'fr' %}Gagnant !{% else %}Winner!{% endif %}</h2>
+            <p id="domRoundDesc" class="dom-modal-sub"></p>
+            <div id="domRoundBreakdown" class="dom-round-breakdown"></div>
+            <div class="dom-round-btns">
+                <button type="button" class="dom-mode-btn primary" id="domNextRoundBtn">
+                    <i class="fas fa-forward"></i>
+                    <strong>{% if current_lang == 'ar' %}الجولة التالية{% elif current_lang == 'fr' %}Manche suivante{% else %}Next Round{% endif %}</strong>
+                </button>
+                {% if not online_mode %}
+                <button type="button" class="dom-mode-btn" id="domRestartBtn">
+                    <i class="fas fa-redo"></i>
+                    <strong>{% if current_lang == 'ar' %}مباراة جديدة{% elif current_lang == 'fr' %}Nouvelle partie{% else %}New Match{% endif %}</strong>
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.dom-shell {
+    position: relative;
+    width: 100%;
+    height: calc(100dvh - 64px);
+    overflow: hidden;
+    background: #5a2c10;
+    font-family: 'Cairo', 'Outfit', sans-serif;
+}
+.dom-canvas-host { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.dom-top-corner {
+    position: absolute;
+    top: 12px;
+    z-index: 22;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.dom-top-corner.end { right: 14px; }
+.dom-top-corner.start { left: 14px; direction: ltr; }
+
+.dom-sq-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 2.5px solid #1d140e;
+    color: #fff;
+    font-size: 1.15rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 4px 0 #1d140e, 0 6px 14px rgba(0, 0, 0, 0.35);
+    transition: transform 0.12s;
+}
+.dom-sq-btn:active { transform: translateY(2px); }
+.dom-sq-btn.blue { background: linear-gradient(180deg, #3b82f6, #1d4ed8); }
+.dom-sq-btn.yellow { background: linear-gradient(180deg, #fbbf24, #d97706); color: #1d140e; }
+.dom-sq-btn.wood { background: linear-gradient(180deg, #78350f, #451a03); }
+
+.dom-goal-pill {
+    background: rgba(45, 22, 9, 0.9);
+    border: 2px solid #1d140e;
+    color: #fef3c7;
+    padding: 6px 14px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+.dom-emote-pop {
+    position: absolute;
+    top: 64px;
+    right: 14px;
+    z-index: 25;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    background: rgba(36, 16, 5, 0.95);
+    border: 2.5px solid #fbbf24;
+    border-radius: 14px;
+    padding: 8px;
+}
+.dom-emote-pop.show { display: flex; }
+.dom-emote-pop button {
+    background: rgba(255, 255, 255, 0.08);
+    border: none;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.84rem;
+    text-align: start;
+}
+.dom-emote-pop button:hover { background: #d97706; }
+
+.dom-toast {
+    position: absolute;
+    top: 68px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    z-index: 25;
+    background: rgba(29, 20, 14, 0.92);
+    border: 2px solid #fbbf24;
+    color: #fef3c7;
+    padding: 7px 18px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+}
+.dom-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.dom-hand-dock {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 22;
+    max-width: calc(100vw - 320px);
+}
+.dom-hand-tray {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 6px;
+    overflow-x: auto;
+    max-width: 100%;
+}
+.dom-hand-tile {
+    width: 56px;
+    height: 108px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.45));
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s;
+}
+.dom-tile-svg { width: 100%; height: 100%; display: block; }
+.dom-hand-tile:disabled { opacity: 0.45; cursor: not-allowed; }
+.dom-hand-tile.playable:hover { transform: translateY(-10px) scale(1.06); }
+.dom-hand-tile.selected { transform: translateY(-14px) scale(1.08); filter: drop-shadow(0 0 12px #34d399); }
+
+.dom-bank-corner {
+    position: absolute;
+    bottom: 12px;
+    left: 16px;
+    z-index: 22;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+.dom-bank-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(36, 16, 5, 0.92);
+    border: 2px solid #1d140e;
+    border-radius: 12px;
+    padding: 5px 14px;
+    color: #fde68a;
+    font-weight: 800;
+    font-size: 0.88rem;
+}
+.dom-draw-big {
+    padding: 10px 26px;
+    border-radius: 14px;
+    border: 2.5px solid #1d140e;
+    background: linear-gradient(180deg, #4ade80, #16a34a);
+    color: #fff;
+    text-shadow: 0 1.5px 0 #14532d;
+    font-family: inherit;
+    font-weight: 900;
+    font-size: 1.05rem;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #14532d, 0 8px 16px rgba(0, 0, 0, 0.35);
+}
+.dom-draw-big.pass {
+    background: linear-gradient(180deg, #fb923c, #ea580c);
+    box-shadow: 0 4px 0 #7c2d12, 0 8px 16px rgba(0, 0, 0, 0.35);
+}
+.dom-draw-big:disabled { opacity: 0.52; cursor: not-allowed; }
+.dom-draw-big.pulse-hint { animation: domPulse 1.2s infinite; }
+@keyframes domPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.dom-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background: rgba(15, 7, 3, 0.78);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.dom-modal-backdrop.show { display: flex; }
+.dom-modal-card {
+    width: min(470px, 100%);
+    background: linear-gradient(155deg, #3b1e0d, #241106);
+    border: 3px solid #fbbf24;
+    border-radius: 24px;
+    padding: 24px 22px;
+    color: #fff;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+.dom-modal-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.18);
+    color: #fde047;
+    font-size: 0.8rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+.dom-modal-card h2 { margin: 4px 0 6px; font-size: 1.45rem; }
+.dom-modal-sub { color: #fde68a; opacity: 0.85; font-size: 0.88rem; margin: 0 0 16px; }
+.dom-setup-group { text-align: start; margin-bottom: 12px; }
+.dom-setup-group label { display: block; font-size: 0.8rem; color: #fde68a; font-weight: 700; margin-bottom: 6px; }
+.dom-seg-row { display: flex; gap: 8px; }
+.dom-seg {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 2px solid #1d140e;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fef3c7;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+.dom-seg.active { background: #fbbf24; color: #1d140e; }
+.dom-mode-grid, .dom-round-btns { display: grid; gap: 9px; margin-top: 14px; }
+.dom-mode-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    border: 2px solid #1d140e;
+    background: rgba(255, 255, 255, 0.09);
+    color: #fff;
+    cursor: pointer;
+    font-family: inherit;
+}
+.dom-mode-btn.primary { background: linear-gradient(180deg, #fbbf24, #d97706); color: #1d140e; }
+.dom-mode-btn small { opacity: 0.85; font-size: 0.76rem; }
+.dom-round-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 10px 0 14px;
+    text-align: start;
+}
+.dom-res-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.dom-res-row.winner {
+    background: rgba(21, 128, 61, 0.28);
+    border-color: #4ade80;
+}
+.dom-res-name { font-weight: 800; font-size: 0.9rem; color: #fff; }
+.dom-res-pts { font-size: 0.78rem; color: #fde047; font-weight: 700; }
+.dom-res-tiles { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.dom-mini-res-tile {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: #fef9ec;
+    color: #1d140e;
+    border: 1.5px solid #451a03;
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 900;
+    font-size: 0.76rem;
+}
+
+@media (max-width: 768px) {
+    .dom-shell { height: calc(100dvh - 118px); }
+    .dom-hand-dock { max-width: calc(100vw - 20px); bottom: 64px; }
+    .dom-hand-tile { width: 44px; height: 86px; }
+    .dom-bank-corner { bottom: 6px; left: 10px; flex-direction: row; }
+    .dom-draw-big { padding: 7px 14px; font-size: 0.88rem; }
+}
+@media (max-width: 480px) {
+    .dom-shell { height: calc(100dvh - 104px); }
+    .dom-top-hud { padding: 6px 8px; gap: 6px; flex-wrap: wrap; }
+    .dom-hand-dock { max-width: calc(100vw - 12px); bottom: 56px; gap: 4px; padding: 6px; }
+    .dom-hand-tile { width: 38px; height: 74px; }
+    .dom-bank-corner { bottom: 4px; left: 8px; gap: 6px; }
+    .dom-draw-big { padding: 6px 11px; font-size: 0.8rem; }
+}
+@media (max-height: 520px) {
+    .dom-shell { height: calc(100dvh - 64px); }
+    .dom-hand-tile { width: 38px; height: 72px; }
+    .dom-hand-dock { bottom: 48px; }
+}
+</style>
+
+{% if online_mode %}
+{{ initial_table_state|json_script:"domInitialTableState" }}
+<script>
+window.DOMINO_ROOM_CONFIG = {
+    roomId: {{ room.id }},
+    playerIndex: {{ your_player_index|default:0 }},
+    initialState: JSON.parse(document.getElementById('domInitialTableState').textContent || '{}'),
+    wsPath: "/ws/table/{{ room.id }}/",
+    actionUrl: "{% url 'api_table_action' room.id %}",
+    stateUrl: "{% url 'api_table_state' room.id %}",
+    csrfToken: "{{ csrf_token }}"
+};
+</script>
+{% endif %}
+
+<script>window.GAME_INTRO_TYPE = 'domino';</script>
+<script src="{% static 'games/game_intro_video.js' %}?v=1"></script>
+<script type="module" src="{% static 'games/domino2d_scene.js' %}?v=9"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    let selectedAi = 'medium';
+    let selectedTarget = 100;
+
+    document.querySelectorAll('#domAiSeg .dom-seg').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            selectedAi = btn.dataset.ai;
+            document.querySelectorAll('#domAiSeg .dom-seg').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+    });
+
+    document.querySelectorAll('#domTargetSeg .dom-seg').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            selectedTarget = Number(btn.dataset.target);
+            document.querySelectorAll('#domTargetSeg .dom-seg').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+    });
+
+    document.querySelectorAll('[data-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            window.startDomino3DMatch?.({
+                mode: btn.dataset.mode,
+                aiLevel: selectedAi,
+                targetScore: selectedTarget,
+            });
+        });
+    });
+
+    document.getElementById('domNewMatchBtn')?.addEventListener('click', () => {
+        document.getElementById('domSetupOverlay')?.classList.add('show');
+    });
+    document.getElementById('domRestartBtn')?.addEventListener('click', () => {
+        document.getElementById('domRoundOverlay')?.classList.remove('show');
+        document.getElementById('domSetupOverlay')?.classList.add('show');
+    });
+    document.getElementById('domNextRoundBtn')?.addEventListener('click', () => {
+        window.nextDomino3DRound?.();
+    });
+    document.getElementById('domMuteBtn')?.addEventListener('click', (e) => {
+        const muted = window.toggleDomino3DMute?.();
+        e.currentTarget.innerHTML = muted ? '<i class="fas fa-volume-mute"></i>' : '<i class="fas fa-volume-up"></i>';
+    });
+    document.getElementById('domThemeBtn')?.addEventListener('click', () => {
+        window.toggleDomino3DTheme?.();
+    });
+    document.getElementById('domEmoteToggle')?.addEventListener('click', () => {
+        document.getElementById('domEmotePop')?.classList.toggle('show');
+    });
+    document.querySelectorAll('#domEmotePop button').forEach((b) => {
+        b.addEventListener('click', () => document.getElementById('domEmotePop')?.classList.remove('show'));
+    });
+});
+</script>
+{% endblock %}

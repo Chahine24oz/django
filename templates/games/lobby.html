@@ -1,0 +1,1152 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{{ room.name }} - Ludo Game{% endblock %}
+
+{% block content %}
+<div class="ludo-game-container">
+    <!-- Game Header -->
+    <div class="game-header">
+        <div class="room-info">
+            <h2>{{ room.name }}</h2>
+            <span class="room-status {{ room.status }}">{{ room.get_status_display }}</span>
+        </div>
+        <div class="game-controls">
+            <button class="btn-icon" onclick="toggleSound()">
+                <i class="fas fa-volume-up" id="sound-icon"></i>
+            </button>
+            <button class="btn-icon" onclick="showSettings()">
+                <i class="fas fa-cog"></i>
+            </button>
+            <a href="{% url 'games_lobby' %}" class="btn-exit">
+                <i class="fas fa-times"></i> {% trans "Exit" %}
+            </a>
+        </div>
+    </div>
+
+    <div class="game-layout">
+        <!-- Players Panel -->
+        <div class="players-panel">
+            <h3>{% trans "Players" %}</h3>
+            <div class="players-list">
+                {% for player in players %}
+                <div class="player-card color-{{ player.color }}" 
+                     data-player-id="{{ player.id }}"
+                     data-is-turn="{{ player.is_turn }}">
+                    <div class="player-avatar">
+                        {% if player.user.profile.avatar %}
+                            <img src="{{ player.user.profile.avatar.url }}" alt="{{ player.user.username }}">
+                        {% else %}
+                            <i class="fas fa-user"></i>
+                        {% endif %}
+                        <div class="color-indicator color-{{ player.color }}"></div>
+                    </div>
+                    <div class="player-info">
+                        <h4>{{ player.user.username }}</h4>
+                        <div class="player-stats">
+                            <span class="pieces-home">
+                                <i class="fas fa-home"></i> {{ player.pieces_home }}/4
+                            </span>
+                        </div>
+                    </div>
+                    <div class="turn-indicator" style="display: {% if player.is_turn %}flex{% else %}none{% endif %}">
+                        <div class="pulse-ring"></div>
+                        <i class="fas fa-hand-pointer"></i>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Chat Box -->
+            <div class="chat-box">
+                <div class="chat-messages" id="chat-messages"></div>
+                <div class="chat-input">
+                    <input type="text" id="chat-text" placeholder="{% trans 'Type a message...' %}" 
+                           onkeypress="if(event.key==='Enter') sendMessage()">
+                    <button onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ludo Board -->
+        <div class="board-container">
+            <div class="ludo-board" id="ludo-board">
+                <!-- Red Home Area -->
+                <div class="home-area red-home">
+                    <div class="home-title">{% trans "Red" %}</div>
+                    <div class="home-spots">
+                        <div class="home-spot" data-position="red-0"></div>
+                        <div class="home-spot" data-position="red-1"></div>
+                        <div class="home-spot" data-position="red-2"></div>
+                        <div class="home-spot" data-position="red-3"></div>
+                    </div>
+                </div>
+
+                <!-- Green Home Area -->
+                <div class="home-area green-home">
+                    <div class="home-title">{% trans "Green" %}</div>
+                    <div class="home-spots">
+                        <div class="home-spot" data-position="green-0"></div>
+                        <div class="home-spot" data-position="green-1"></div>
+                        <div class="home-spot" data-position="green-2"></div>
+                        <div class="home-spot" data-position="green-3"></div>
+                    </div>
+                </div>
+
+                <!-- Yellow Home Area -->
+                <div class="home-area yellow-home">
+                    <div class="home-title">{% trans "Yellow" %}</div>
+                    <div class="home-spots">
+                        <div class="home-spot" data-position="yellow-0"></div>
+                        <div class="home-spot" data-position="yellow-1"></div>
+                        <div class="home-spot" data-position="yellow-2"></div>
+                        <div class="home-spot" data-position="yellow-3"></div>
+                    </div>
+                </div>
+
+                <!-- Blue Home Area -->
+                <div class="home-area blue-home">
+                    <div class="home-title">{% trans "Blue" %}</div>
+                    <div class="home-spots">
+                        <div class="home-spot" data-position="blue-0"></div>
+                        <div class="home-spot" data-position="blue-1"></div>
+                        <div class="home-spot" data-position="blue-2"></div>
+                        <div class="home-spot" data-position="blue-3"></div>
+                    </div>
+                </div>
+
+                <!-- Center Victory Area -->
+                <div class="center-area">
+                    <div class="victory-triangle red-triangle"></div>
+                    <div class="victory-triangle green-triangle"></div>
+                    <div class="victory-triangle yellow-triangle"></div>
+                    <div class="victory-triangle blue-triangle"></div>
+                    <div class="center-star">
+                        <i class="fas fa-star"></i>
+                    </div>
+                </div>
+
+                <!-- Game Path (52 cells) -->
+                <div class="game-path">
+                    <!-- سيتم إنشاؤها ديناميكياً بـ JavaScript -->
+                </div>
+            </div>
+
+            <!-- Dice Container -->
+            <div class="dice-container">
+                <div class="dice-display" id="dice-display">
+                    <div class="dice" id="dice">
+                        <div class="dice-face">?</div>
+                    </div>
+                </div>
+                <button class="roll-btn" id="roll-btn" onclick="rollDice()" disabled>
+                    <i class="fas fa-dice"></i> {% trans "Roll Dice" %}
+                </button>
+                <div class="dice-result" id="dice-result"></div>
+            </div>
+        </div>
+
+        <!-- Game Info Panel -->
+        <div class="info-panel">
+            <div class="timer-box">
+                <i class="fas fa-clock"></i>
+                <span id="turn-timer">30</span>s
+            </div>
+
+            <div class="game-log">
+                <h4>{% trans "Game Log" %}</h4>
+                <div class="log-messages" id="game-log"></div>
+            </div>
+
+            <div class="quick-emojis">
+                <button onclick="sendEmoji('👍')">👍</button>
+                <button onclick="sendEmoji('😄')">😄</button>
+                <button onclick="sendEmoji('😮')">😮</button>
+                <button onclick="sendEmoji('🎉')">🎉</button>
+                <button onclick="sendEmoji('😢')">😢</button>
+                <button onclick="sendEmoji('🔥')">🔥</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Winner Modal -->
+<div class="modal" id="winner-modal">
+    <div class="modal-content winner-content">
+        <div class="confetti"></div>
+        <i class="fas fa-trophy winner-trophy"></i>
+        <h2>{% trans "Game Over!" %}</h2>
+        <div class="winner-info" id="winner-info"></div>
+        <div class="modal-actions">
+            <button class="btn-primary" onclick="playAgain()">
+                <i class="fas fa-redo"></i> {% trans "Play Again" %}
+            </button>
+            <a href="{% url 'games_lobby' %}" class="btn-secondary">
+                {% trans "Back to Lobby" %}
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --red-player: #e74c3c;
+        --green-player: #2ecc71;
+        --yellow-player: #f39c12;
+        --blue-player: #3498db;
+        --board-bg: #fff8dc;
+        --cell-border: #8b7355;
+    }
+
+    .ludo-game-container {
+        min-height: 100vh;
+        padding: 1rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    /* Game Header */
+    .game-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--card-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        padding: 1rem 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .room-info h2 {
+        color: var(--text);
+        margin: 0;
+    }
+
+    .room-status {
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        margin-left: 1rem;
+    }
+
+    .room-status.playing {
+        background: rgba(46, 204, 113, 0.2);
+        color: #2ecc71;
+    }
+
+    .game-controls {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 1px solid var(--glass-border);
+        background: var(--glass-bg);
+        color: var(--text);
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-icon:hover {
+        background: var(--primary);
+        color: white;
+        transform: scale(1.1);
+    }
+
+    .btn-exit {
+        padding: 0.6rem 1.2rem;
+        background: rgba(231, 76, 60, 0.2);
+        color: #e74c3c;
+        border-radius: 25px;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: 1px solid rgba(231, 76, 60, 0.3);
+        transition: all 0.2s;
+    }
+
+    .btn-exit:hover {
+        background: #e74c3c;
+        color: white;
+    }
+
+    /* Game Layout */
+    .game-layout {
+        display: grid;
+        grid-template-columns: 280px 1fr 280px;
+        gap: 1rem;
+        max-width: 1600px;
+        margin: 0 auto;
+    }
+
+    /* Players Panel */
+    .players-panel {
+        background: var(--card-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        padding: 1rem;
+    }
+
+    .players-panel h3 {
+        color: var(--text);
+        margin-bottom: 1rem;
+        text-align: center;
+    }
+
+    .player-card {
+        background: var(--glass-bg);
+        border: 2px solid transparent;
+        border-radius: 12px;
+        padding: 0.8rem;
+        margin-bottom: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        position: relative;
+        transition: all 0.3s;
+    }
+
+    .player-card[data-is-turn="true"] {
+        border-color: var(--primary);
+        box-shadow: 0 0 20px rgba(var(--primary-rgb), 0.5);
+    }
+
+    .player-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: var(--glass-bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .player-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .color-indicator {
+        position: absolute;
+        bottom: -2px;
+        right: -2px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 2px solid var(--card-bg);
+    }
+
+    .color-indicator.color-red { background: var(--red-player); }
+    .color-indicator.color-green { background: var(--green-player); }
+    .color-indicator.color-yellow { background: var(--yellow-player); }
+    .color-indicator.color-blue { background: var(--blue-player); }
+
+    .player-info {
+        flex: 1;
+    }
+
+    .player-info h4 {
+        color: var(--text);
+        margin: 0 0 0.3rem 0;
+        font-size: 0.95rem;
+    }
+
+    .player-stats {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+    }
+
+    .turn-indicator {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        position: relative;
+    }
+
+    .pulse-ring {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border: 2px solid var(--primary);
+        border-radius: 50%;
+        animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); opacity: 1; }
+        100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    /* Chat Box */
+    .chat-box {
+        margin-top: 1rem;
+        border-top: 1px solid var(--glass-border);
+        padding-top: 1rem;
+    }
+
+    .chat-messages {
+        height: 150px;
+        overflow-y: auto;
+        margin-bottom: 0.5rem;
+        padding: 0.5rem;
+        background: var(--glass-bg);
+        border-radius: 8px;
+    }
+
+    .chat-input {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .chat-input input {
+        flex: 1;
+        padding: 0.6rem;
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        background: var(--glass-bg);
+        color: var(--text);
+    }
+
+    .chat-input button {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: none;
+        background: var(--primary);
+        color: white;
+        cursor: pointer;
+    }
+
+    /* Ludo Board */
+    .board-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .ludo-board {
+        width: 600px;
+        height: 600px;
+        background: var(--board-bg);
+        border: 8px solid #8b4513;
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(15, 1fr);
+        grid-template-rows: repeat(15, 1fr);
+        gap: 0;
+    }
+
+    /* Home Areas */
+    .home-area {
+        grid-column: span 6;
+        grid-row: span 6;
+        padding: 10px;
+        border-radius: 8px;
+        position: relative;
+    }
+
+    .red-home {
+        grid-column: 1 / 7;
+        grid-row: 1 / 7;
+        background: linear-gradient(135deg, rgba(231, 76, 60, 0.8), rgba(192, 57, 43, 0.8));
+    }
+
+    .green-home {
+        grid-column: 10 / 16;
+        grid-row: 1 / 7;
+        background: linear-gradient(135deg, rgba(46, 204, 113, 0.8), rgba(39, 174, 96, 0.8));
+    }
+
+    .yellow-home {
+        grid-column: 1 / 7;
+        grid-row: 10 / 16;
+        background: linear-gradient(135deg, rgba(243, 156, 18, 0.8), rgba(211, 84, 0, 0.8));
+    }
+
+    .blue-home {
+        grid-column: 10 / 16;
+        grid-row: 10 / 16;
+        background: linear-gradient(135deg, rgba(52, 152, 219, 0.8), rgba(41, 128, 185, 0.8));
+    }
+
+    .home-title {
+        text-align: center;
+        color: white;
+        font-weight: bold;
+        margin-bottom: 5px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .home-spots {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+        gap: 10px;
+        height: calc(100% - 30px);
+    }
+
+    .home-spot {
+        background: rgba(255, 255, 255, 0.4);
+        border: 3px solid rgba(255, 255, 255, 0.8);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+    }
+
+    .home-spot:hover {
+        background: rgba(255, 255, 255, 0.6);
+        transform: scale(1.1);
+    }
+
+    /* Center Area */
+    .center-area {
+        grid-column: 7 / 10;
+        grid-row: 7 / 10;
+        background: white;
+        position: relative;
+        border-radius: 50%;
+        overflow: hidden;
+    }
+
+    .victory-triangle {
+        position: absolute;
+        width: 0;
+        height: 0;
+        border-style: solid;
+    }
+
+    .red-triangle {
+        border-width: 0 60px 60px 60px;
+        border-color: transparent transparent var(--red-player) transparent;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .green-triangle {
+        border-width: 60px 0 60px 60px;
+        border-color: transparent transparent transparent var(--green-player);
+        top: 50%;
+        right: 0;
+        transform: translateY(-50%);
+    }
+
+    .yellow-triangle {
+        border-width: 60px 60px 0 60px;
+        border-color: var(--yellow-player) transparent transparent transparent;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .blue-triangle {
+        border-width: 60px 60px 60px 0;
+        border-color: transparent var(--blue-player) transparent transparent;
+        top: 50%;
+        left: 0;
+        transform: translateY(-50%);
+    }
+
+    .center-star {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 2rem;
+        color: #f39c12;
+        animation: rotate 3s linear infinite;
+    }
+
+    @keyframes rotate {
+        from { transform: translate(-50%, -50%) rotate(0deg); }
+        to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* Game Piece */
+    .game-piece {
+        width: 80%;
+        height: 80%;
+        border-radius: 50%;
+        border: 3px solid white;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        cursor: pointer;
+        transition: all 0.3s;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .game-piece:hover {
+        transform: translate(-50%, -50%) scale(1.2);
+    }
+
+    .game-piece.red { background: var(--red-player); }
+    .game-piece.green { background: var(--green-player); }
+    .game-piece.yellow { background: var(--yellow-player); }
+    .game-piece.blue { background: var(--blue-player); }
+
+    .game-piece.selectable {
+        animation: bounce 0.5s infinite;
+        box-shadow: 0 0 20px currentColor;
+    }
+
+    @keyframes bounce {
+        0%, 100% { transform: translate(-50%, -50%) scale(1); }
+        50% { transform: translate(-50%, -60%) scale(1.1); }
+    }
+
+    /* Dice Container */
+    .dice-container {
+        background: var(--card-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .dice {
+        width: 80px;
+        height: 80px;
+        background: white;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        font-weight: bold;
+        color: #e74c3c;
+        box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        transition: all 0.3s;
+    }
+
+    .dice.rolling {
+        animation: roll 0.5s ease-in-out;
+    }
+
+    @keyframes roll {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .roll-btn {
+        padding: 0.8rem 2rem;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        border: none;
+        border-radius: 25px;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 4px 15px rgba(var(--primary-rgb), 0.4);
+    }
+
+    .roll-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(var(--primary-rgb), 0.6);
+    }
+
+    .roll-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* Info Panel */
+    .info-panel {
+        background: var(--card-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        padding: 1rem;
+    }
+
+    .timer-box {
+        background: var(--glass-bg);
+        border-radius: 12px;
+        padding: 1rem;
+        text-align: center;
+        font-size: 1.5rem;
+        color: var(--primary);
+        margin-bottom: 1rem;
+    }
+
+    .game-log {
+        margin-bottom: 1rem;
+    }
+
+    .game-log h4 {
+        color: var(--text);
+        margin-bottom: 0.5rem;
+    }
+
+    .log-messages {
+        height: 200px;
+        overflow-y: auto;
+        background: var(--glass-bg);
+        border-radius: 8px;
+        padding: 0.5rem;
+        font-size: 0.85rem;
+    }
+
+    .log-message {
+        padding: 0.3rem;
+        margin-bottom: 0.3rem;
+        border-left: 3px solid var(--primary);
+        padding-left: 0.5rem;
+        color: var(--text-muted);
+    }
+
+    .quick-emojis {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.5rem;
+    }
+
+    .quick-emojis button {
+        padding: 0.8rem;
+        font-size: 1.5rem;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .quick-emojis button:hover {
+        transform: scale(1.2);
+        background: var(--primary);
+    }
+
+    /* Winner Modal */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.8);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal.active {
+        display: flex;
+    }
+
+    .winner-content {
+        background: var(--card-bg);
+        border-radius: 24px;
+        padding: 3rem;
+        text-align: center;
+        position: relative;
+        animation: zoomIn 0.5s;
+    }
+
+    @keyframes zoomIn {
+        from { transform: scale(0); }
+        to { transform: scale(1); }
+    }
+
+    .winner-trophy {
+        font-size: 5rem;
+        color: #f39c12;
+        margin-bottom: 1rem;
+        animation: bounce 1s infinite;
+    }
+
+    .confetti {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: 
+            radial-gradient(circle, #f39c12 10%, transparent 10%),
+            radial-gradient(circle, #e74c3c 10%, transparent 10%),
+            radial-gradient(circle, #3498db 10%, transparent 10%);
+        background-size: 50px 50px;
+        background-position: 0 0, 25px 25px, 50px 0;
+        animation: confetti-fall 3s linear infinite;
+    }
+
+    @keyframes confetti-fall {
+        from { transform: translateY(-100%); }
+        to { transform: translateY(100%); }
+    }
+
+    /* Responsive */
+    @media (max-width: 1400px) {
+        .game-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .ludo-board {
+            width: 500px;
+            height: 500px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .ludo-board {
+            width: 90vw;
+            height: 90vw;
+            max-width: 450px;
+            max-height: 450px;
+        }
+
+        .game-layout {
+            gap: 0.5rem;
+        }
+    }
+</style>
+
+<script>
+    // Game State
+    let gameState = {
+        room_id: {{ room.id }},
+        current_player: null,
+        dice_value: null,
+        can_roll: false,
+        pieces: {},
+        sound_enabled: true
+    };
+
+    // WebSocket Connection
+    const gameSocket = new WebSocket(
+        'ws://' + window.location.host + '/ws/game/{{ room.id }}/'
+    );
+
+    gameSocket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+        handleGameUpdate(data);
+    };
+
+    // Initialize Board
+    function initializeBoard() {
+        createGamePath();
+        loadGamePieces();
+    }
+
+    // Create Game Path (52 cells)
+    function createGamePath() {
+        const board = document.getElementById('ludo-board');
+        const pathCells = [];
+
+        // Define path coordinates (simplified)
+        const path = [
+            // Red starting area
+            {row: 6, col: 1}, {row: 6, col: 2}, {row: 6, col: 3}, {row: 6, col: 4}, {row: 6, col: 5},
+            // Going up
+            {row: 5, col: 6}, {row: 4, col: 6}, {row: 3, col: 6}, {row: 2, col: 6}, {row: 1, col: 6},
+            // Top corner
+            {row: 0, col: 7}, {row: 0, col: 8},
+            // Going down (green)
+            {row: 1, col: 8}, {row: 2, col: 8}, {row: 3, col: 8}, {row: 4, col: 8}, {row: 5, col: 8},
+            // Continue path...
+            // Total 52 cells
+        ];
+
+        path.forEach((pos, index) => {
+            const cell = document.createElement('div');
+            cell.className = 'path-cell';
+            cell.style.gridColumn = pos.col + 1;
+            cell.style.gridRow = pos.row + 1;
+            cell.dataset.position = index;
+            
+            // Safe spots
+            if ([0, 8, 13, 21, 26, 34, 39, 47].includes(index)) {
+                cell.classList.add('safe-spot');
+            }
+            
+            board.appendChild(cell);
+        });
+    }
+
+    // Load Game Pieces
+    function loadGamePieces() {
+        {% for player in players %}
+        for(let i = 0; i < 4; i++) {
+            const piece = document.createElement('div');
+            piece.className = 'game-piece {{ player.color }}';
+            piece.dataset.player = '{{ player.id }}';
+            piece.dataset.piece = i;
+            piece.onclick = () => selectPiece('{{ player.id }}', i);
+            
+            const homeSpot = document.querySelector(
+                `.home-spot[data-position="{{ player.color }}-${i}"]`
+            );
+            if(homeSpot) {
+                homeSpot.appendChild(piece);
+            }
+        }
+        {% endfor %}
+    }
+
+    // Roll Dice
+    function rollDice() {
+        if(!gameState.can_roll) return;
+        
+        const dice = document.getElementById('dice');
+        dice.classList.add('rolling');
+        
+        gameSocket.send(JSON.stringify({
+            'action': 'roll_dice'
+        }));
+        
+        setTimeout(() => {
+            dice.classList.remove('rolling');
+        }, 500);
+    }
+
+    // Select Piece
+    function selectPiece(playerId, pieceIndex) {
+        if(!canMovePiece(playerId, pieceIndex)) return;
+        
+        gameSocket.send(JSON.stringify({
+            'action': 'move_piece',
+            'player_id': playerId,
+            'piece_index': pieceIndex
+        }));
+    }
+
+    // Handle Game Updates
+    function handleGameUpdate(data) {
+        switch(data.type) {
+            case 'game_state':
+                updateGameState(data.state);
+                break;
+            case 'dice_rolled':
+                showDiceResult(data.value);
+                break;
+            case 'piece_moved':
+                animatePieceMove(data);
+                break;
+            case 'turn_changed':
+                updateTurn(data.player);
+                break;
+            case 'game_won':
+                showWinner(data.winner);
+                break;
+            case 'chat_message':
+                addChatMessage(data);
+                break;
+        }
+    }
+
+    // Update Game State
+    function updateGameState(state) {
+        gameState = {...gameState, ...state};
+        
+        // Update UI
+        document.getElementById('roll-btn').disabled = !state.can_roll;
+        updateSelectablePieces();
+    }
+
+    // Show Dice Result
+    function showDiceResult(value) {
+        const dice = document.querySelector('.dice-face');
+        dice.textContent = value;
+        
+        const result = document.getElementById('dice-result');
+        result.textContent = value === 6 ? '🎉 Six! Roll again!' : '';
+        
+        if(gameState.sound_enabled) {
+            playSound('dice');
+        }
+    }
+
+    // Animate Piece Move
+    function animatePieceMove(data) {
+        const piece = document.querySelector(
+            `.game-piece[data-player="${data.player}"][data-piece="${data.piece}"]`
+        );
+        
+        if(!piece) return;
+        
+        const targetCell = document.querySelector(
+            `.path-cell[data-position="${data.to_position}"]`
+        );
+        
+        if(targetCell) {
+            piece.style.transition = 'all 0.5s ease-in-out';
+            targetCell.appendChild(piece);
+            
+            if(gameState.sound_enabled) {
+                playSound('move');
+            }
+        }
+        
+        addGameLog(data.message);
+    }
+
+    // Update Turn
+    function updateTurn(playerId) {
+        document.querySelectorAll('.player-card').forEach(card => {
+            card.dataset.isTurn = card.dataset.playerId === playerId;
+            const indicator = card.querySelector('.turn-indicator');
+            indicator.style.display = card.dataset.playerId === playerId ? 'flex' : 'none';
+        });
+        
+        startTurnTimer();
+    }
+
+    // Turn Timer
+    let timerInterval;
+    function startTurnTimer() {
+        let time = 30;
+        const timerEl = document.getElementById('turn-timer');
+        
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            time--;
+            timerEl.textContent = time;
+            
+            if(time <= 0) {
+                clearInterval(timerInterval);
+            }
+        }, 1000);
+    }
+
+    // Show Winner
+    function showWinner(winner) {
+        const modal = document.getElementById('winner-modal');
+        const info = document.getElementById('winner-info');
+        
+        info.innerHTML = `
+            <h3 style="color: var(--primary); font-size: 2rem;">
+                ${winner.username} Wins!
+            </h3>
+            <p style="color: var(--text-muted); margin-top: 1rem;">
+                Completed in ${winner.time}
+            </p>
+        `;
+        
+        modal.classList.add('active');
+        
+        if(gameState.sound_enabled) {
+            playSound('victory');
+        }
+    }
+
+    // Chat Functions
+    function sendMessage() {
+        const input = document.getElementById('chat-text');
+        const message = input.value.trim();
+        
+        if(!message) return;
+        
+        gameSocket.send(JSON.stringify({
+            'action': 'chat',
+            'message': message
+        }));
+        
+        input.value = '';
+    }
+
+    function addChatMessage(data) {
+        const container = document.getElementById('chat-messages');
+        const msg = document.createElement('div');
+        msg.className = 'chat-msg';
+        msg.innerHTML = `
+            <strong>${data.username}:</strong> ${data.message}
+        `;
+        container.appendChild(msg);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function sendEmoji(emoji) {
+        gameSocket.send(JSON.stringify({
+            'action': 'emoji',
+            'emoji': emoji
+        }));
+    }
+
+    // Game Log
+    function addGameLog(message) {
+        const log = document.getElementById('game-log');
+        const entry = document.createElement('div');
+        entry.className = 'log-message';
+        entry.textContent = message;
+        log.appendChild(entry);
+        log.scrollTop = log.scrollHeight;
+    }
+
+    // Sound Functions
+    function toggleSound() {
+        gameState.sound_enabled = !gameState.sound_enabled;
+        const icon = document.getElementById('sound-icon');
+        icon.className = gameState.sound_enabled ? 'fas fa-volume-up' : 'fas fa-volume-mute';
+    }
+
+    function playSound(type) {
+        // Add sound effects
+        const audio = new Audio(`/static/sounds/${type}.mp3`);
+        audio.play().catch(e => console.log('Sound play failed'));
+    }
+
+    // Utility Functions
+    function canMovePiece(playerId, pieceIndex) {
+        // Check if piece can move with current dice value
+        return gameState.can_roll === false && 
+               gameState.current_player === playerId;
+    }
+
+    function updateSelectablePieces() {
+        document.querySelectorAll('.game-piece').forEach(piece => {
+            piece.classList.remove('selectable');
+        });
+        
+        if(gameState.selectable_pieces) {
+            gameState.selectable_pieces.forEach(p => {
+                const piece = document.querySelector(
+                    `.game-piece[data-player="${p.player}"][data-piece="${p.index}"]`
+                );
+                if(piece) piece.classList.add('selectable');
+            });
+        }
+    }
+
+    function copyLink() {
+        const url = window.location.href;
+        navigator.clipboard.writeText(url);
+        alert('Link copied to clipboard!');
+    }
+
+    function playAgain() {
+        window.location.href = "{% url 'games_lobby' %}";
+    }
+
+    function showSettings() {
+        // Show settings modal
+        alert('Settings coming soon!');
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeBoard();
+        addGameLog('Game started! Roll the dice to begin.');
+    });
+</script>
+{% endblock %}

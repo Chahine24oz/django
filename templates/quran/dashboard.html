@@ -1,0 +1,202 @@
+{% extends 'quran/base_quran.html' %}
+
+{% block quran_content %}
+{% if show_reminder %}
+<div class="rq-reminder" role="status">
+    <div>
+        <strong style="color:var(--rq-gold-dark);"><i class="fas fa-bell"></i> تذكير لطيف لوردك اليومي:</strong>
+        <span>
+            {% if due_revision_count > 0 %}
+                لديك <strong>{{ due_revision_count }}</strong> آية جاهزة للمراجعة اليوم،
+            {% endif %}
+            وهدفك اليومي <strong>{{ daily_goal }}</strong> آيات (أنجزت منها {{ today_memorized }} اليوم).
+        </span>
+    </div>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        {% if due_revision_count > 0 %}
+        <a href="{% url 'quran:revision' %}" class="rq-btn rq-btn-gold rq-btn-sm">ابدأ المراجعة</a>
+        {% endif %}
+        {% if continue_surah %}
+        <a href="{% url 'quran:memorize_surah' continue_surah.number %}" class="rq-btn rq-btn-primary rq-btn-sm">تابع الحفظ</a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<section class="rq-hero-grid">
+    <!-- Welcome + Daily Memorization Goal Ring -->
+    <div class="rq-hero-card">
+        <div class="rq-hero-text">
+            <h2>
+                {% if user.is_authenticated %}
+                    أهلاً بك، {{ user.username }}، في رِفْقَةُ القُرْآن
+                {% else %}
+                    مرحباً بك في رِفْقَةُ القُرْآن
+                {% endif %}
+            </h2>
+            <p>
+                {% if user.is_authenticated and profile and profile.last_surah %}
+                    آخر موضع وقفت عنده: <strong>سورة {{ profile.last_surah.name_ar }}</strong> (الآية {{ profile.last_verse_number }}).
+                    اجعل لك دقائق هادئة اليوم لتثبيت حفظك وزيادة قربك من كلام الله.
+                {% else %}
+                    ابدأ رحلتك الهادئة في حفظ جزء عمّ برواية حفص عن عاصم، خطوةً بخطوة وبأسلوب تفاعلي مريح للقلب والعين.
+                {% endif %}
+            </p>
+            <div class="rq-hero-actions">
+                {% if continue_surah %}
+                <a href="{% url 'quran:memorize_surah' continue_surah.number %}" class="rq-btn rq-btn-gold">
+                    <i class="fas fa-feather-alt"></i> متابعة الحفظ
+                </a>
+                {% endif %}
+                {% if user.is_authenticated %}
+                <a href="{% url 'quran:revision' %}" class="rq-btn rq-btn-outline" style="color:#fbf6ea;border-color:rgba(231,203,133,0.5);">
+                    <i class="fas fa-sync-alt"></i> متابعة المراجعة {% if due_revision_count > 0 %}({{ due_revision_count }}){% endif %}
+                </a>
+                {% else %}
+                <a href="{% url 'login' %}?next={% url 'quran:dashboard' %}" class="rq-btn rq-btn-outline" style="color:#fbf6ea;border-color:rgba(231,203,133,0.5);">
+                    <i class="fas fa-sign-in-alt"></i> سجّل دخولك لحفظ تقدمك
+                </a>
+                {% endif %}
+                <a href="{% url 'quran:mushaf' %}" class="rq-btn rq-btn-outline" style="color:#fbf6ea;border-color:rgba(231,203,133,0.35);">
+                    <i class="fas fa-book-open"></i> فتح المصحف
+                </a>
+            </div>
+        </div>
+
+        <div class="rq-ring-wrap" title="التقدم في هدف الحفظ اليومي">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="rq-ring-bg" cx="60" cy="60" r="50"></circle>
+                <circle class="rq-ring-fill" cx="60" cy="60" r="50"
+                        stroke-dasharray="314.16"
+                        data-percent="{{ daily_percent }}"
+                        stroke-dashoffset="314.16"></circle>
+            </svg>
+            <div class="rq-ring-label">
+                <strong>{{ today_memorized }}/{{ daily_goal }}</strong>
+                <span>هدف اليوم</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Quranic Reflection (Verified DB Verse) -->
+    <div class="rq-reflection-card">
+        <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+                <span style="font-weight:700;font-size:0.92rem;color:var(--rq-gold-dark);">
+                    <i class="fas fa-moon"></i> وقفة تدبّر اليوم
+                </span>
+                {% if reflection.verse %}
+                <a href="{% url 'quran:mushaf_surah' reflection.verse.surah.number %}" style="font-size:0.8rem;color:var(--rq-emerald);text-decoration:none;font-weight:600;">
+                    سورة {{ reflection.verse.surah.name_ar }} • آية {{ reflection.verse.number }}
+                </a>
+                {% endif %}
+            </div>
+            {% if reflection.verse %}
+            <div class="rq-reflection-verse quran-text">{{ reflection.verse.text_uthmani }}</div>
+            {% endif %}
+        </div>
+        <p class="rq-reflection-note">{{ reflection.note }}</p>
+    </div>
+</section>
+
+<!-- Key Progress Indicators -->
+<section class="rq-stats-grid" aria-label="ملخص التقدم">
+    <div class="rq-stat-card">
+        <div class="rq-stat-icon"><i class="fas fa-check-double"></i></div>
+        <div style="flex:1;">
+            <div class="rq-stat-val">{{ memorized_count }} <small style="font-size:0.8rem;font-weight:400;color:var(--rq-ink-muted);">/ {{ total_verses }}</small></div>
+            <div class="rq-stat-lbl">آية محفوظة في جزء عمّ</div>
+            <div class="rq-bar"><div class="rq-bar-fill" style="width:{{ overall_percent }}%;"></div></div>
+        </div>
+    </div>
+
+    <div class="rq-stat-card">
+        <div class="rq-stat-icon"><i class="fas fa-book"></i></div>
+        <div style="flex:1;">
+            <div class="rq-stat-val">{{ completed_surahs_count }} <small style="font-size:0.8rem;font-weight:400;color:var(--rq-ink-muted);">/ 37</small></div>
+            <div class="rq-stat-lbl">سورة مكتملة الحفظ</div>
+        </div>
+    </div>
+
+    <div class="rq-stat-card">
+        <div class="rq-stat-icon"><i class="fas fa-sync-alt"></i></div>
+        <div style="flex:1;">
+            <div class="rq-stat-val">{{ due_revision_count }}</div>
+            <div class="rq-stat-lbl">آيات مستحقة للمراجعة</div>
+        </div>
+    </div>
+
+    <div class="rq-stat-card">
+        <div class="rq-stat-icon"><i class="fas fa-bookmark"></i></div>
+        <div style="flex:1;">
+            <div class="rq-stat-val" style="font-size:1.1rem;">
+                {% if profile and profile.last_surah %}سورة {{ profile.last_surah.name_ar }}{% else %}سورة النبأ{% endif %}
+            </div>
+            <div class="rq-stat-lbl">
+                آخر موضع قراءة {% if profile %}• آية {{ profile.last_verse_number }}{% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Juz Amma 37-Surah Explorer -->
+<section class="rq-card">
+    <div class="rq-section-head">
+        <div>
+            <h3 class="rq-card-title" style="margin-bottom:0.2rem;">
+                <i class="fas fa-compass"></i> مستكشف سور جزء عمّ (37 سورة)
+            </h3>
+            <div style="font-size:0.85rem;color:var(--rq-ink-muted);">اختر سورة للقراءة في المصحف الرقمي أو للبدء في جلسة الحفظ التفاعلي.</div>
+        </div>
+        <input type="search" id="rqSurahSearch" class="rq-search-input" placeholder="ابحث باسم السورة أو رقمها..." aria-label="بحث في السور">
+    </div>
+
+    <div class="rq-surah-grid" id="rqSurahGrid">
+        {% for item in surah_cards %}
+        <article class="rq-surah-card {% if item.completed %}completed{% endif %}"
+                 data-search="{{ item.surah.name_ar }} {{ item.surah.name_en|lower }} {{ item.surah.number }}">
+            <div class="rq-surah-head">
+                <div style="display:flex;align-items:center;gap:0.65rem;">
+                    <span class="rq-surah-num">{{ item.surah.number }}</span>
+                    <div>
+                        <div class="rq-surah-name">
+                            سورة {{ item.surah.name_ar }}
+                            {% if item.surah.number in audio_surah_numbers %}
+                            <span class="rq-audio-badge" title="تلاوة صوتية متوفرة"><i class="fas fa-headphones-alt"></i></span>
+                            {% endif %}
+                        </div>
+                        <div class="rq-surah-meta">
+                            {{ item.surah.get_revelation_place_display }} • {{ item.surah.verses_count }} آية • ص {{ item.surah.start_page }}
+                        </div>
+                    </div>
+                </div>
+                {% if item.completed %}
+                <span style="color:#0f7653;font-size:1.05rem;" title="سورة مكتملة"><i class="fas fa-check-circle"></i></span>
+                {% else %}
+                <span style="font-size:0.82rem;font-weight:700;color:var(--rq-gold-dark);">{{ item.percent }}%</span>
+                {% endif %}
+            </div>
+
+            <div>
+                <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--rq-ink-muted);">
+                    <span>محفوظ: {{ item.memorized }} / {{ item.surah.verses_count }}</span>
+                    {% if item.needs_revision > 0 %}
+                    <span style="color:#c26d18;">مراجعة: {{ item.needs_revision }}</span>
+                    {% endif %}
+                </div>
+                <div class="rq-bar"><div class="rq-bar-fill" style="width:{{ item.percent }}%;"></div></div>
+            </div>
+
+            <div class="rq-surah-actions">
+                <a href="{% url 'quran:mushaf_surah' item.surah.number %}" class="rq-btn rq-btn-outline rq-btn-sm">
+                    <i class="fas fa-book-open"></i> المصحف
+                </a>
+                <a href="{% url 'quran:memorize_surah' item.surah.number %}" class="rq-btn rq-btn-primary rq-btn-sm">
+                    <i class="fas fa-feather-alt"></i> حفظ
+                </a>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

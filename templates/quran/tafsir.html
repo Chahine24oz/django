@@ -1,0 +1,145 @@
+{% extends 'quran/base_quran.html' %}
+
+{% block quran_content %}
+<!-- Top Surah Picker & Tafsir Filter Bar -->
+<div class="rq-mushaf-toolbar">
+    <div class="rq-toolbar-group">
+        <label for="rqTafsirSurahSelect" style="font-weight:700;font-size:0.9rem;">السورة:</label>
+        <select id="rqTafsirSurahSelect" class="rq-select">
+            {% for s in surahs %}
+            <option value="{{ s.number }}" {% if current_surah and s.number == current_surah.number %}selected{% endif %}>
+                {{ s.number }}. سورة {{ s.name_ar }}{% if s.number in surahs_with_tafsir %} ★{% endif %}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    {% if current_surah %}
+    <div class="rq-toolbar-group">
+        <a href="{% url 'quran:mushaf_surah' current_surah.number %}" class="rq-btn rq-btn-outline rq-btn-sm">
+            <i class="fas fa-book-open"></i> المصحف
+        </a>
+        <a href="{% url 'quran:memorize_surah' current_surah.number %}" class="rq-btn rq-btn-primary rq-btn-sm">
+            <i class="fas fa-feather-alt"></i> الحفظ التفاعلي
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Optional Audio Player (appears automatically when MP3s exist for this Surah) -->
+{% include 'quran/_audio_player.html' %}
+
+<!-- Surah Overview & Scholarly Information Card -->
+{% if surah_info %}
+<section class="rq-surah-info-card">
+    <div class="rq-surah-info-head">
+        <div>
+            <h2><i class="fas fa-mosque"></i> بطاقة تعريفية: سورة {{ current_surah.name_ar }}</h2>
+            <p class="rq-surah-info-sub">{{ surah_info.summary_ar }}</p>
+        </div>
+        <div class="rq-surah-info-pills">
+            <span><strong>النوع:</strong> {{ current_surah.get_revelation_place_display }}</span>
+            <span><strong>ترتيب المصحف:</strong> {{ current_surah.number }}</span>
+            {% if surah_info.revelation_order %}<span><strong>ترتيب النزول:</strong> {{ surah_info.revelation_order }}</span>{% endif %}
+            <span><strong>الآيات:</strong> {{ current_surah.verses_count }}</span>
+            {% if surah_info.words_count %}<span><strong>الكلمات:</strong> {{ surah_info.words_count }}</span>{% endif %}
+            {% if surah_info.letters_count %}<span><strong>الحروف:</strong> {{ surah_info.letters_count }}</span>{% endif %}
+        </div>
+    </div>
+
+    <div class="rq-info-grid">
+        {% if surah_info.virtues_ar %}
+        <div class="rq-info-box">
+            <h4><i class="fas fa-star"></i> فضل السورة</h4>
+            <p>{{ surah_info.virtues_ar }}</p>
+        </div>
+        {% endif %}
+        {% if surah_info.revelation_context_ar %}
+        <div class="rq-info-box">
+            <h4><i class="fas fa-book-reader"></i> مناسبتها ومكانتها</h4>
+            <p>{{ surah_info.revelation_context_ar }}</p>
+        </div>
+        {% endif %}
+        {% if surah_info.themes_ar %}
+        <div class="rq-info-box">
+            <h4><i class="fas fa-compass"></i> مقاصد السورة ومحاورها</h4>
+            <p style="white-space:pre-line;">{{ surah_info.themes_ar }}</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+{% if has_any_tafsir %}
+<!-- Tafsir Source Switcher -->
+<div class="rq-tafsir-switcher" id="rqTafsirSwitcher" role="tablist" aria-label="اختر كتاب التفسير">
+    <button type="button" class="rq-mode-btn active" data-tafsir-filter="all">
+        <i class="fas fa-layer-group"></i> عرض التفاسير الثلاثة معاً
+    </button>
+    <button type="button" class="rq-mode-btn" data-tafsir-filter="muyassar">
+        <i class="fas fa-book"></i> التفسير الميسّر
+    </button>
+    <button type="button" class="rq-mode-btn" data-tafsir-filter="saadi">
+        <i class="fas fa-feather-alt"></i> تفسير السعدي
+    </button>
+    <button type="button" class="rq-mode-btn" data-tafsir-filter="ibn_kathir">
+        <i class="fas fa-scroll"></i> تفسير ابن كثير
+    </button>
+</div>
+
+<!-- Verse-by-Verse Study Cards (Authentic Text + Vocabulary + 3 Tafsirs) -->
+<div class="rq-study-list">
+    {% for row in study_rows %}
+    <article class="rq-verse-card rq-study-card" data-verse-num="{{ row.verse.number }}">
+        <div class="rq-status-row" style="margin-bottom:0.5rem;">
+            <strong style="color:var(--rq-emerald);">سورة {{ current_surah.name_ar }} — الآية {{ row.verse.number }}</strong>
+            {% if has_audio %}
+            <button type="button" class="rq-btn rq-btn-gold rq-btn-sm rq-tafsir-play-btn" data-play-verse="{{ row.verse.number }}">
+                <i class="fas fa-play"></i> استماع للآية
+            </button>
+            {% endif %}
+        </div>
+
+        <div class="rq-verse-stage quran-text">{{ row.verse.text_uthmani }}</div>
+
+        {% if row.vocabulary %}
+        <div class="rq-vocab-block">
+            <div class="rq-vocab-title"><i class="fas fa-language"></i> شرح المفردات الصعبة:</div>
+            <div class="rq-vocab-grid">
+                {% for voc in row.vocabulary %}
+                <div class="rq-vocab-item">
+                    <span class="rq-vocab-word">{{ voc.word_ar }}:</span>
+                    <span class="rq-vocab-meaning">{{ voc.meaning_ar }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="rq-tafsirs-grid">
+            {% for t in row.tafsirs %}
+            <div class="rq-tafsir-box" data-tafsir-slug="{{ t.source_slug }}">
+                <div class="rq-tafsir-head">
+                    <strong>{{ t.source_name_ar }}</strong>
+                    {% if t.author_ar %}<small>{{ t.author_ar }}</small>{% endif %}
+                </div>
+                <p class="rq-tafsir-text">{{ t.text_ar }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="rq-card" style="text-align:center;padding:2rem 1rem;">
+    <div style="font-size:2rem;color:var(--rq-gold);margin-bottom:0.5rem;"><i class="fas fa-scroll"></i></div>
+    <h3 style="margin:0 0 0.45rem;">تفسير سورة {{ current_surah.name_ar }} قيد التجهيز</h3>
+    <p style="color:var(--rq-ink-muted);max-width:480px;margin:0 auto 1.1rem;line-height:1.7;">
+        بدأنا العمل بتجهيز التفسير الثلاثي ومعلومات السورة وشرح المفردات لـ <strong>سورة الناس</strong>، ويمكنك الانتقال إليها الآن لتجربة الميزة كاملة.
+    </p>
+    <a href="{% url 'quran:tafsir_surah' 114 %}" class="rq-btn rq-btn-primary">
+        <i class="fas fa-book-open"></i> افتح تفسير سورة الناس (3 تفاسير + المفردات)
+    </a>
+</div>
+{% endif %}
+{% endblock %}

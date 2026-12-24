@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if current_lang == 'ar' %}نادي الذكاء والألغاز · Brain Club{% elif current_lang == 'fr' %}Club Cerveau & Énigmes{% else %}Brain Club{% endif %} - CoffeDZ{% endblock %}
+{% block main_class %}full-bleed-main{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'games/brain_club.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="bc-shell" id="bcApp" data-lang="{{ current_lang|default:'ar' }}" dir="{% if current_lang == 'ar' %}rtl{% else %}ltr{% endif %}">
+
+    <!-- Scenic Hero Header -->
+    <header class="bc-hero" style="background-image: linear-gradient(120deg, rgba(6, 10, 22, 0.88), rgba(15, 23, 42, 0.65)), url('{% static 'games/brain_art/library_bg.jpg' %}');">
+        <div class="bc-hero-left">
+            <a href="{% url 'home' %}" class="bc-icon-btn" title="{% if current_lang == 'ar' %}الرئيسية{% else %}Home{% endif %}">
+                <i class="fas fa-arrow-{% if current_lang == 'ar' %}right{% else %}left{% endif %}"></i>
+            </a>
+            <div>
+                <div class="bc-eyebrow">COFFEDZ · BRAIN CLUB</div>
+                <h1>🧠 {% if current_lang == 'ar' %}نادي الذكاء والألغاز التفاعلية{% elif current_lang == 'fr' %}Club Cerveau &amp; Énigmes{% else %}CoffeDZ Brain Club{% endif %}</h1>
+                <p>{% if current_lang == 'ar' %}قسم مستقل لألعاب الذكاء البصري، أشعة المرايا، والكلمات المتقاطعة برسومات حية 60fps{% elif current_lang == 'fr' %}Section dédiée : optique laser, mots croisés sur île et défis illustrés à 60fps{% else %}Standalone interactive arena: 60fps Laser Optics, Crossword Island &amp; Illustrated Word Weaver{% endif %}</p>
+            </div>
+        </div>
+
+        <div class="bc-hero-stats">
+            <div class="bc-pill rank"><i class="fas fa-crown"></i> <span id="bcRankLabel"></span></div>
+            <div class="bc-pill xp"><i class="fas fa-star"></i> <b id="bcXPVal">0</b> XP</div>
+            <div class="bc-pill streak"><i class="fas fa-fire"></i> <b id="bcStreakVal">0</b></div>
+            <select id="bcLangSelect" class="bc-lang-select" aria-label="Language">
+                <option value="ar" {% if current_lang == 'ar' %}selected{% endif %}>🇩🇿 العربية</option>
+                <option value="fr" {% if current_lang == 'fr' %}selected{% endif %}>🇫🇷 Français</option>
+                <option value="en" {% if current_lang != 'ar' and current_lang != 'fr' %}selected{% endif %}>🇬🇧 English</option>
+            </select>
+            <button type="button" id="bcSoundBtn" class="bc-icon-btn active" title="Sound">
+                <i class="fas fa-volume-high"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 3 Visual Game Selector Cards -->
+    <nav class="bc-game-cards" aria-label="Brain Games">
+        <button type="button" class="bc-card active" data-game="laser" style="background-image: linear-gradient(160deg, rgba(6,10,22,0.52), rgba(6,10,22,0.92)), url('{% static 'games/brain_art/lab_bg.jpg' %}');">
+            <span class="bc-card-badge cyan">60FPS OPTICS</span>
+            <strong>🔮 {% if current_lang == 'ar' %}مختبر الليزر والمنطق{% elif current_lang == 'fr' %}Labo Laser &amp; Logique{% else %}Laser Prism Lab{% endif %}</strong>
+            <small>{% if current_lang == 'ar' %}دوّر المرايا لتمرير الشعاع عبر الجواهر{% elif current_lang == 'fr' %}Pivotez les miroirs pour guider le laser{% else %}Rotate crystal mirrors to guide the laser{% endif %}</small>
+        </button>
+
+        <button type="button" class="bc-card" data-game="crossword" style="background-image: linear-gradient(160deg, rgba(6,10,22,0.48), rgba(6,10,22,0.92)), url('{% static 'games/brain_art/oasis_bg.jpg' %}');">
+            <span class="bc-card-badge gold">CANVAS ISLAND</span>
+            <strong>🧭 {% if current_lang == 'ar' %}جزيرة الكلمات المتقاطعة{% elif current_lang == 'fr' %}Île des Mots Croisés{% else %}Crossword Island{% endif %}</strong>
+            <small>{% if current_lang == 'ar' %}اسحب على البوصلة الذهبية لبناء الكلمات{% elif current_lang == 'fr' %}Reliez les lettres sur la boussole dorée{% else %}Swipe the golden compass to solve words{% endif %}</small>
+        </button>
+
+        <button type="button" class="bc-card" data-game="word" style="background-image: linear-gradient(160deg, rgba(6,10,22,0.5), rgba(6,10,22,0.92)), url('{% static 'games/brain_art/library_bg.jpg' %}');">
+            <span class="bc-card-badge green">ILLUSTRATED</span>
+            <strong>🦉 {% if current_lang == 'ar' %}مكتبة الكلمة السرية{% elif current_lang == 'fr' %}Mot Mystère Illustré{% else %}Word Weaver{% endif %}</strong>
+            <small>{% if current_lang == 'ar' %}خمّن الكلمة من اللوحة المصوّرة واللغز{% elif current_lang == 'fr' %}Devinez le mot grâce à l’illustration{% else %}Deduce the word from the illustrated clue{% endif %}</small>
+        </button>
+    </nav>
+
+    <!-- Main Interactive Stage -->
+    <main class="bc-stage">
+        <div id="bcToast" class="bc-toast" aria-live="polite"></div>
+
+        <!-- 1. LASER PRISM OPTICS (60fps Canvas) -->
+        <section class="bc-panel active" id="bc-panel-laser">
+            <div class="bc-panel-bar">
+                <div>
+                    <h2 id="lsTitle"></h2>
+                    <span class="bc-howto" id="lsHowTo"></span>
+                </div>
+                <div class="bc-bar-actions">
+                    <span class="bc-lvl-pill" id="lsLevelPill">1 / 5</span>
+                    <button type="button" class="bc-btn ghost" id="lsResetBtn"><i class="fas fa-rotate-left"></i></button>
+                    <button type="button" class="bc-btn gold" id="lsNextBtn"><i class="fas fa-forward"></i> <span data-i18n="nextLevel"></span></button>
+                </div>
+            </div>
+            <div class="bc-canvas-wrap" style="background-image:url('{% static 'games/brain_art/lab_bg.jpg' %}');">
+                <canvas id="laserCanvas"></canvas>
+            </div>
+        </section>
+
+        <!-- 2. CROSSWORD ISLAND (60fps Canvas) -->
+        <section class="bc-panel" id="bc-panel-crossword">
+            <div class="bc-panel-bar">
+                <div>
+                    <h2 id="cwTitle"></h2>
+                    <span class="bc-howto" id="cwHowTo"></span>
+                </div>
+                <div class="bc-bar-actions">
+                    <span class="bc-lvl-pill" id="cwLevelPill">1 / 3</span>
+                    <button type="button" class="bc-btn ghost" id="cwShuffleBtn"><i class="fas fa-shuffle"></i></button>
+                    <button type="button" class="bc-btn ghost" id="cwHintBtn"><i class="fas fa-lightbulb"></i> <span data-i18n="hint"></span></button>
+                    <button type="button" class="bc-btn gold" id="cwNextBtn"><i class="fas fa-forward"></i> <span data-i18n="nextLevel"></span></button>
+                </div>
+            </div>
+            <div class="bc-canvas-wrap" style="background-image:url('{% static 'games/brain_art/oasis_bg.jpg' %}');">
+                <canvas id="crosswordCanvas"></canvas>
+            </div>
+        </section>
+
+        <!-- 3. ILLUSTRATED WORD WEAVER -->
+        <section class="bc-panel" id="bc-panel-word">
+            <div class="bc-panel-bar">
+                <div>
+                    <h2 id="wwTitle"></h2>
+                    <span class="bc-howto" id="wwHowTo"></span>
+                </div>
+                <div class="bc-bar-actions">
+                    <button type="button" class="bc-btn ghost" id="wwHintBtn"><i class="fas fa-lightbulb"></i> <span data-i18n="hint"></span></button>
+                    <button type="button" class="bc-btn gold" id="wwNewBtn"><i class="fas fa-rotate"></i> <span data-i18n="newWord"></span></button>
+                </div>
+            </div>
+            <div class="ww-stage" style="background-image:linear-gradient(160deg, rgba(15,23,42,0.88), rgba(6,10,22,0.94)), url('{% static 'games/brain_art/library_bg.jpg' %}');">
+                <div class="ww-clue-box">
+                    <div class="ww-art" id="wwArt"></div>
+                    <div class="ww-clue-copy">
+                        <span class="ww-cat" id="wwCat"></span>
+                        <p id="wwClue"></p>
+                    </div>
+                </div>
+                <div class="ww-board" id="wwBoard"></div>
+                <div class="ww-kb" id="wwKb"></div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="{% static 'games/brain_club.js' %}?v=1"></script>
+{% endblock %}

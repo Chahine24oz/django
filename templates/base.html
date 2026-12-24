@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+{% load i18n %}
+{% load static %}
+<html lang="{{ current_lang }}" dir="{% if current_lang == 'ar' %}rtl{% else %}ltr{% endif %}" data-theme="{% if theme == 'light' %}light{% else %}dark{% endif %}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CoffeDZ{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Cairo:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Cairo:wght@400;600;700&display=swap">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    </noscript>
+
+    {% if theme == 'dark' or theme == 'auto' %}
+    <style>
+        :root {
+            --primary: #00A896;
+            --primary-dark: #007C6C;
+            --primary-light: #05D5C8;
+            --secondary: #F7A962;
+            --accent: #FFE5B4;
+            --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --text: #ffffff;
+            --text-light: rgba(255, 255, 255, 0.7);
+            --text-muted: rgba(255, 255, 255, 0.5);
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --input-bg: rgba(255, 255, 255, 0.08);
+            --white: #ffffff;
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            --success: #10B981;
+            --error: #EF4444;
+            --warning: #F59E0B;
+        }
+    </style>
+    {% else %}
+    <style>
+        :root {
+            --primary: #007C6C;
+            --primary-dark: #005F56;
+            --primary-light: #00A896;
+            --secondary: #E67E22;
+            --accent: #FDEBD0;
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --text: #2c3e50;
+            --text-light: #5d6d7e;
+            --text-muted: #95a5a6;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --input-bg: rgba(255, 255, 255, 0.9);
+            --white: #ffffff;
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+            --success: #27ae60;
+            --error: #e74c3c;
+            --warning: #f39c12;
+        }
+    </style>
+    {% endif %}
+    <link rel="stylesheet" href="{% static 'posts/base_core.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'posts/site_shell.css' %}">
+    <link rel="stylesheet" href="{% static 'posts/post_engage.css' %}">
+    <link rel="stylesheet" href="{% static 'quran/global_audio.css' %}?v=1">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+
+    <nav class="cdz-nav">
+        <div class="cdz-nav-inner">
+            <!-- Start: Brand + Search -->
+            <div class="cdz-nav-start">
+                <a href="{% url 'home' %}" class="cdz-brand">
+                    <span class="cdz-brand-mark"><i class="fas fa-mug-hot"></i></span>
+                    <span class="cdz-brand-text">CoffeDZ</span>
+                </a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'chat_page' %}" class="cdz-search-pill">
+                    <i class="fas fa-search"></i>
+                    <span>{% if current_lang == 'ar' %}ابحث عن أصدقاء ومحادثات...{% elif current_lang == 'fr' %}Rechercher sur CoffeDZ...{% else %}Search CoffeDZ...{% endif %}</span>
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- Center: Primary Navigation Tabs -->
+            <div class="cdz-nav-center" role="navigation" aria-label="Main">
+                <a href="{% url 'home' %}" class="cdz-tab {% if request.resolver_match.url_name == 'home' %}active{% endif %}" title="{% if current_lang == 'ar' %}الرئيسية{% elif current_lang == 'fr' %}Accueil{% else %}Home{% endif %}">
+                    <i class="fas fa-home"></i>
+                    <span class="cdz-tab-label">{% if current_lang == 'ar' %}الرئيسية{% elif current_lang == 'fr' %}Accueil{% else %}Home{% endif %}</span>
+                </a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'friends' %}" class="cdz-tab {% if request.resolver_match.url_name == 'friends' %}active{% endif %}" title="{% trans 'Friends' %}">
+                    <i class="fas fa-user-friends"></i>
+                    <span class="cdz-tab-label">{% if current_lang == 'ar' %}الأصدقاء{% elif current_lang == 'fr' %}Amis{% else %}Friends{% endif %}</span>
+                </a>
+                {% endif %}
+                <a href="{% url 'games_lobby' %}" class="cdz-tab {% if 'game' in request.path %}active{% endif %}" title="{% trans 'Games' %}">
+                    <i class="fas fa-gamepad"></i>
+                    <span class="cdz-tab-label">{% if current_lang == 'ar' %}الألعاب{% elif current_lang == 'fr' %}Jeux{% else %}Games{% endif %}</span>
+                </a>
+                <a href="{% url 'brain_club' %}" class="cdz-tab {% if '/brain' in request.path %}active{% endif %}" title="{% if current_lang == 'ar' %}نادي الذكاء والألغاز{% elif current_lang == 'fr' %}Club Cerveau{% else %}Brain Club{% endif %}">
+                    <i class="fas fa-brain"></i>
+                    <span class="cdz-tab-label">{% if current_lang == 'ar' %}نادي الذكاء{% elif current_lang == 'fr' %}Énigmes{% else %}Brain Club{% endif %}</span>
+                </a>
+                <a href="{% url 'library_page' %}" class="cdz-tab {% if 'library' in request.path %}active{% endif %}" title="{% if current_lang == 'ar' %}المكتبة{% elif current_lang == 'fr' %}Bibliothèque{% else %}Library{% endif %}">
+                    <i class="fas fa-book-open"></i>
+                    <span class="cdz-tab-label">{% if current_lang == 'ar' %}المكتبة{% elif current_lang == 'fr' %}Bibliothèque{% else %}Library{% endif %}</span>
+                </a>
+                <a href="{% url 'quran:dashboard' %}" class="cdz-tab {% if '/quran' in request.path %}active{% endif %}" title="رِفْقَةُ القُرْآن">
+                    <i class="fas fa-book-quran"></i>
+                    <span class="cdz-tab-label">{% if current_lang == 'ar' %}رفقة القرآن{% elif current_lang == 'fr' %}Coran{% else %}Quran{% endif %}</span>
+                </a>
+                {% if user.is_authenticated %}
+                <span class="nav-icon-wrap">
+                    <a href="{% url 'chat_page' %}" class="cdz-tab {% if 'chat' in request.path %}active{% endif %}" title="{% if current_lang == 'ar' %}المحادثات{% elif current_lang == 'fr' %}Messages{% else %}Messages{% endif %}">
+                        <i class="fas fa-comment-dots"></i>
+                        <span class="cdz-tab-label">{% if current_lang == 'ar' %}المحادثات{% elif current_lang == 'fr' %}Messages{% else %}Chat{% endif %}</span>
+                    </a>
+                    <span class="nav-badge" id="navChatBadge">0</span>
+                </span>
+                {% endif %}
+            </div>
+
+            <!-- End: Actions, Notifications, Profile & Settings Popover -->
+            <div class="cdz-nav-end">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'create_post' %}" class="cdz-icon-circle create-accent" title="{% trans 'Create Post' %}">
+                        <i class="fas fa-plus"></i>
+                    </a>
+                    <span class="nav-icon-wrap" id="notifWrapper">
+                        <button type="button" class="cdz-icon-circle" id="notifBellBtn" title="{% if current_lang == 'ar' %}الإشعارات{% elif current_lang == 'fr' %}Notifications{% else %}Notifications{% endif %}">
+                            <i class="fas fa-bell"></i>
+                        </button>
+                        <span class="nav-badge" id="navNotifBadge">0</span>
+                        <div class="notif-dropdown" id="notifDropdown">
+                            <div class="notif-dd-head">
+                                <strong><i class="fas fa-bell"></i> {% if current_lang == 'ar' %}الإشعارات{% elif current_lang == 'fr' %}Notifications{% else %}Notifications{% endif %}</strong>
+                                <button type="button" class="notif-mark-all" id="notifMarkAllBtn">
+                                    {% if current_lang == 'ar' %}تحديد الكل كمقروء{% elif current_lang == 'fr' %}Tout marquer lu{% else %}Mark all read{% endif %}
+                                </button>
+                            </div>
+                            <div class="notif-dd-list" id="notifDropdownList">
+                                <div class="notif-dd-empty">{% if current_lang == 'ar' %}لا توجد إشعارات بعد{% else %}No notifications yet{% endif %}</div>
+                            </div>
+                            <a href="{% url 'notifications_page' %}" class="notif-dd-foot">
+                                {% if current_lang == 'ar' %}عرض كل الإشعارات{% elif current_lang == 'fr' %}Voir toutes les notifications{% else %}View all notifications{% endif %}
+                            </a>
+                        </div>
+                    </span>
+                    <a href="{% url 'profile' %}" class="cdz-profile-pill" title="{{ user.username }}">
+                        {% if user.profile.picture and user.profile.picture.name != 'default_avatar.png' %}
+                            <img src="{{ user.profile.picture.url }}" alt="{{ user.username }}">
+                        {% else %}
+                            <span class="cdz-avatar-init">{{ user.username.0|upper }}</span>
+                        {% endif %}
+                        <span>{{ user.username|truncatechars:12 }}</span>
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="nav-btn"><i class="fas fa-sign-in-alt"></i> {% trans "Login" %}</a>
+                    <a href="{% url 'register' %}" class="nav-btn active"><i class="fas fa-user-plus"></i> {% trans "Register" %}</a>
+                {% endif %}
+
+                <!-- Compact Settings Popover (Language, Theme, Logout) -->
+                <div class="cdz-menu-wrap" id="cdzMenuWrap">
+                    <button type="button" class="cdz-icon-circle" id="cdzMenuBtn" title="{% if current_lang == 'ar' %}الإعدادات{% elif current_lang == 'fr' %}Paramètres{% else %}Settings{% endif %}">
+                        <i class="fas fa-sliders-h"></i>
+                    </button>
+                    <div class="cdz-menu-popover" id="cdzMenuPopover">
+                        <div class="cdz-menu-section">
+                            <span class="cdz-menu-label"><i class="fas fa-globe"></i> {% if current_lang == 'ar' %}اللغة{% elif current_lang == 'fr' %}Langue{% else %}Language{% endif %}</span>
+                            <div class="cdz-seg-row">
+                                <a href="{% url 'set_language' %}?lang=ar&next={{ request.get_full_path|urlencode }}" class="cdz-seg-btn {% if current_lang == 'ar' %}active{% endif %}">العربية</a>
+                                <a href="{% url 'set_language' %}?lang=fr&next={{ request.get_full_path|urlencode }}" class="cdz-seg-btn {% if current_lang == 'fr' %}active{% endif %}">FR</a>
+                                <a href="{% url 'set_language' %}?lang=en&next={{ request.get_full_path|urlencode }}" class="cdz-seg-btn {% if current_lang == 'en' %}active{% endif %}">EN</a>
+                            </div>
+                        </div>
+                        <div class="cdz-menu-section">
+                            <span class="cdz-menu-label"><i class="fas fa-palette"></i> {% if current_lang == 'ar' %}المظهر{% elif current_lang == 'fr' %}Thème{% else %}Theme{% endif %}</span>
+                            <div class="cdz-seg-row">
+                                <a href="{% url 'set_theme' %}?theme=light" class="cdz-seg-btn {% if theme == 'light' %}active{% endif %}"><i class="fas fa-sun"></i> {% if current_lang == 'ar' %}فاتح{% else %}Light{% endif %}</a>
+                                <a href="{% url 'set_theme' %}?theme=dark" class="cdz-seg-btn {% if theme != 'light' %}active{% endif %}"><i class="fas fa-moon"></i> {% if current_lang == 'ar' %}داكن{% else %}Dark{% endif %}</a>
+                            </div>
+                        </div>
+                        {% if user.is_authenticated %}
+                        <div class="cdz-menu-section">
+                            <a href="{% url 'quran:dashboard' %}" class="cdz-menu-link"><i class="fas fa-book-quran"></i> رِفْقَةُ القُرْآن</a>
+                            <a href="{% url 'brain_club' %}" class="cdz-menu-link"><i class="fas fa-brain"></i> {% if current_lang == 'ar' %}نادي الذكاء والألغاز{% elif current_lang == 'fr' %}Club Cerveau{% else %}Brain Club{% endif %}</a>
+                            <a href="{% url 'library_page' %}" class="cdz-menu-link"><i class="fas fa-book-open"></i> {% if current_lang == 'ar' %}المكتبة{% elif current_lang == 'fr' %}Bibliothèque{% else %}Library{% endif %}</a>
+                            <a href="{% url 'profile' %}" class="cdz-menu-link"><i class="fas fa-user-circle"></i> {% if current_lang == 'ar' %}الملف الشخصي{% elif current_lang == 'fr' %}Profil{% else %}Profile{% endif %}</a>
+                            <a href="{% url 'notifications_page' %}" class="cdz-menu-link"><i class="fas fa-bell"></i> {% if current_lang == 'ar' %}الإشعارات{% elif current_lang == 'fr' %}Notifications{% else %}Notifications{% endif %}</a>
+                            <form method="post" action="{% url 'logout' %}" style="margin:0;">
+                                {% csrf_token %}
+                                <button type="submit" class="cdz-menu-link danger" style="width:100%;border:0;background:transparent;cursor:pointer;font-family:inherit;text-align:start;">
+                                    <i class="fas fa-sign-out-alt"></i> {% if current_lang == 'ar' %}تسجيل الخروج{% elif current_lang == 'fr' %}Déconnexion{% else %}Log out{% endif %}
+                                </button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile App-Style Bottom Navigation Bar -->
+    <div class="cdz-mobile-nav" role="navigation" aria-label="Mobile navigation">
+        <a href="{% url 'home' %}" class="cdz-mnav-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+            <i class="fas fa-home"></i>
+            <span>{% if current_lang == 'ar' %}الرئيسية{% elif current_lang == 'fr' %}Accueil{% else %}Home{% endif %}</span>
+        </a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'friends' %}" class="cdz-mnav-item {% if request.resolver_match.url_name == 'friends' %}active{% endif %}">
+            <i class="fas fa-user-friends"></i>
+            <span>{% if current_lang == 'ar' %}الأصدقاء{% elif current_lang == 'fr' %}Amis{% else %}Friends{% endif %}</span>
+        </a>
+        <a href="{% url 'create_post' %}" class="cdz-mnav-item" aria-label="Create Post">
+            <span class="cdz-mnav-create"><i class="fas fa-plus"></i></span>
+        </a>
+        {% else %}
+        <a href="{% url 'login' %}" class="cdz-mnav-item">
+            <i class="fas fa-sign-in-alt"></i>
+            <span>{% trans "Login" %}</span>
+        </a>
+        <a href="{% url 'register' %}" class="cdz-mnav-item">
+            <span class="cdz-mnav-create"><i class="fas fa-user-plus"></i></span>
+        </a>
+        {% endif %}
+        <a href="{% url 'games_lobby' %}" class="cdz-mnav-item {% if 'game' in request.path %}active{% endif %}">
+            <i class="fas fa-gamepad"></i>
+            <span>{% if current_lang == 'ar' %}الألعاب{% elif current_lang == 'fr' %}Jeux{% else %}Games{% endif %}</span>
+        </a>
+        <a href="{% url 'quran:dashboard' %}" class="cdz-mnav-item {% if '/quran' in request.path %}active{% endif %}">
+            <i class="fas fa-book-quran"></i>
+            <span>{% if current_lang == 'ar' %}القرآن{% else %}Quran{% endif %}</span>
+        </a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'chat_page' %}" class="cdz-mnav-item {% if 'chat' in request.path %}active{% endif %}">
+            <i class="fas fa-comment-dots"></i>
+            <span>{% if current_lang == 'ar' %}المحادثات{% elif current_lang == 'fr' %}Messages{% else %}Chat{% endif %}</span>
+        </a>
+        {% else %}
+        <a href="{% url 'home' %}" class="cdz-mnav-item">
+            <i class="fas fa-compass"></i>
+            <span>CoffeDZ</span>
+        </a>
+        {% endif %}
+    </div>
+
+    <main class="{% block main_class %}{% endblock %}">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">
+                        {% if message.tags == 'success' %}<i class="fas fa-check-circle"></i>
+                        {% else %}<i class="fas fa-exclamation-circle"></i>{% endif %}
+                        {{ message }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p><i class="fas fa-heart"></i> 2026 CoffeDZ - {% trans "Made with" %} ☕ {% trans "in Algeria" %}</p>
+    </footer>
+
+    <!-- Site-Wide Persistent Quran Mini Audio Player (رِفْقَةُ القُرْآن) -->
+    <aside class="cdz-quran-dock" id="cdzQuranDock" aria-label="مشغّل التلاوة المستمر">
+        <div class="cdz-qd-row">
+            <div class="cdz-qd-info">
+                <span class="cdz-qd-badge"><i class="fas fa-book-quran"></i></span>
+                <div class="cdz-qd-text">
+                    <strong id="cdzQdTitle">سورة الناس</strong>
+                    <small id="cdzQdSub">تلاوة قرآنية</small>
+                </div>
+            </div>
+            <div class="cdz-qd-controls">
+                <button type="button" class="cdz-qd-btn" id="cdzQdPrev" title="الآية السابقة"><i class="fas fa-step-forward"></i></button>
+                <button type="button" class="cdz-qd-btn primary" id="cdzQdPlay" title="تشغيل / إيقاف مؤقت"><i class="fas fa-play"></i></button>
+                <button type="button" class="cdz-qd-btn" id="cdzQdNext" title="الآية التالية"><i class="fas fa-step-backward"></i></button>
+                <a href="{% url 'quran:mushaf' %}" class="cdz-qd-btn cdz-qd-extra" id="cdzQdMushafLink" title="فتح السورة في المصحف"><i class="fas fa-book-open"></i></a>
+                <button type="button" class="cdz-qd-btn" id="cdzQdMin" title="تصغير / توسيع"><i class="fas fa-compress-alt"></i></button>
+                <button type="button" class="cdz-qd-btn" id="cdzQdClose" title="إغلاق المشغّل"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+        <div class="cdz-qd-progress">
+            <span id="cdzQdCur">0:00</span>
+            <input type="range" id="cdzQdSeek" min="0" max="100" value="0" aria-label="شريط التقدم">
+            <span id="cdzQdDur">0:00</span>
+        </div>
+        <audio id="cdzGlobalQuranAudio" preload="metadata"></audio>
+    </aside>
+    <script src="{% static 'quran/global_audio.js' %}?v=1"></script>
+
+    {% if user.is_authenticated %}
+    <a href="#" class="global-notif-toast" id="globalNotifToast"></a>
+    <div id="globalIncomingCallBar" style="display:none;position:fixed;top:76px;inset-inline-end:18px;z-index:2200;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;border:1px solid rgba(16,185,129,0.45);border-radius:18px;padding:14px 18px;box-shadow:0 16px 40px rgba(0,0,0,0.45);min-width:270px;align-items:center;gap:12px;">
+        <span style="width:42px;height:42px;border-radius:50%;background:#10b981;display:inline-flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;"><i class="fas fa-video"></i></span>
+        <div style="flex:1;min-width:0;">
+            <strong id="globalCallCaller" style="display:block;font-size:0.95rem;"></strong>
+            <small id="globalCallLabel" style="color:rgba(255,255,255,0.75);font-size:0.8rem;"></small>
+        </div>
+        <a id="globalCallAccept" href="#" style="background:#10b981;color:#fff;padding:7px 12px;border-radius:10px;text-decoration:none;font-weight:700;font-size:0.82rem;">{% if current_lang == 'ar' %}رد{% elif current_lang == 'fr' %}Répondre{% else %}Answer{% endif %}</a>
+        <button type="button" id="globalCallDismiss" style="background:rgba(255,255,255,0.14);color:#fff;border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;"><i class="fas fa-times"></i></button>
+    </div>
+    <script>
+    (function () {
+        const bellBtn = document.getElementById('notifBellBtn');
+        const dropdown = document.getElementById('notifDropdown');
+        const wrapper = document.getElementById('notifWrapper');
+        const listEl = document.getElementById('notifDropdownList');
+        const notifBadge = document.getElementById('navNotifBadge');
+        const chatBadge = document.getElementById('navChatBadge');
+        const markAllBtn = document.getElementById('notifMarkAllBtn');
+        const toastEl = document.getElementById('globalNotifToast');
+        const lang = '{{ current_lang|default:"en" }}'.slice(0, 2);
+
+        let lastNotifId = null;
+        let toastTimeout = null;
+
+        function getCookie(name) {
+            let v = null;
+            document.cookie.split(';').forEach(c => {
+                c = c.trim();
+                if (c.startsWith(name + '=')) v = decodeURIComponent(c.substring(name.length + 1));
+            });
+            return v;
+        }
+
+        function esc(s) {
+            return String(s || '')
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function playNotifChime() {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                const ctx = new AC();
+                const osc = ctx.createOscillator();
+                const g = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(740, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(980, ctx.currentTime + 0.12);
+                g.gain.setValueAtTime(0.001, ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.02);
+                g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+                osc.connect(g);
+                g.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.24);
+            } catch (_) {}
+        }
+
+        function setBadge(el, count) {
+            if (!el) return;
+            el.textContent = count > 99 ? '99+' : String(count);
+            el.classList.toggle('show', count > 0);
+        }
+
+        function showLiveToast(n) {
+            if (!toastEl || !n) return;
+            toastEl.href = n.target_url || '/notifications/';
+            toastEl.innerHTML = `
+                <div class="notif-avatar">
+                    ${n.actor_picture ? `<img src="${esc(n.actor_picture)}" alt="">` : esc(n.actor_initial)}
+                    <span class="notif-type-icon" style="background:${n.color}"><i class="${n.icon}"></i></span>
+                </div>
+                <div class="notif-body">
+                    <div><strong>${esc(n.actor)}</strong> ${esc(n.label)}</div>
+                    ${n.text ? `<span class="notif-snippet">${esc(n.text)}</span>` : ''}
+                </div>
+            `;
+            toastEl.onclick = function (e) {
+                fetch(`/api/notifications/${n.id}/read/`, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCookie('csrftoken') || '' },
+                }).catch(() => {});
+            };
+            toastEl.classList.add('show');
+            playNotifChime();
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toastEl.classList.remove('show'), 4500);
+        }
+
+        function renderDropdown(items) {
+            if (!listEl) return;
+            if (!items || !items.length) {
+                const emptyText = lang === 'ar' ? 'لا توجد إشعارات بعد' : (lang === 'fr' ? 'Aucune notification' : 'No notifications yet');
+                listEl.innerHTML = `<div class="notif-dd-empty"><i class="far fa-bell" style="font-size:1.8rem;display:block;margin-bottom:8px;opacity:0.5;"></i>${emptyText}</div>`;
+                return;
+            }
+            const agoWord = lang === 'ar' ? 'منذ ' : (lang === 'fr' ? 'il y a ' : '');
+            const agoSuffix = lang === 'en' ? ' ago' : '';
+            listEl.innerHTML = items.map(n => `
+                <a href="${esc(n.target_url)}" class="notif-item ${n.is_read ? '' : 'unread'}" data-notif-id="${n.id}">
+                    <div class="notif-avatar">
+                        ${n.actor_picture ? `<img src="${esc(n.actor_picture)}" alt="">` : esc(n.actor_initial)}
+                        <span class="notif-type-icon" style="background:${n.color}"><i class="${n.icon}"></i></span>
+                    </div>
+                    <div class="notif-body">
+                        <div><strong>${esc(n.actor)}</strong> ${esc(n.label)}</div>
+                        ${n.text ? `<span class="notif-snippet">${esc(n.text)}</span>` : ''}
+                        <span class="notif-time">${agoWord}${esc(n.time_ago)}${agoSuffix}</span>
+                    </div>
+                    ${n.is_read ? '' : '<span class="notif-unread-dot"></span>'}
+                </a>
+            `).join('');
+
+            listEl.querySelectorAll('.notif-item').forEach(link => {
+                link.addEventListener('click', () => {
+                    const id = link.dataset.notifId;
+                    if (id) {
+                        fetch(`/api/notifications/${id}/read/`, {
+                            method: 'POST',
+                            headers: { 'X-CSRFToken': getCookie('csrftoken') || '' },
+                            keepalive: true,
+                        }).catch(() => {});
+                    }
+                });
+            });
+        }
+
+        let lastNotifSig = '';
+        async function fetchNotifications(force = false) {
+            if (!force && document.hidden) return;
+            try {
+                const resp = await fetch('/api/notifications/');
+                if (!resp.ok) return;
+                const data = await resp.json();
+                if (data.status !== 'ok') return;
+
+                setBadge(notifBadge, data.unread_count || 0);
+                setBadge(chatBadge, data.unread_messages_count || 0);
+
+                const items = data.notifications || [];
+                const sig = `${data.latest_id || 0}:${data.unread_count || 0}:${items.length}`;
+                if (sig !== lastNotifSig || dropdown?.classList.contains('open')) {
+                    lastNotifSig = sig;
+                    renderDropdown(items);
+                }
+
+                const latest = data.latest_id || 0;
+                if (lastNotifId !== null && latest > lastNotifId && items.length) {
+                    const newest = items[0];
+                    if (!newest.is_read) {
+                        if (window.location.pathname !== newest.target_url) {
+                            showLiveToast(newest);
+                        }
+                    }
+                }
+                lastNotifId = latest;
+            } catch (_) {}
+        }
+
+        bellBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dropdown?.classList.toggle('open');
+            if (dropdown?.classList.contains('open')) fetchNotifications(true);
+        });
+
+        document.addEventListener('click', (e) => {
+            if (wrapper && dropdown && !wrapper.contains(e.target)) {
+                dropdown.classList.remove('open');
+            }
+        });
+
+        markAllBtn?.addEventListener('click', async () => {
+            try {
+                await fetch('/api/notifications/read-all/', {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCookie('csrftoken') || '' },
+                });
+                fetchNotifications(true);
+            } catch (_) {}
+        });
+
+        const isGamePage = window.location.pathname.startsWith('/games/');
+        fetchNotifications(true);
+
+        // Live Notifications WebSocket with automatic HTTP polling fallback
+        let notifWs = null;
+        let notifWsConnected = false;
+        let notifReconnectMs = 1500;
+        function connectNotifWS() {
+            if (!('WebSocket' in window)) return;
+            try {
+                const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
+                notifWs = new WebSocket(`${proto}://${window.location.host}/ws/notifications/`);
+                notifWs.onopen = () => {
+                    notifWsConnected = true;
+                    notifReconnectMs = 1500;
+                };
+                notifWs.onmessage = (ev) => {
+                    try {
+                        const msg = JSON.parse(ev.data);
+                        if (msg.type === 'notification') {
+                            fetchNotifications(true);
+                        } else if (msg.type === 'incoming_call' && msg.caller_username) {
+                            const inSameChat = window.location.pathname.startsWith('/chat/' + encodeURIComponent(msg.caller_username));
+                            if (!inSameChat) {
+                                const bar = document.getElementById('globalIncomingCallBar');
+                                const callerEl = document.getElementById('globalCallCaller');
+                                const labelEl = document.getElementById('globalCallLabel');
+                                const acceptEl = document.getElementById('globalCallAccept');
+                                if (bar && callerEl && labelEl && acceptEl) {
+                                    callerEl.textContent = msg.caller_username;
+                                    labelEl.textContent = msg.call_type === 'audio'
+                                        ? (lang === 'ar' ? 'مكالمة صوتية واردة...' : (lang === 'fr' ? 'Appel audio entrant…' : 'Incoming audio call…'))
+                                        : (lang === 'ar' ? 'مكالمة فيديو واردة...' : (lang === 'fr' ? 'Appel vidéo entrant…' : 'Incoming video call…'));
+                                    acceptEl.href = `/chat/${encodeURIComponent(msg.caller_username)}/?join_call=1&call_type=${encodeURIComponent(msg.call_type || 'video')}`;
+                                    bar.style.display = 'flex';
+                                    playNotifChime();
+                                    setTimeout(() => { bar.style.display = 'none'; }, 25000);
+                                }
+                            }
+                        }
+                    } catch (_) {}
+                };
+                document.getElementById('globalCallDismiss')?.addEventListener('click', () => {
+                    const bar = document.getElementById('globalIncomingCallBar');
+                    if (bar) bar.style.display = 'none';
+                });
+                notifWs.onclose = () => {
+                    notifWsConnected = false;
+                    setTimeout(() => {
+                        notifReconnectMs = Math.min(15000, notifReconnectMs * 1.6);
+                        if (!document.hidden) connectNotifWS();
+                    }, notifReconnectMs);
+                };
+                notifWs.onerror = () => { notifWsConnected = false; };
+            } catch (_) { notifWsConnected = false; }
+        }
+        connectNotifWS();
+
+        // Fallback HTTP polling only when WebSocket is disconnected
+        setInterval(() => {
+            if (!notifWsConnected) fetchNotifications(false);
+        }, isGamePage ? 25000 : 15000);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                fetchNotifications(true);
+                if (!notifWsConnected) connectNotifWS();
+            }
+        });
+        window.refreshCoffeDZNotifications = () => fetchNotifications(true);
+    })();
+    </script>
+    {% endif %}
+    <script>
+    (function () {
+        const btn = document.getElementById('cdzMenuBtn');
+        const pop = document.getElementById('cdzMenuPopover');
+        const wrap = document.getElementById('cdzMenuWrap');
+        if (!btn || !pop) return;
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            pop.classList.toggle('open');
+        });
+        document.addEventListener('click', function (e) {
+            if (wrap && !wrap.contains(e.target)) pop.classList.remove('open');
+        });
+    })();
+    </script>
+    {% if user.is_authenticated %}
+    <!-- Global 1-Click Share & Repost to Friend in Chat Modal -->
+    <div class="share-modal-overlay" id="sharePostModal" role="dialog" aria-modal="true" aria-label="Share post">
+        <div class="share-modal-card">
+            <div class="share-modal-head">
+                <h3><i class="fas fa-share-nodes"></i> {% if current_lang == 'ar' %}مشاركة وإعادة نشر{% elif current_lang == 'fr' %}Partager &amp; Republier{% else %}Share &amp; Repost{% endif %}</h3>
+                <button type="button" class="share-modal-close" id="shareModalClose" aria-label="Close"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="share-quick-actions">
+                <button type="button" class="share-quick-btn" id="shareRepostFeedBtn">
+                    <i class="fas fa-retweet"></i>
+                    <span>{% if current_lang == 'ar' %}إعادة نشر في صفحتي{% elif current_lang == 'fr' %}Republier{% else %}Repost to Feed{% endif %}</span>
+                </button>
+                <button type="button" class="share-quick-btn" id="shareCopyLinkBtn">
+                    <i class="fas fa-link"></i>
+                    <span>{% if current_lang == 'ar' %}نسخ الرابط{% elif current_lang == 'fr' %}Copier le lien{% else %}Copy Link{% endif %}</span>
+                </button>
+            </div>
+            <div class="share-chat-section">
+                <span class="share-chat-label"><i class="fas fa-paper-plane"></i> {% if current_lang == 'ar' %}إرسال المنشور إلى صديق في المحادثة:{% elif current_lang == 'fr' %}Envoyer à un ami dans le chat :{% else %}Send post to a friend in chat:{% endif %}</span>
+                <input type="text" id="shareNoteInput" class="share-input" maxlength="300" placeholder="{% if current_lang == 'ar' %}أضف رسالة قصيرة (اختياري)...{% elif current_lang == 'fr' %}Ajouter un message (optionnel)…{% else %}Add a short note (optional)…{% endif %}">
+                <input type="search" id="shareFriendSearch" class="share-input" placeholder="{% if current_lang == 'ar' %}ابحث عن صديق أو مستخدم...{% elif current_lang == 'fr' %}Rechercher un ami…{% else %}Search friends or users…{% endif %}">
+            </div>
+            <div class="share-friends-list" id="shareFriendsList"></div>
+        </div>
+    </div>
+    <script src="{% static 'posts/post_engage.js' %}"></script>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,347 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}CoffeDZ - {% trans "Friends" %}{% endblock %}
+
+{% block content %}
+<div class="friends-container">
+    <h1><i class="fas fa-user-friends"></i> {% trans "Friends" %}</h1>
+
+    <!-- Friend Requests Section -->
+    <div class="friend-requests-section">
+        <!-- Incoming Requests -->
+        {% if incoming_requests %}
+        <div class="requests-box">
+            <h2><i class="fas fa-user-plus"></i> {% trans "Friend Requests" %} ({{ incoming_requests.count }})</h2>
+            {% for req in incoming_requests %}
+            <div class="request-card">
+                <div class="request-user">
+                    {% if req.from_user.profile.picture %}
+                        <img src="{{ req.from_user.profile.picture.url }}" alt="{{ req.from_user.username }}" class="user-avatar">
+                    {% else %}
+                        <div class="user-avatar-placeholder">{{ req.from_user.username.0|upper }}</div>
+                    {% endif %}
+                    <div class="user-info">
+                        <a href="{% url 'user_profile' req.from_user.username %}" class="user-name">{{ req.from_user.username }}</a>
+                        <span class="request-time">{{ req.created_at|timesince }} {% trans "ago" %}</span>
+                    </div>
+                </div>
+                <div class="request-actions">
+                    <form method="post" action="{% url 'accept_friend_request' req.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-accept">
+                            <i class="fas fa-check"></i> {% trans "Accept" %}
+                        </button>
+                    </form>
+                    <form method="post" action="{% url 'reject_friend_request' req.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-reject">
+                            <i class="fas fa-times"></i> {% trans "Reject" %}
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Outgoing Requests -->
+        {% if outgoing_requests %}
+        <div class="requests-box outgoing">
+            <h2><i class="fas fa-paper-plane"></i> {% trans "Sent Requests" %} ({{ outgoing_requests.count }})</h2>
+            {% for req in outgoing_requests %}
+            <div class="request-card pending">
+                <div class="request-user">
+                    {% if req.to_user.profile.picture %}
+                        <img src="{{ req.to_user.profile.picture.url }}" alt="{{ req.to_user.username }}" class="user-avatar">
+                    {% else %}
+                        <div class="user-avatar-placeholder">{{ req.to_user.username.0|upper }}</div>
+                    {% endif %}
+                    <div class="user-info">
+                        <a href="{% url 'user_profile' req.to_user.username %}" class="user-name">{{ req.to_user.username }}</a>
+                        <span class="request-status">{% trans "Pending" %}</span>
+                    </div>
+                </div>
+                <form method="post" action="{% url 'cancel_friend_request' req.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-cancel">
+                        <i class="fas fa-times"></i> {% trans "Cancel" %}
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Friends List -->
+    <div class="friends-list-section">
+        <h2><i class="fas fa-users"></i> {% trans "My Friends" %} ({{ friends_list|length }})</h2>
+
+        {% if friends_list %}
+        <div class="friends-grid">
+            {% for item in friends_list %}
+            <div class="friend-card">
+                <div class="friend-info">
+                    {% if item.user.profile.picture %}
+                        <img src="{{ item.user.profile.picture.url }}" alt="{{ item.user.username }}" class="friend-avatar">
+                    {% else %}
+                        <div class="friend-avatar-placeholder">{{ item.user.username.0|upper }}</div>
+                    {% endif %}
+                    <div class="friend-details">
+                        <a href="{% url 'user_profile' item.user.username %}" class="friend-name">{{ item.user.username }}</a>
+                        <span class="friend-since">{% trans "Friends since" %} {{ item.friendship.created_at|date:"M d, Y" }}</span>
+                    </div>
+                </div>
+                <div class="friend-actions">
+                    <a href="{% url 'chat_view' item.user.username %}" class="btn btn-chat">
+                        <i class="fas fa-comment"></i> {% trans "Chat" %}
+                    </a>
+                    <form method="post" action="{% url 'remove_friend' item.user.username %}" onsubmit="return confirm('{% trans 'Remove this friend?' %}');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-remove">
+                            <i class="fas fa-user-minus"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-friends">
+            <i class="fas fa-user-friends"></i>
+            <p>{% trans "No friends yet" %}</p>
+            <a href="{% url 'home' %}" class="btn btn-primary">
+                <i class="fas fa-search"></i> {% trans "Find Friends" %}
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .friends-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 1rem;
+    }
+    .friends-container h1 {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        color: var(--text);
+    }
+    .friend-requests-section {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .requests-box {
+        background: var(--card-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        padding: 1rem;
+    }
+    .requests-box h2 {
+        font-size: 1rem;
+        color: var(--text);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .request-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.8rem;
+        background: var(--glass-bg);
+        border-radius: 12px;
+        margin-bottom: 0.5rem;
+    }
+    .request-card:last-child { margin-bottom: 0; }
+    .request-user {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+    .user-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    .user-avatar-placeholder {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+    }
+    .user-info {
+        display: flex;
+        flex-direction: column;
+    }
+    .user-name {
+        font-weight: 600;
+        color: var(--text);
+        text-decoration: none;
+    }
+    .user-name:hover { color: var(--primary); }
+    .request-time, .request-status {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+    .request-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+    .btn {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        transition: all 0.2s;
+    }
+    .btn-accept {
+        background: var(--primary);
+        color: white;
+    }
+    .btn-accept:hover { opacity: 0.9; }
+    .btn-reject, .btn-cancel {
+        background: var(--glass-bg);
+        color: var(--text-muted);
+        border: 1px solid var(--glass-border);
+    }
+    .btn-reject:hover, .btn-cancel:hover { color: var(--error); }
+    .btn-remove {
+        background: transparent;
+        color: var(--text-muted);
+        padding: 0.5rem;
+    }
+    .btn-remove:hover { color: var(--error); }
+    .friends-list-section h2 {
+        font-size: 1.1rem;
+        color: var(--text);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .friends-grid {
+        display: grid;
+        gap: 1rem;
+    }
+    .friend-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--card-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        padding: 1rem;
+        transition: all 0.3s ease;
+    }
+    .friend-card:hover {
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    }
+    .friend-info {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+    .friend-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    .friend-avatar-placeholder {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 1.2rem;
+    }
+    .friend-details {
+        display: flex;
+        flex-direction: column;
+    }
+    .friend-name {
+        font-weight: 600;
+        color: var(--text);
+        text-decoration: none;
+        font-size: 1rem;
+    }
+    .friend-name:hover { color: var(--primary); }
+    .friend-since {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+    .friend-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+    .btn-chat {
+        background: var(--primary);
+        color: white;
+        text-decoration: none;
+    }
+    .btn-chat:hover { opacity: 0.9; }
+    .empty-friends {
+        text-align: center;
+        padding: 3rem;
+        background: var(--card-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+    }
+    .empty-friends i {
+        font-size: 3rem;
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+    }
+    .empty-friends p {
+        color: var(--text-muted);
+        margin-bottom: 1rem;
+    }
+    .btn-primary {
+        background: var(--primary);
+        color: white;
+        text-decoration: none;
+    }
+    @media (max-width: 600px) {
+        .friend-card,
+        .request-card {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+            padding: 0.9rem;
+        }
+        .friend-actions,
+        .request-actions {
+            width: 100%;
+            justify-content: flex-end;
+        }
+        .friend-actions .btn,
+        .request-actions .btn {
+            flex: 1;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}

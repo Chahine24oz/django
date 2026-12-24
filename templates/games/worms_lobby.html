@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}CoffeDZ Worms Online - CoffeDZ{% endblock %}
+{% block main_class %}full-bleed-main{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'games/worms.css' %}?v=1">
+
+<div class="wm-shell">
+    <header class="wm-header">
+        <div class="wm-brand">
+            <a href="{% url 'games_lobby' %}" class="wm-icon-btn" title="Back to Games"><i class="fas fa-arrow-left"></i></a>
+            <div class="wm-crest">🚀</div>
+            <div>
+                <p class="wm-eyebrow">COFFEDZ ARTILLERY · 2–4 ONLINE PLAYERS</p>
+                <h1>{% if current_lang == 'ar' %}ديدان CoffeDZ · Worms 2D{% else %}CoffeDZ Worms Arena{% endif %}</h1>
+            </div>
+        </div>
+        <div class="wm-pills">
+            <span class="wm-pill">🐛 2 Worms / Team</span>
+            <span class="wm-pill accent">💥 6 Weapons · 4 Maps</span>
+        </div>
+    </header>
+
+    <div class="wm-lobby-grid">
+        <!-- Create Room Card -->
+        <section class="wm-card">
+            <div class="wm-card-head">
+                <h2><i class="fas fa-plus-circle"></i> {% if current_lang == 'ar' %}إنشاء معركة جديدة{% else %}Create Worms Match{% endif %}</h2>
+                <p>{% if current_lang == 'ar' %}اختر عدد الفرق (2–4)، الخريطة، والعب أونلاين مع أصدقائك أو فوراً ضد الذكاء الاصطناعي.{% else %}Pick 2–4 squads, choose a destructible map, and battle online via WebSockets or vs AI bots.{% endif %}</p>
+            </div>
+
+            <form method="post" action="{% url 'worms_create' %}" class="wm-form">
+                {% csrf_token %}
+
+                <div class="wm-field">
+                    <label>{% if current_lang == 'ar' %}نمط اللعب{% else %}Mode{% endif %}</label>
+                    <div class="wm-radio-row two">
+                        <label class="wm-radio">
+                            <input type="radio" name="mode" value="vs_ai" checked>
+                            <span><i class="fas fa-robot"></i> {% if current_lang == 'ar' %}فوري ضد AI{% else %}Instant vs AI{% endif %}</span>
+                        </label>
+                        <label class="wm-radio">
+                            <input type="radio" name="mode" value="online">
+                            <span><i class="fas fa-globe"></i> {% if current_lang == 'ar' %}غرفة أونلاين{% else %}Online Room{% endif %}</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="wm-field">
+                    <label for="wmName">{% if current_lang == 'ar' %}اسم الغرفة{% else %}Room Name{% endif %}</label>
+                    <input id="wmName" type="text" name="name" maxlength="80" class="wm-input" placeholder="{% if current_lang == 'ar' %}مثلاً: حرب الفوهات 🌋{% else %}e.g. Crater Chaos 4P{% endif %}">
+                </div>
+
+                <div class="wm-field">
+                    <label>{% if current_lang == 'ar' %}عدد اللاعبين / الفرق{% else %}Players (2–4 Teams){% endif %}</label>
+                    <div class="wm-radio-row three">
+                        <label class="wm-radio"><input type="radio" name="max_players" value="2"><span>2P (4 Worms)</span></label>
+                        <label class="wm-radio"><input type="radio" name="max_players" value="3"><span>3P (6 Worms)</span></label>
+                        <label class="wm-radio"><input type="radio" name="max_players" value="4" checked><span>4P (8 Worms)</span></label>
+                    </div>
+                </div>
+
+                <div class="wm-field">
+                    <label>{% if current_lang == 'ar' %}صعوبة الذكاء الاصطناعي{% else %}AI Difficulty{% endif %}</label>
+                    <div class="wm-radio-row three">
+                        <label class="wm-radio"><input type="radio" name="ai_level" value="easy"><span>🌱 {% if current_lang == 'ar' %}سهل{% else %}Easy{% endif %}</span></label>
+                        <label class="wm-radio"><input type="radio" name="ai_level" value="medium" checked><span>🎯 {% if current_lang == 'ar' %}متوسط{% else %}Medium{% endif %}</span></label>
+                        <label class="wm-radio"><input type="radio" name="ai_level" value="hard"><span>💀 {% if current_lang == 'ar' %}صعب / قناص{% else %}Hard Pro{% endif %}</span></label>
+                    </div>
+                </div>
+
+                <div class="wm-field">
+                    <label>{% if current_lang == 'ar' %}اختر الخريطة{% else %}Battlefield Map{% endif %}</label>
+                    <div class="wm-radio-row two">
+                        <label class="wm-radio"><input type="radio" name="map_id" value="meadow" checked><span>🌿 Emerald Hills</span></label>
+                        <label class="wm-radio"><input type="radio" name="map_id" value="desert"><span>🏜️ Sahara Dunes</span></label>
+                        <label class="wm-radio"><input type="radio" name="map_id" value="arctic"><span>❄️ Frostbite Glacier</span></label>
+                        <label class="wm-radio"><input type="radio" name="map_id" value="volcano"><span>🌋 Magma Island</span></label>
+                    </div>
+                </div>
+
+                <button type="submit" class="wm-primary-btn full">
+                    <i class="fas fa-fire"></i> {% if current_lang == 'ar' %}ابدأ المعركة{% else %}Launch Battlefield{% endif %}
+                </button>
+            </form>
+        </section>
+
+        <!-- Open Rooms + Active + History -->
+        <div class="wm-right-col">
+            <section class="wm-card">
+                <div class="wm-card-head row">
+                    <h2><i class="fas fa-door-open"></i> {% if current_lang == 'ar' %}غرف مفتوحة للانضمام{% else %}Open Online Rooms{% endif %}</h2>
+                    <span class="wm-badge">{{ waiting_rooms|length }}</span>
+                </div>
+                {% if waiting_rooms %}
+                <div class="wm-list">
+                    {% for r in waiting_rooms %}
+                    <div class="wm-row">
+                        <div>
+                            <strong>{{ r.name }}</strong>
+                            <span><i class="fas fa-crown"></i> {{ r.created_by.username }} · {{ r.players.count }}/{{ r.max_players }}</span>
+                        </div>
+                        <a href="{% url 'worms_join' r.id %}" class="wm-join-btn">Join</a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="wm-empty">{% if current_lang == 'ar' %}لا توجد غرف مفتوحة الآن — أنشئ غرفة أونلاين أو العب ضد AI!{% else %}No open waiting rooms — create an online room or start a quick vs AI battle!{% endif %}</p>
+                {% endif %}
+            </section>
+
+            {% if my_active %}
+            <section class="wm-card">
+                <div class="wm-card-head row">
+                    <h2><i class="fas fa-gamepad"></i> {% if current_lang == 'ar' %}معاركك النشطة{% else %}Your Active Matches{% endif %}</h2>
+                    <span class="wm-badge">{{ my_active|length }}</span>
+                </div>
+                <div class="wm-list">
+                    {% for r in my_active %}
+                    <div class="wm-row">
+                        <div>
+                            <strong>{{ r.name }}</strong>
+                            <span>{% if r.status == 'waiting' %}⏳ Waiting{% else %}💥 Live{% endif %} · {{ r.players.count }}/{{ r.max_players }}</span>
+                        </div>
+                        <a href="{% url 'worms_room' r.id %}" class="wm-join-btn resume">Enter</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            <section class="wm-card">
+                <div class="wm-card-head row">
+                    <h2><i class="fas fa-trophy"></i> {% if current_lang == 'ar' %}سجل المعارك الأخيرة{% else %}Match History{% endif %}</h2>
+                    <span class="wm-badge">{{ history|length }}</span>
+                </div>
+                {% if history %}
+                <div class="wm-list">
+                    {% for h in history %}
+                    <div class="wm-row">
+                        <div>
+                            <strong>{{ h.name }} ({{ h.map_label }})</strong>
+                            <span>🏆 {{ h.winner_name }} · {{ h.teams_count }}P · {{ h.updated_at|timesince }} ago</span>
+                        </div>
+                        <span class="wm-res {% if h.won_by_me %}win{% else %}loss{% endif %}">{% if h.won_by_me %}WIN{% else %}GG{% endif %}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="wm-empty">{% if current_lang == 'ar' %}لا توجد معارك منتهية بعد.{% else %}No finished matches yet.{% endif %}</p>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

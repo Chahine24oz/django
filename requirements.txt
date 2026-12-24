@@ -1,0 +1,12 @@
+# CoffeDZ Python Dependencies (Python 3.10+)
+Django>=5.0,<6.0
+channels>=4.0.0
+channels-redis>=4.2.0
+daphne>=4.0.0
+Pillow>=10.0.0
+asgiref>=3.8.0
+sqlparse>=0.5.0
+tzdata>=2024.1
+whitenoise>=6.6.0
+psycopg[binary]>=3.1.0
+redis>=5.0.0

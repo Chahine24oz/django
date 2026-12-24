@@ -1,0 +1,61 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.home, name='home'),
+    path('set-language/', views.set_language, name='set_language'),
+    path('set-theme/', views.set_theme, name='set_theme'),
+    path('post/<int:post_id>/', views.post_detail, name='post_detail'),
+    path('post/<int:post_id>/edit/', views.edit_post, name='edit_post'),
+    path('post/<int:post_id>/delete/', views.delete_post, name='delete_post'),
+    path('post/<int:post_id>/like/', views.like_post, name='like_post'),
+    path('post/<int:post_id>/comment/', views.add_comment, name='add_comment'),
+    path('api/post/<int:post_id>/comments/', views.api_post_comments, name='api_post_comments'),
+    path('api/post/<int:post_id>/share-chat/', views.api_share_post_to_chat, name='api_share_post_to_chat'),
+    path('comment/<int:comment_id>/delete/', views.delete_comment, name='delete_comment'),
+    path('post/<int:post_id>/repost/', views.repost, name='repost'),
+    path('media/<int:media_id>/download/', views.download_media, name='download_media'),
+    path('create/', views.create_post, name='create_post'),
+    path('register/', views.register, name='register'),
+    path('login/', views.login_view, name='login'),
+    path('logout/', views.logout_view, name='logout'),
+    path('profile/', views.profile, name='profile'),
+    path('user/<str:username>/', views.user_profile, name='user_profile'),
+    path('story/create/', views.create_story, name='create_story'),
+    path('story/delete/<int:story_id>/', views.delete_story, name='delete_story'),
+    path('api/stories/', views.api_stories, name='api_stories'),
+    path('api/stories/<int:story_id>/view/', views.api_story_view, name='api_story_view'),
+    path('api/stories/<int:story_id>/react/', views.api_story_react, name='api_story_react'),
+    path('api/stories/<int:story_id>/reply/', views.api_story_reply, name='api_story_reply'),
+    path('password-reset/', views.password_reset, name='password_reset'),
+    path('friends/', views.friends, name='friends'),
+    path('friend-request/send/<str:username>/', views.send_friend_request, name='send_friend_request'),
+    path('friend-request/accept/<int:request_id>/', views.accept_friend_request, name='accept_friend_request'),
+    path('friend-request/reject/<int:request_id>/', views.reject_friend_request, name='reject_friend_request'),
+    path('friend-request/cancel/<int:request_id>/', views.cancel_friend_request, name='cancel_friend_request'),
+    path('friend/remove/<str:username>/', views.remove_friend, name='remove_friend'),
+
+    # Notifications
+    path('notifications/', views.notifications_page, name='notifications_page'),
+    path('api/notifications/', views.api_notifications, name='api_notifications'),
+    path('api/notifications/<int:notif_id>/read/', views.api_mark_notification_read, name='api_mark_notification_read'),
+    path('api/notifications/read-all/', views.api_mark_all_notifications_read, name='api_mark_all_notifications_read'),
+    path('api/notifications/<int:notif_id>/delete/', views.api_delete_notification, name='api_delete_notification'),
+
+    # Messenger Chat
+    path('chat/', views.chat_page, name='chat_page'),
+    path('api/chat/conversations/', views.api_chat_conversations, name='api_chat_conversations'),
+    path('api/chat/users/', views.api_chat_search_users, name='api_chat_search_users'),
+    path('api/chat/ensure-https/', views.api_ensure_https, name='api_ensure_https'),
+    path('chat/send/<str:username>/', views.send_message_by_user, name='send_message_by_user'),
+    path('chat/messages/<str:username>/', views.get_messages_by_user, name='get_messages_by_user'),
+    path('chat/<str:username>/', views.chat_view, name='chat_view'),
+
+    # Digital Library (PDF Books + Cover + Reader)
+    path('library/', views.library_page, name='library_page'),
+    path('library/add/', views.add_book, name='add_book'),
+    path('library/read/<int:book_id>/', views.read_book, name='read_book'),
+    path('library/file/<int:book_id>/', views.serve_book_pdf, name='serve_book_pdf'),
+    path('library/progress/<int:book_id>/', views.api_save_book_progress, name='api_save_book_progress'),
+    path('library/delete/<int:book_id>/', views.delete_book, name='delete_book'),
+]

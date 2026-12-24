@@ -1,0 +1,655 @@
+# Arabic translations
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8"
+
+msgid "CoffeDZ"
+msgstr "CoffeDZ"
+
+msgid "Latest Posts"
+msgstr "أحدث المقالات"
+
+msgid "Login"
+msgstr "تسجيل الدخول"
+
+msgid "Register"
+msgstr "تسجيل"
+
+msgid "Logout"
+msgstr "تسجيل الخروج"
+
+msgid "Create Post"
+msgstr "منشور جديد"
+
+msgid "Welcome"
+msgstr "مرحباً"
+
+msgid "Username"
+msgstr "اسم المستخدم"
+
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgid "Confirm Password"
+msgstr "تأكيد كلمة المرور"
+
+msgid "Title"
+msgstr "العنوان"
+
+msgid "Content"
+msgstr "المحتوى"
+
+msgid "Publish Post"
+msgstr "نشر المقال"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Back to Posts"
+msgstr "العودة للمقالات"
+
+msgid "No posts yet"
+msgstr "لا توجد مقالات بعد"
+
+msgid "Be the first to create a post!"
+msgstr "كن أول من ينشئ مقالاً!"
+
+msgid "Register to Post"
+msgstr "سجل للمشاركة"
+
+msgid "Already have an account?"
+msgstr "لديك حساب بالفعل؟"
+
+msgid "Login here"
+msgstr "تسجيل الدخول هنا"
+
+msgid "Don't have an account?"
+msgstr "ليس لديك حساب؟"
+
+msgid "Register here"
+msgstr "سجل هنا"
+
+msgid "Create New Post"
+msgstr "إنشاء مقال جديد"
+
+msgid "Enter post title"
+msgstr "أدخل عنوان المقال"
+
+msgid "Write your post content here..."
+msgstr "اكتب محتوى المقال هنا..."
+
+msgid "Registration successful!"
+msgstr "تم التسجيل بنجاح!"
+
+msgid "Post created successfully!"
+msgstr "تم إنشاء المقال بنجاح!"
+
+msgid "ago"
+msgstr "منذ"
+
+msgid "Back"
+msgstr "رجوع"
+
+msgid "at"
+msgstr "في"
+
+msgid "Edited"
+msgstr "معدل"
+
+msgid "Like"
+msgstr "إعجاب"
+
+msgid "Comment"
+msgstr "تعليق"
+
+msgid "Share"
+msgstr "مشاركة"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "comments"
+msgstr "تعليقات"
+
+msgid "shares"
+msgstr "مشاركات"
+
+msgid "More Posts"
+msgstr "المزيد من المقالات"
+
+msgid "No comments yet. Be the first to comment!"
+msgstr "لا توجد تعليقات بعد. كن أول من يعلق!"
+
+msgid "Join Now"
+msgstr "انضم الآن"
+
+msgid "Edit Post"
+msgstr "تعديل المنشور"
+
+msgid "Edit"
+msgstr "تعديل"
+
+msgid "Delete Post"
+msgstr "حذف المنشور"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Delete this post?"
+msgstr "حذف هذا المنشور؟"
+
+msgid "Are you sure you want to delete this post? This action cannot be undone."
+msgstr "هل أنت متأكد من حذف هذا المنشور؟ لا يمكن التراجع."
+
+msgid "Current Media"
+msgstr "الوسائط الحالية"
+
+msgid "Upload New Media"
+msgstr "تحميل وسائط جديدة"
+
+msgid "Upload new media to replace existing"
+msgstr "تحميل وسائط جديدة لاستبدال الموجودة"
+
+msgid "You must be logged in to create a post."
+msgstr "يجب تسجيل الدخول لإنشاء مقال."
+
+msgid "Please fill in all fields."
+msgstr "يرجى ملء جميع الحقول."
+
+msgid "Login successful"
+msgstr "تم تسجيل الدخول بنجاح"
+
+msgid "Logout successful"
+msgstr "تم تسجيل الخروج بنجاح"
+
+msgid "By"
+msgstr "بواسطة"
+
+msgid "on"
+msgstr "في"
+
+msgid "Profile"
+msgstr "الملف الشخصي"
+
+msgid "Profile Settings"
+msgstr "إعدادات الملف الشخصي"
+
+msgid "Update Profile"
+msgstr "تحديث الملف الشخصي"
+
+msgid "Change Password"
+msgstr "تغيير كلمة المرور"
+
+msgid "Current Password"
+msgstr "كلمة المرور الحالية"
+
+msgid "New Password"
+msgstr "كلمة المرور الجديدة"
+
+msgid "Confirm New Password"
+msgstr "تأكيد كلمة المرور الجديدة"
+
+msgid "Save Changes"
+msgstr "حفظ التغييرات"
+
+msgid "Profile updated successfully!"
+msgstr "تم تحديث الملف الشخصي بنجاح!"
+
+msgid "Password changed successfully!"
+msgstr "تم تغيير كلمة المرور بنجاح!"
+
+msgid "Incorrect current password."
+msgstr "كلمة المرور الحالية غير صحيحة."
+
+msgid "Passwords do not match."
+msgstr "كلمات المرور غير متطابقة."
+
+msgid "Forgot Password?"
+msgstr "نسيت كلمة المرور؟"
+
+msgid "Reset Password"
+msgstr "إعادة تعيين كلمة المرور"
+
+msgid "Enter your email address"
+msgstr "أدخل بريدك الإلكتروني"
+
+msgid "Send Reset Link"
+msgstr "إرسال رابط إعادة التعيين"
+
+msgid "Password reset email sent!"
+msgstr "تم إرسال رابط إعادة تعيين كلمة المرور!"
+
+msgid "Back to Login"
+msgstr "العودة لتسجيل الدخول"
+
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+msgid "First Name"
+msgstr "الاسم الأول"
+
+msgid "Last Name"
+msgstr "اسم العائلة"
+
+msgid "Bio"
+msgstr "النبذة الشخصية"
+
+msgid "Tell us about yourself"
+msgstr "أخبرنا عن نفسك"
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "Account"
+msgstr "الحساب"
+
+msgid "Security"
+msgstr "الأمان"
+
+msgid "Delete Account"
+msgstr "حذف الحساب"
+
+msgid "Delete my account"
+msgstr "حذف حسابي"
+
+msgid "Are you sure you want to delete your account? This action cannot be undone."
+msgstr "هل أنت متأكد من حذف حسابك؟ لا يمكن التراجع عن هذا الإجراء."
+
+msgid "Account deleted successfully."
+msgstr "تم حذف الحساب بنجاح."
+
+msgid "Invalid username or password."
+msgstr "اسم المستخدم أو كلمة المرور غير صحيحة."
+
+msgid "This email is already registered."
+msgstr "هذا البريد الإلكتروني مسجل بالفعل."
+
+msgid "Username already exists."
+msgstr "اسم المستخدم موجود بالفعل."
+
+msgid "Password too similar to username."
+msgstr "كلمة المرور متشابهة جداً مع اسم المستخدم."
+
+msgid "Password must be at least 8 characters."
+msgstr "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل."
+
+msgid "Password is too common."
+msgstr "كلمة المرور شائعة جداً."
+
+msgid "Password must contain at least one number."
+msgstr "يجب أن تحتوي كلمة المرور على رقم واحد على الأقل."
+
+msgid "Stories"
+msgstr "القصص"
+
+msgid "My Stories"
+msgstr "قصصي"
+
+msgid "Add New Story"
+msgstr "إضافة قصة جديدة"
+
+msgid "Add"
+msgstr "إضافة"
+
+msgid "Add Story"
+msgstr "إضافة قصة"
+
+msgid "No stories yet"
+msgstr "لا توجد قصص بعد"
+
+msgid "Cover Image"
+msgstr "صورة الغلاف"
+
+msgid "Profile Picture"
+msgstr "صورة الملف الشخصي"
+
+msgid "Theme"
+msgstr "المظهر"
+
+msgid "Dark"
+msgstr "داكن"
+
+msgid "Light"
+msgstr "فاتح"
+
+msgid "Auto"
+msgstr "تلقائي"
+
+msgid "Story created successfully!"
+msgstr "تم إنشاء القصة بنجاح!"
+
+msgid "Story deleted."
+msgstr "تم حذف القصة."
+
+msgid "Please select an image."
+msgstr "يرجى اختيار صورة."
+
+msgid "Delete this story?"
+msgstr "حذف هذه القصة؟"
+
+msgid "Enter your email address to receive a password reset link."
+msgstr "أدخل بريدك الإلكتروني لتلقي رابط إعادة تعيين كلمة المرور."
+
+msgid "Posts"
+msgstr "المقالات"
+
+msgid "About"
+msgstr "حول"
+
+msgid "You haven't created any posts yet."
+msgstr "لم تقم بإنشاء أي مقالات بعد."
+
+msgid "Post Type"
+msgstr "نوع المنشور"
+
+msgid "Template Style"
+msgstr "نمط القالب"
+
+msgid "Text"
+msgstr "نص"
+
+msgid "Image"
+msgstr "صورة"
+
+msgid "Gallery"
+msgstr "معرض"
+
+msgid "Video"
+msgstr "فيديو"
+
+msgid "Default"
+msgstr "افتراضي"
+
+msgid "Quote"
+msgstr "اقتباس"
+
+msgid "Minimal"
+msgstr "بسيط"
+
+msgid "Featured"
+msgstr "مميز"
+
+msgid "Upload Media"
+msgstr "تحميل الوسائط"
+
+msgid "Drop files here or click to upload"
+msgstr "أسقط الملفات هنا أو انقر للتحميل"
+
+msgid "Supports: Images (JPG, PNG, GIF) & Videos (MP4, WebM)"
+msgstr "يدعم: الصور (JPG, PNG, GIF) والفيديو (MP4, WebM)"
+
+msgid "View Details"
+msgstr "عرض التفاصيل"
+
+msgid "Repost"
+msgstr "إعادة النشر"
+
+msgid "Download"
+msgstr "تحميل"
+
+msgid "Delete this comment?"
+msgstr "حذف هذا التعليق؟"
+
+msgid "Write a comment..."
+msgstr "اكتب تعليقاً..."
+
+msgid "Login to comment"
+msgstr "سجل الدخول للتعليق"
+
+msgid "You must be logged in to like."
+msgstr "يجب تسجيل الدخول للإعجاب."
+
+msgid "You must be logged in to repost."
+msgstr "يجب تسجيل الدخول لإعادة النشر."
+
+msgid "Reposts"
+msgstr "إعادات النشر"
+
+msgid "reposted"
+msgstr "أعاد نشر"
+
+msgid "Friends"
+msgstr "الأصدقاء"
+
+msgid "Friend Requests"
+msgstr "طلبات الصداقة"
+
+msgid "Sent Requests"
+msgstr "الطلبات المرسلة"
+
+msgid "My Friends"
+msgstr "أصدقائي"
+
+msgid "Accept"
+msgstr "قبول"
+
+msgid "Reject"
+msgstr "رفض"
+
+msgid "Pending"
+msgstr "قيد الانتظار"
+
+msgid "Friends since"
+msgstr "أصدقاء منذ"
+
+msgid "No friends yet"
+msgstr "لا يوجد أصدقاء بعد"
+
+msgid "Find Friends"
+msgstr "البحث عن أصدقاء"
+
+msgid "Remove this friend?"
+msgstr "إزالة هذا الصديق؟"
+
+msgid "Remove this friend"
+msgstr "إزالة الصديق"
+
+msgid "Chat"
+msgstr "محادثة"
+
+msgid "Start Conversation"
+msgstr "بدء محادثة"
+
+msgid "No messages yet"
+msgstr "لا توجد رسائل بعد"
+
+msgid "No messages yet. Start the conversation!"
+msgstr "لا توجد رسائل بعد. ابدأ المحادثة!"
+
+msgid "Type a message..."
+msgstr "اكتب رسالة..."
+
+msgid "Add Friend"
+msgstr "إضافة صديق"
+
+msgid "Remove Friend"
+msgstr "إزالة الصديق"
+
+msgid "Request Pending"
+msgstr "طلب معلق"
+
+msgid "Accept Friend Request"
+msgstr "قبول طلب الصداقة"
+
+msgid "Friend request sent!"
+msgstr "تم إرسال طلب الصداقة!"
+
+msgid "Friend request already sent."
+msgstr "تم إرسال طلب الصداقة بالفعل."
+
+msgid "Friend request accepted! You can now chat."
+msgstr "تم قبول طلب الصداقة! يمكنك الآن الدردشة."
+
+msgid "Friend request rejected."
+msgstr "تم رفض طلب الصداقة."
+
+msgid "Friend request cancelled."
+msgstr "تم إلغاء طلب الصداقة."
+
+msgid "You cannot send a friend request to yourself."
+msgstr "لا يمكنك إرسال طلب صداقة لنفسك."
+
+msgid "You are already friends."
+msgstr "أنتما أصدقاء بالفعل."
+
+msgid "You must be friends to chat."
+msgstr "يجب أن تكونا أصدقاء للدردشة."
+
+msgid "Messages"
+msgstr "الرسائل"
+
+msgid "See all friends"
+msgstr "عرض كل الأصدقاء"
+
+msgid "Back to Friends"
+msgstr "العودة للأصدقاء"
+
+msgid "Home"
+msgstr "الرئيسية"
+
+msgid "Games"
+msgstr "الألعاب"
+
+msgid "Game Lounge"
+msgstr "صالة الألعاب"
+
+msgid "Lobby"
+msgstr "ردهة الانتظار"
+
+msgid "Create Room"
+msgstr "إنشاء غرفة"
+
+msgid "My Games"
+msgstr "ألعابي"
+
+msgid "Join a Room"
+msgstr "الانضمام لغرفة"
+
+msgid "Game rooms available"
+msgstr "غرف متاحة"
+
+msgid "Host"
+msgstr "المضيف"
+
+msgid "View"
+msgstr "عرض"
+
+msgid "Continue"
+msgstr "متابعة"
+
+msgid "No Active Games"
+msgstr "لا توجد ألعاب نشطة"
+
+msgid "Create or join a game to start playing!"
+msgstr "أنشئ لعبة أو انضم للبدء!"
+
+msgid "Room Name"
+msgstr "اسم الغرفة"
+
+msgid "Enter room name"
+msgstr "أدخل اسم الغرفة"
+
+msgid "Game"
+msgstr "لعبة"
+
+msgid "Max Players"
+msgstr "أقصى عدد من اللاعبين"
+
+msgid "Create Game Room"
+msgstr "إنشاء غرفة لعبة"
+
+msgid "Invite Friends"
+msgstr "دعوة الأصدقاء"
+
+msgid "Share this link with friends to invite them"
+msgstr "شارك هذا الرابط مع أصدقائك لدعوتهم"
+
+msgid "Waiting for Players"
+msgstr "في انتظار اللاعبين"
+
+msgid "Ready"
+msgstr "جاهز"
+
+msgid "Not Ready"
+msgstr "غير جاهز"
+
+msgid "Empty Slot"
+msgstr "مكان شاغر"
+
+msgid "Start Game"
+msgstr "بدء اللعبة"
+
+msgid "Ready to Play"
+msgstr "جاهز للعب"
+
+msgid "Leave Room"
+msgstr "مغادرة الغرفة"
+
+msgid "Join Game Room"
+msgstr "الانضمام لغرفة اللعب"
+
+msgid "Back to Games"
+msgstr "العودة للألعاب"
+
+msgid "Current Turn"
+msgstr "الدور الحالي"
+
+msgid "Roll Dice"
+msgstr "رمي النرد"
+
+msgid "Classic board game for 4 players"
+msgstr "لعبة لوحية كلاسيكية لـ 4 لاعبين"
+
+msgid "Game Room"
+msgstr "غرفة اللعب"
+
+msgid "Available Games"
+msgstr "الألعاب المتاحة"
+
+msgid "Join a game room or create your own"
+msgstr "انضم لغرفة لعبة أو أنشئ واحدة خاصة بك"
+
+msgid "Game status"
+msgstr "حالة اللعبة"
+
+msgid "Players"
+msgstr "اللاعبون"
+
+msgid "Your turn - roll the dice!"
+msgstr "دورك - ارمِ النرد!"
+
+msgid "Waiting for "
+msgstr "في انتظار "
+
+msgid "Rolled "
+msgstr "رمت "
+
+msgid "Click a piece to move"
+msgstr "انقر على قطعة لتحريكها"
+
+msgid "No valid moves"
+msgstr "لا توجد حركة صالحة"
+
+msgid "6 rolled! Roll again!"
+msgstr "6! ارمِ مرة أخرى!"
+
+msgid "Captured!"
+msgstr "تم.capture!"
+
+msgid "finished!"
+msgstr "انتهى!"
+
+msgid "Roll 6 to move out"
+msgstr "ارمِ 6 للخروج"
+
+msgid "Move to finish!"
+msgstr "حرك للإنهاء!"
+
+msgid "Congratulations!"
+msgstr "تهانينا!"
+
+msgid "Game started!"
+msgstr "بدأت اللعبة!"
+
+msgid "Need at least 2 players to start"
+msgstr "تحتاج على الأقل 2 لاعبين للبدء"

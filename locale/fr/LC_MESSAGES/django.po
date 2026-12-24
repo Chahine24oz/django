@@ -1,0 +1,655 @@
+# French translations
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8"
+
+msgid "CoffeDZ"
+msgstr "CoffeDZ"
+
+msgid "Latest Posts"
+msgstr "Derniers Articles"
+
+msgid "Login"
+msgstr "Connexion"
+
+msgid "Register"
+msgstr "Inscription"
+
+msgid "Logout"
+msgstr "Déconnexion"
+
+msgid "Create Post"
+msgstr "Créer un Article"
+
+msgid "Welcome"
+msgstr "Bienvenue"
+
+msgid "Username"
+msgstr "Nom d'utilisateur"
+
+msgid "Password"
+msgstr "Mot de passe"
+
+msgid "Confirm Password"
+msgstr "Confirmer le mot de passe"
+
+msgid "Title"
+msgstr "Titre"
+
+msgid "Content"
+msgstr "Contenu"
+
+msgid "Publish Post"
+msgstr "Publier l'Article"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Back to Posts"
+msgstr "Retour aux Articles"
+
+msgid "No posts yet"
+msgstr "Pas encore d'articles"
+
+msgid "Be the first to create a post!"
+msgstr "Soyez le premier à créer un article !"
+
+msgid "Register to Post"
+msgstr "S'inscrire pour poster"
+
+msgid "Already have an account?"
+msgstr "Vous avez déjà un compte ?"
+
+msgid "Login here"
+msgstr "Se connecter ici"
+
+msgid "Don't have an account?"
+msgstr "Vous n'avez pas de compte ?"
+
+msgid "Register here"
+msgstr "S'inscrire ici"
+
+msgid "Create New Post"
+msgstr "Créer un Nouvel Article"
+
+msgid "Enter post title"
+msgstr "Entrez le titre de l'article"
+
+msgid "Write your post content here..."
+msgstr "Écrivez le contenu de votre article ici..."
+
+msgid "Registration successful!"
+msgstr "Inscription réussie !"
+
+msgid "Post created successfully!"
+msgstr "Article créé avec succès !"
+
+msgid "ago"
+msgstr "il y a"
+
+msgid "Back"
+msgstr "Retour"
+
+msgid "at"
+msgstr "à"
+
+msgid "Edited"
+msgstr "Modifié"
+
+msgid "Like"
+msgstr "J'aime"
+
+msgid "Comment"
+msgstr "Commenter"
+
+msgid "Share"
+msgstr "Partager"
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "comments"
+msgstr "commentaires"
+
+msgid "shares"
+msgstr "partages"
+
+msgid "More Posts"
+msgstr "Plus de Publications"
+
+msgid "No comments yet. Be the first to comment!"
+msgstr "Pas encore de commentaires. Soyez le premier à commenter!"
+
+msgid "Join Now"
+msgstr "Rejoindre"
+
+msgid "Edit Post"
+msgstr "Modifier la Publication"
+
+msgid "Edit"
+msgstr "Modifier"
+
+msgid "Delete Post"
+msgstr "Supprimer la Publication"
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Delete this post?"
+msgstr "Supprimer cette publication?"
+
+msgid "Are you sure you want to delete this post? This action cannot be undone."
+msgstr "Êtes-vous sûr de vouloir supprimer cette publication? Cette action est irréversible."
+
+msgid "Current Media"
+msgstr "Médias Actuels"
+
+msgid "Upload New Media"
+msgstr "Télécharger de Nouveaux Médias"
+
+msgid "Upload new media to replace existing"
+msgstr "Télécharger de nouveaux médias pour remplacer les existants"
+
+msgid "You must be logged in to create a post."
+msgstr "Vous devez être connecté pour créer un article."
+
+msgid "Please fill in all fields."
+msgstr "Veuillez remplir tous les champs."
+
+msgid "Login successful"
+msgstr "Connexion réussie"
+
+msgid "Logout successful"
+msgstr "Déconnexion réussie"
+
+msgid "By"
+msgstr "Par"
+
+msgid "on"
+msgstr "le"
+
+msgid "Profile"
+msgstr "Profil"
+
+msgid "Profile Settings"
+msgstr "Paramètres du Profil"
+
+msgid "Update Profile"
+msgstr "Mettre à jour le Profil"
+
+msgid "Change Password"
+msgstr "Changer le Mot de Passe"
+
+msgid "Current Password"
+msgstr "Mot de Passe Actuel"
+
+msgid "New Password"
+msgstr "Nouveau Mot de Passe"
+
+msgid "Confirm New Password"
+msgstr "Confirmer le Nouveau Mot de Passe"
+
+msgid "Save Changes"
+msgstr "Enregistrer les Modifications"
+
+msgid "Profile updated successfully!"
+msgstr "Profil mis à jour avec succès !"
+
+msgid "Password changed successfully!"
+msgstr "Mot de passe changé avec succès !"
+
+msgid "Incorrect current password."
+msgstr "Mot de passe actuel incorrect."
+
+msgid "Passwords do not match."
+msgstr "Les mots de passe ne correspondent pas."
+
+msgid "Forgot Password?"
+msgstr "Mot de passe oublié ?"
+
+msgid "Reset Password"
+msgstr "Réinitialiser le Mot de Passe"
+
+msgid "Enter your email address"
+msgstr "Entrez votre adresse e-mail"
+
+msgid "Send Reset Link"
+msgstr "Envoyer le Lien de Réinitialisation"
+
+msgid "Password reset email sent!"
+msgstr "E-mail de réinitialisation envoyé !"
+
+msgid "Back to Login"
+msgstr "Retour à la Connexion"
+
+msgid "Email"
+msgstr "E-mail"
+
+msgid "First Name"
+msgstr "Prénom"
+
+msgid "Last Name"
+msgstr "Nom"
+
+msgid "Bio"
+msgstr "Biographie"
+
+msgid "Tell us about yourself"
+msgstr "Parlez-nous de vous"
+
+msgid "Settings"
+msgstr "Paramètres"
+
+msgid "Account"
+msgstr "Compte"
+
+msgid "Security"
+msgstr "Sécurité"
+
+msgid "Delete Account"
+msgstr "Supprimer le Compte"
+
+msgid "Delete my account"
+msgstr "Supprimer mon compte"
+
+msgid "Are you sure you want to delete your account? This action cannot be undone."
+msgstr "Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible."
+
+msgid "Account deleted successfully."
+msgstr "Compte supprimé avec succès."
+
+msgid "Invalid username or password."
+msgstr "Nom d'utilisateur ou mot de passe invalide."
+
+msgid "This email is already registered."
+msgstr "Cet e-mail est déjà enregistré."
+
+msgid "Username already exists."
+msgstr "Le nom d'utilisateur existe déjà."
+
+msgid "Password too similar to username."
+msgstr "Le mot de passe est trop similaire au nom d'utilisateur."
+
+msgid "Password must be at least 8 characters."
+msgstr "Le mot de passe doit contenir au moins 8 caractères."
+
+msgid "Password is too common."
+msgstr "Le mot de passe est trop courant."
+
+msgid "Password must contain at least one number."
+msgstr "Le mot de passe doit contenir au moins un chiffre."
+
+msgid "Stories"
+msgstr "Histoires"
+
+msgid "My Stories"
+msgstr "Mes Histoires"
+
+msgid "Add New Story"
+msgstr "Ajouter une Nouvelle Histoire"
+
+msgid "Add"
+msgstr "Ajouter"
+
+msgid "Posts"
+msgstr "Articles"
+
+msgid "About"
+msgstr "À propos"
+
+msgid "You haven't created any posts yet."
+msgstr "Vous n'avez pas encore créé d'articles."
+
+msgid "Add Story"
+msgstr "Ajouter une Histoire"
+
+msgid "No stories yet"
+msgstr "Pas encore d'histoires"
+
+msgid "Cover Image"
+msgstr "Image de Couverture"
+
+msgid "Profile Picture"
+msgstr "Photo de Profil"
+
+msgid "Theme"
+msgstr "Thème"
+
+msgid "Dark"
+msgstr "Sombre"
+
+msgid "Light"
+msgstr "Clair"
+
+msgid "Auto"
+msgstr "Auto"
+
+msgid "Story created successfully!"
+msgstr "Histoire créée avec succès !"
+
+msgid "Story deleted."
+msgstr "Histoire supprimée."
+
+msgid "Please select an image."
+msgstr "Veuillez sélectionner une image."
+
+msgid "Delete this story?"
+msgstr "Supprimer cette histoire ?"
+
+msgid "Enter your email address to receive a password reset link."
+msgstr "Entrez votre adresse e-mail pour recevoir un lien de réinitialisation."
+
+msgid "Post Type"
+msgstr "Type de Publication"
+
+msgid "Template Style"
+msgstr "Style de Modèle"
+
+msgid "Text"
+msgstr "Texte"
+
+msgid "Image"
+msgstr "Image"
+
+msgid "Gallery"
+msgstr "Galerie"
+
+msgid "Video"
+msgstr "Vidéo"
+
+msgid "Default"
+msgstr "Par défaut"
+
+msgid "Quote"
+msgstr "Citation"
+
+msgid "Minimal"
+msgstr "Minimal"
+
+msgid "Featured"
+msgstr "En vedette"
+
+msgid "Upload Media"
+msgstr "Télécharger Média"
+
+msgid "Drop files here or click to upload"
+msgstr "Déposez les fichiers ici ou cliquez pour télécharger"
+
+msgid "Supports: Images (JPG, PNG, GIF) & Videos (MP4, WebM)"
+msgstr "Supporte: Images (JPG, PNG, GIF) & Vidéos (MP4, WebM)"
+
+msgid "View Details"
+msgstr "Voir les Détails"
+
+msgid "Repost"
+msgstr "Republier"
+
+msgid "Download"
+msgstr "Télécharger"
+
+msgid "Delete this comment?"
+msgstr "Supprimer ce commentaire ?"
+
+msgid "Write a comment..."
+msgstr "Écrire un commentaire..."
+
+msgid "Login to comment"
+msgstr "Se connecter pour commenter"
+
+msgid "You must be logged in to like."
+msgstr "Vous devez être connecté pour aimer."
+
+msgid "You must be logged in to repost."
+msgstr "Vous devez être connecté pour republier."
+
+msgid "Reposts"
+msgstr "Republier"
+
+msgid "reposted"
+msgstr "republié"
+
+msgid "Friends"
+msgstr "Amis"
+
+msgid "Friend Requests"
+msgstr "Demandes d'ami"
+
+msgid "Sent Requests"
+msgstr "Demandes envoyées"
+
+msgid "My Friends"
+msgstr "Mes Amis"
+
+msgid "Accept"
+msgstr "Accepter"
+
+msgid "Reject"
+msgstr "Refuser"
+
+msgid "Pending"
+msgstr "En attente"
+
+msgid "Friends since"
+msgstr "Amis depuis"
+
+msgid "No friends yet"
+msgstr "Pas encore d'amis"
+
+msgid "Find Friends"
+msgstr "Trouver des amis"
+
+msgid "Remove this friend?"
+msgstr "Retirer cet ami ?"
+
+msgid "Remove this friend"
+msgstr "Retirer cet ami"
+
+msgid "Chat"
+msgstr "Discussion"
+
+msgid "Start Conversation"
+msgstr "Commencer une conversation"
+
+msgid "No messages yet"
+msgstr "Pas de messages"
+
+msgid "No messages yet. Start the conversation!"
+msgstr "Pas encore de messages. Commencez la conversation !"
+
+msgid "Type a message..."
+msgstr "Écrivez un message..."
+
+msgid "Add Friend"
+msgstr "Ajouter un ami"
+
+msgid "Remove Friend"
+msgstr "Supprimer l'ami"
+
+msgid "Request Pending"
+msgstr "Demande en attente"
+
+msgid "Accept Friend Request"
+msgstr "Accepter la demande d'ami"
+
+msgid "Friend request sent!"
+msgstr "Demande d'ami envoyée !"
+
+msgid "Friend request already sent."
+msgstr "Demande d'ami déjà envoyée."
+
+msgid "Friend request accepted! You can now chat."
+msgstr "Demande d'ami acceptée ! Vous pouvez maintenant discuter."
+
+msgid "Friend request rejected."
+msgstr "Demande d'ami refusée."
+
+msgid "Friend request cancelled."
+msgstr "Demande d'ami annulée."
+
+msgid "You cannot send a friend request to yourself."
+msgstr "Vous ne pouvez pas vous envoyer une demande d'ami."
+
+msgid "You are already friends."
+msgstr "Vous êtes déjà amis."
+
+msgid "You must be friends to chat."
+msgstr "Vous devez être amis pour discuter."
+
+msgid "Messages"
+msgstr "Messages"
+
+msgid "See all friends"
+msgstr "Voir tous les amis"
+
+msgid "Back to Friends"
+msgstr "Retour aux amis"
+
+msgid "Home"
+msgstr "Accueil"
+
+msgid "Games"
+msgstr "Jeux"
+
+msgid "Game Lounge"
+msgstr "Salon de Jeux"
+
+msgid "Lobby"
+msgstr "Hall"
+
+msgid "Create Room"
+msgstr "Créer une Salle"
+
+msgid "My Games"
+msgstr "Mes Jeux"
+
+msgid "Join a Room"
+msgstr "Rejoindre une Salle"
+
+msgid "Game rooms available"
+msgstr "Salles disponibles"
+
+msgid "Host"
+msgstr "Hôte"
+
+msgid "View"
+msgstr "Voir"
+
+msgid "Continue"
+msgstr "Continuer"
+
+msgid "No Active Games"
+msgstr "Pas de Jeux Actifs"
+
+msgid "Create or join a game to start playing!"
+msgstr "Créez ou rejoignez un jeu pour commencer !"
+
+msgid "Room Name"
+msgstr "Nom de la Salle"
+
+msgid "Enter room name"
+msgstr "Entrez le nom de la salle"
+
+msgid "Game"
+msgstr "Jeu"
+
+msgid "Max Players"
+msgstr "Joueurs Maximum"
+
+msgid "Create Game Room"
+msgstr "Créer une Salle de Jeu"
+
+msgid "Invite Friends"
+msgstr "Inviter des Amis"
+
+msgid "Share this link with friends to invite them"
+msgstr "Partagez ce lien avec vos amis pour les inviter"
+
+msgid "Waiting for Players"
+msgstr "En Attente de Joueurs"
+
+msgid "Ready"
+msgstr "Prêt"
+
+msgid "Not Ready"
+msgstr "Pas Prêt"
+
+msgid "Empty Slot"
+msgstr "Place Vide"
+
+msgid "Start Game"
+msgstr "Démarrer le Jeu"
+
+msgid "Ready to Play"
+msgstr "Prêt à Jouer"
+
+msgid "Leave Room"
+msgstr "Quitter la Salle"
+
+msgid "Join Game Room"
+msgstr "Rejoindre la Salle de Jeu"
+
+msgid "Back to Games"
+msgstr "Retour aux Jeux"
+
+msgid "Current Turn"
+msgstr "Tour Actuel"
+
+msgid "Roll Dice"
+msgstr "Lancer le Dé"
+
+msgid "Classic board game for 4 players"
+msgstr "Jeu de plateau classique pour 4 joueurs"
+
+msgid "Game Room"
+msgstr "Salle de Jeu"
+
+msgid "Available Games"
+msgstr "Jeux Disponibles"
+
+msgid "Join a game room or create your own"
+msgstr "Rejoignez une salle de jeu ou créez la vôtre"
+
+msgid "Game status"
+msgstr "État du Jeu"
+
+msgid "Players"
+msgstr "Joueurs"
+
+msgid "Your turn - roll the dice!"
+msgstr "Votre tour - lancez les dés!"
+
+msgid "Waiting for "
+msgstr "En attente de "
+
+msgid "Rolled "
+msgstr "Lancé "
+
+msgid "Click a piece to move"
+msgstr "Cliquez sur un pion pour le déplacer"
+
+msgid "No valid moves"
+msgstr "Aucun coup valide"
+
+msgid "6 rolled! Roll again!"
+msgstr "6 sortit! Relancez!"
+
+msgid "Captured!"
+msgstr "Capturé!"
+
+msgid "finished!"
+msgstr "terminé!"
+
+msgid "Roll 6 to move out"
+msgstr "Lancez 6 pour sortir"
+
+msgid "Move to finish!"
+msgstr "Déplacez pour finir!"
+
+msgid "Congratulations!"
+msgstr "Félicitations!"
+
+msgid "Game started!"
+msgstr "La partie a commencé!"
+
+msgid "Need at least 2 players to start"
+msgstr "Il faut au moins 2 joueurs pour commencer"

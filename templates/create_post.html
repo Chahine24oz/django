@@ -1,0 +1,391 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}CoffeDZ - {% if current_lang == 'ar' %}استوديو المنشورات{% else %}{% trans "Create New Post" %}{% endif %}{% endblock %}
+{% block main_class %}full-bleed-main{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'posts/post_studio.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="studio-shell">
+    <header class="studio-header">
+        <h1>
+            <i class="fas fa-wand-magic-sparkles"></i>
+            {% if current_lang == 'ar' %}استوديو إنشاء المنشورات{% elif current_lang == 'fr' %}Studio de publication{% else %}Post Creation Studio{% endif %}
+        </h1>
+        <a href="{% url 'home' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i>
+            {% if current_lang == 'ar' %}العودة للرئيسية{% else %}{% trans "Back" %}{% endif %}
+        </a>
+    </header>
+
+    <div class="studio-grid">
+        <!-- Left: Full Editor Controls -->
+        <section class="studio-card">
+            <form method="post" enctype="multipart/form-data" id="postForm">
+                {% csrf_token %}
+                <input type="hidden" name="style_data" id="styleDataInput" value="{}">
+                <input type="hidden" name="template" value="default">
+
+                <!-- 1. Post Type -->
+                <div class="studio-section">
+                    <div class="studio-label">
+                        <span><i class="fas fa-layer-group"></i> {% if current_lang == 'ar' %}نوع المنشور{% else %}{% trans "Post Type" %}{% endif %}</span>
+                    </div>
+                    <div class="type-pills">
+                        <label class="type-pill">
+                            <input type="radio" name="post_type" value="text" checked>
+                            <span class="type-pill-box">
+                                <i class="fas fa-font"></i>
+                                <span>{% if current_lang == 'ar' %}نص وخلفية{% else %}{% trans "Text" %}{% endif %}</span>
+                            </span>
+                        </label>
+                        <label class="type-pill">
+                            <input type="radio" name="post_type" value="image">
+                            <span class="type-pill-box">
+                                <i class="fas fa-image"></i>
+                                <span>{% if current_lang == 'ar' %}صورة + تعديل{% else %}{% trans "Image" %}{% endif %}</span>
+                            </span>
+                        </label>
+                        <label class="type-pill">
+                            <input type="radio" name="post_type" value="images">
+                            <span class="type-pill-box">
+                                <i class="fas fa-images"></i>
+                                <span>{% if current_lang == 'ar' %}ألبوم صور{% else %}{% trans "Gallery" %}{% endif %}</span>
+                            </span>
+                        </label>
+                        <label class="type-pill">
+                            <input type="radio" name="post_type" value="video">
+                            <span class="type-pill-box">
+                                <i class="fas fa-video"></i>
+                                <span>{% if current_lang == 'ar' %}فيديو{% else %}{% trans "Video" %}{% endif %}</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 2. Title + Rich Text Toolbar + Textarea -->
+                <div class="studio-section">
+                    <div class="studio-label">
+                        <span><i class="fas fa-pen-fancy"></i> {% if current_lang == 'ar' %}الكتابة والتنسيق{% elif current_lang == 'fr' %}Texte et mise en forme{% else %}Write &amp; Format{% endif %}</span>
+                    </div>
+
+                    <input
+                        type="text"
+                        name="title"
+                        id="postTitle"
+                        class="studio-title-input"
+                        placeholder="{% if current_lang == 'ar' %}عنوان المنشور (اختياري)...{% elif current_lang == 'fr' %}Titre (optionnel)…{% else %}Post title (optional)…{% endif %}"
+                    >
+
+                    <!-- Formatting Toolbar -->
+                    <div class="format-toolbar">
+                        <div class="tool-group">
+                            <button type="button" class="tool-btn" id="btnBold" title="Bold"><i class="fas fa-bold"></i></button>
+                            <button type="button" class="tool-btn" id="btnItalic" title="Italic"><i class="fas fa-italic"></i></button>
+                            <button type="button" class="tool-btn" id="btnUnderline" title="Underline"><i class="fas fa-underline"></i></button>
+                        </div>
+
+                        <div class="tool-group">
+                            <button type="button" class="tool-btn" data-align="start" title="Align Start"><i class="fas fa-align-right"></i></button>
+                            <button type="button" class="tool-btn" data-align="center" title="Center"><i class="fas fa-align-center"></i></button>
+                            <button type="button" class="tool-btn" data-align="end" title="Align End"><i class="fas fa-align-left"></i></button>
+                        </div>
+
+                        <div class="tool-group">
+                            <select id="fontFamilySelect" class="tool-select" title="Font">
+                                <option value="cairo">{% if current_lang == 'ar' %}خط عصري{% else %}Modern{% endif %}</option>
+                                <option value="outfit">{% if current_lang == 'ar' %}خط أنيق{% else %}Outfit{% endif %}</option>
+                                <option value="serif">{% if current_lang == 'ar' %}خط كلاسيكي{% else %}Classic Serif{% endif %}</option>
+                                <option value="mono">{% if current_lang == 'ar' %}خط تقني{% else %}Monospace{% endif %}</option>
+                            </select>
+
+                            <select id="fontSizeSelect" class="tool-select" title="Size">
+                                <option value="sm">{% if current_lang == 'ar' %}صغير{% else %}Small{% endif %}</option>
+                                <option value="md" selected>{% if current_lang == 'ar' %}عادي{% else %}Normal{% endif %}</option>
+                                <option value="lg">{% if current_lang == 'ar' %}كبير{% else %}Large{% endif %}</option>
+                                <option value="xl">{% if current_lang == 'ar' %}ضخم{% else %}XL{% endif %}</option>
+                            </select>
+                        </div>
+
+                        <div class="tool-group">
+                            <button type="button" class="color-dot-btn" data-color="" title="Default" style="background:linear-gradient(135deg,#fff 50%,#1e293b 50%);"></button>
+                            <button type="button" class="color-dot-btn" data-color="#ffffff" style="background:#ffffff;"></button>
+                            <button type="button" class="color-dot-btn" data-color="#1e293b" style="background:#1e293b;"></button>
+                            <button type="button" class="color-dot-btn" data-color="#ffe066" style="background:#ffe066;"></button>
+                            <button type="button" class="color-dot-btn" data-color="#ff6b81" style="background:#ff6b81;"></button>
+                            <button type="button" class="color-dot-btn" data-color="#38ef7d" style="background:#38ef7d;"></button>
+                            <input type="color" id="customTextColor" class="color-picker-native" value="#ffffff" title="{% if current_lang == 'ar' %}لون خط مخصص{% else %}Custom text color{% endif %}">
+                        </div>
+                    </div>
+
+                    <div class="studio-textarea-wrap" id="textareaWrap">
+                        <textarea
+                            name="content"
+                            id="postContent"
+                            class="studio-textarea"
+                            placeholder="{% if current_lang == 'ar' %}بماذا تفكر اليوم؟ اكتب منشورك وأضف له خلفية رائعة أو إيموجي...{% elif current_lang == 'fr' %}Exprimez-vous et personnalisez votre publication…{% else %}What's on your mind? Style your text, pick a background, or edit photos…{% endif %}"
+                        ></textarea>
+                    </div>
+
+                    <!-- Quick Text Emoji Inserter -->
+                    <div class="text-emoji-bar">
+                        <button type="button" class="text-emoji-btn" data-emoji="☕">☕</button>
+                        <button type="button" class="text-emoji-btn" data-emoji="🔥">🔥</button>
+                        <button type="button" class="text-emoji-btn" data-emoji="❤️">❤️</button>
+                        <button type="button" class="text-emoji-btn" data-emoji="😂">😂</button>
+                        <button type="button" class="text-emoji-btn" data-emoji="😍">😍</button>
+                        <button type="button" class="text-emoji-btn" data-emoji="✨">✨</button>
+                        <button type="button" class="text-emoji-btn" data-emoji="🎉">🎉</button>
+                        <button type="button" class="text-emoji-btn" data-emoji="👑">👑</button>
+                        <button type="button" class="text-emoji-btn" data-emoji="🇩🇿">🇩🇿</button>
+                        <button type="button" class="text-emoji-btn" data-emoji="👏">👏</button>
+                        <button type="button" class="text-emoji-btn" data-emoji="🌟">🌟</button>
+                        <button type="button" class="text-emoji-btn" data-emoji="😎">😎</button>
+                    </div>
+                </div>
+
+                <!-- 3. Post Background Picker -->
+                <div class="studio-section">
+                    <div class="studio-label">
+                        <span><i class="fas fa-palette"></i> {% if current_lang == 'ar' %}خلفية المنشور النصي{% elif current_lang == 'fr' %}Arrière-plan du texte{% else %}Post Background{% endif %}</span>
+                    </div>
+                    <div class="bg-swatches">
+                        <button type="button" class="bg-swatch none-swatch active" data-bg="none" title="{% if current_lang == 'ar' %}بدون خلفية{% else %}None{% endif %}"><i class="fas fa-ban"></i></button>
+                        <button type="button" class="bg-swatch" data-bg="sunset" style="background:linear-gradient(135deg,#ff512f,#dd2476);" title="Sunset"></button>
+                        <button type="button" class="bg-swatch" data-bg="ocean" style="background:linear-gradient(135deg,#0072ff,#00c6ff);" title="Ocean"></button>
+                        <button type="button" class="bg-swatch" data-bg="emerald" style="background:linear-gradient(135deg,#11998e,#38ef7d);" title="Emerald"></button>
+                        <button type="button" class="bg-swatch" data-bg="coffee" style="background:linear-gradient(135deg,#4b2c20,#8d5524,#c68642);" title="Coffee"></button>
+                        <button type="button" class="bg-swatch" data-bg="royal" style="background:linear-gradient(135deg,#654ea3,#eaafc8);" title="Royal"></button>
+                        <button type="button" class="bg-swatch" data-bg="midnight" style="background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);" title="Midnight"></button>
+                        <button type="button" class="bg-swatch" data-bg="rose" style="background:linear-gradient(135deg,#eb3349,#f45c43);" title="Rose"></button>
+                        <button type="button" class="bg-swatch" data-bg="gold" style="background:linear-gradient(135deg,#f7971e,#ffd200);" title="Gold"></button>
+                        <button type="button" class="bg-swatch" data-bg="aurora" style="background:linear-gradient(135deg,#7f00ff,#e100ff,#00d4ff);" title="Aurora"></button>
+                        <button type="button" class="bg-swatch" data-bg="peach" style="background:linear-gradient(135deg,#ff9a9e,#fecfef);" title="Peach"></button>
+                        <button type="button" class="bg-swatch" data-bg="forest" style="background:linear-gradient(135deg,#134e5e,#71b280);" title="Forest"></button>
+                        <label class="bg-swatch none-swatch" title="{% if current_lang == 'ar' %}لون خلفية مخصص{% else %}Custom background{% endif %}">
+                            <i class="fas fa-eye-dropper"></i>
+                            <input type="color" id="customBgColor" value="#6f4e37" style="position:absolute;opacity:0;inset:0;cursor:pointer;">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 4. Media Upload + Photo Editor Launcher -->
+                <div class="studio-section" id="mediaGroup" style="display:none;">
+                    <div class="studio-label">
+                        <span><i class="fas fa-photo-film"></i> {% if current_lang == 'ar' %}الصور والفيديو (يمكنك إضافة إيموجي وفلاتر على كل صورة!){% elif current_lang == 'fr' %}Photos &amp; Vidéos (éditez avec emojis et filtres !){% else %}Photos &amp; Videos (add emojis, text &amp; filters to any photo!){% endif %}</span>
+                    </div>
+
+                    <div class="upload-dropzone" id="uploadDropzone">
+                        <input type="file" name="media" id="mediaInput" accept="image/*,video/*" multiple>
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>{% if current_lang == 'ar' %}اسحب الصور أو الفيديو هنا أو انقر للاختيار{% elif current_lang == 'fr' %}Glissez vos fichiers ici ou cliquez{% else %}Drop photos/videos here or click to upload{% endif %}</p>
+                        <small>{% if current_lang == 'ar' %}بعد رفع الصورة اضغط على «تعديل وإيموجي» لتزيينها!{% else %}After uploading a photo, click “Edit &amp; Emojis” to customize it!{% endif %}</small>
+                    </div>
+
+                    <div class="media-cards-grid" id="mediaCardsGrid"></div>
+                </div>
+
+                <!-- Submit -->
+                <div class="studio-actions">
+                    <button type="submit" class="btn btn-primary" id="publishBtn">
+                        <i class="fas fa-paper-plane"></i>
+                        {% if current_lang == 'ar' %}نشر المنشور{% else %}{% trans "Publish Post" %}{% endif %}
+                    </button>
+                    <a href="{% url 'home' %}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> {% trans "Cancel" %}
+                    </a>
+                </div>
+            </form>
+        </section>
+
+        <!-- Right: Live Feed Preview -->
+        <aside class="studio-card preview-sticky">
+            <div class="studio-label">
+                <span><i class="fas fa-eye"></i> {% if current_lang == 'ar' %}معاينة مباشرة للمنشور{% elif current_lang == 'fr' %}Aperçu en direct{% else %}Live Post Preview{% endif %}</span>
+            </div>
+
+            <div class="preview-card-frame">
+                <div class="preview-author">
+                    <div class="preview-avatar">
+                        {% if user.profile.picture and user.profile.picture.name != 'default_avatar.png' %}
+                            <img src="{{ user.profile.picture.url }}" alt="{{ user.username }}">
+                        {% else %}
+                            {{ user.username.0|upper }}
+                        {% endif %}
+                    </div>
+                    <div class="preview-author-meta">
+                        <strong>{{ user.username }}</strong>
+                        <small>{% if current_lang == 'ar' %}الآن · CoffeDZ{% else %}Just now · CoffeDZ{% endif %}</small>
+                    </div>
+                </div>
+
+                <div class="preview-media-box" id="previewMediaBox"></div>
+                <div id="previewContentBox"></div>
+
+                <div class="preview-footer-fake">
+                    <span><i class="far fa-heart"></i> {% trans "Like" %}</span>
+                    <span><i class="far fa-comment"></i> {% if current_lang == 'ar' %}تعليق{% else %}Comment{% endif %}</span>
+                    <span><i class="fas fa-retweet"></i> {% if current_lang == 'ar' %}مشاركة{% else %}Repost{% endif %}</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<!-- Interactive Canvas Photo Editor Modal -->
+<div class="photo-editor-modal" id="photoEditorModal">
+    <div class="photo-editor-dialog">
+        <div class="pe-header">
+            <h3>
+                <i class="fas fa-wand-magic-sparkles"></i>
+                {% if current_lang == 'ar' %}محرر الصور — أضف إيموجي، كتابة، وفلاتر{% elif current_lang == 'fr' %}Éditeur photo — Emojis, texte et filtres{% else %}Photo Editor — Emojis, Text &amp; Filters{% endif %}
+            </h3>
+            <button type="button" class="tool-btn" id="peCloseBtn"><i class="fas fa-times"></i></button>
+        </div>
+
+        <div class="pe-body">
+            <div class="pe-canvas-stage">
+                <canvas id="photoEditorCanvas"></canvas>
+                <div class="pe-stage-tip">
+                    <i class="fas fa-hand-pointer"></i>
+                    {% if current_lang == 'ar' %}اسحب أي إيموجي أو نص لتحريكه على الصورة، وعدّل حجمه وتدويره من القائمة{% elif current_lang == 'fr' %}Glissez les emojis ou le texte sur la photo pour les déplacer{% else %}Drag any emoji or text anywhere on the photo, then resize or rotate it{% endif %}
+                </div>
+            </div>
+
+            <div class="pe-tools">
+                <div class="pe-tabs">
+                    <button type="button" class="pe-tab active" data-petab="emojis">
+                        <i class="fas fa-smile"></i>
+                        <span>{% if current_lang == 'ar' %}إيموجي{% else %}Emojis{% endif %}</span>
+                    </button>
+                    <button type="button" class="pe-tab" data-petab="text">
+                        <i class="fas fa-font"></i>
+                        <span>{% if current_lang == 'ar' %}نص{% else %}Text{% endif %}</span>
+                    </button>
+                    <button type="button" class="pe-tab" data-petab="filters">
+                        <i class="fas fa-sliders-h"></i>
+                        <span>{% if current_lang == 'ar' %}فلاتر{% else %}Filters{% endif %}</span>
+                    </button>
+                </div>
+
+                <!-- Pane 1: Emoji Stickers -->
+                <div class="pe-pane active" data-pepane="emojis">
+                    <div class="pe-emoji-grid">
+                        <button type="button" class="pe-sticker-btn" data-emoji="😂">😂</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="🔥">🔥</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="❤️">❤️</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="😍">😍</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="👑">👑</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="☕">☕</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="🎉">🎉</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="😎">😎</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="⭐">⭐</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="💥">💥</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="🥳">🥳</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="👏">👏</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="🇩🇿">🇩🇿</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="🦋">🦋</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="🌹">🌹</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="💯">💯</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="✨">✨</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="🫶">🫶</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="😱">😱</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="🤍">🤍</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="🎲">🎲</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="🏆">🏆</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="🎶">🎶</button>
+                        <button type="button" class="pe-sticker-btn" data-emoji="🍕">🍕</button>
+                    </div>
+                </div>
+
+                <!-- Pane 2: Text Overlay on Photo -->
+                <div class="pe-pane" data-pepane="text">
+                    <input type="text" id="peTextInput" class="pe-text-input" maxlength="60" placeholder="{% if current_lang == 'ar' %}اكتب نصاً لإضافته على الصورة...{% else %}Type text to place on photo…{% endif %}">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:0.82rem;">
+                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                            <input type="color" id="peTextColor" value="#ffffff" class="color-picker-native">
+                            <span>{% if current_lang == 'ar' %}لون النص{% else %}Color{% endif %}</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                            <input type="checkbox" id="peTextPill" checked>
+                            <span>{% if current_lang == 'ar' %}خلفية للنص{% else %}Pill BG{% endif %}</span>
+                        </label>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="peAddTextBtn">
+                        <i class="fas fa-plus"></i> {% if current_lang == 'ar' %}إضافة النص على الصورة{% else %}Add Text to Photo{% endif %}
+                    </button>
+                </div>
+
+                <!-- Pane 3: Photo Filters & Lighting -->
+                <div class="pe-pane" data-pepane="filters">
+                    <div class="pe-filter-grid">
+                        <button type="button" class="pe-filter-btn active" data-filter="none">{% if current_lang == 'ar' %}أصلي{% else %}Original{% endif %}</button>
+                        <button type="button" class="pe-filter-btn" data-filter="coffee">{% if current_lang == 'ar' %}قهوة دافئة ☕{% else %}Warm Coffee{% endif %}</button>
+                        <button type="button" class="pe-filter-btn" data-filter="vivid">{% if current_lang == 'ar' %}ألوان حيوية{% else %}Vivid{% endif %}</button>
+                        <button type="button" class="pe-filter-btn" data-filter="bw">{% if current_lang == 'ar' %}أبيض وأسود{% else %}B&amp;W{% endif %}</button>
+                        <button type="button" class="pe-filter-btn" data-filter="vintage">{% if current_lang == 'ar' %}كلاسيكي{% else %}Vintage{% endif %}</button>
+                        <button type="button" class="pe-filter-btn" data-filter="cool">{% if current_lang == 'ar' %}بارد{% else %}Cool{% endif %}</button>
+                        <button type="button" class="pe-filter-btn" data-filter="cinematic">{% if current_lang == 'ar' %}سينمائي{% else %}Cinematic{% endif %}</button>
+                        <button type="button" class="pe-filter-btn" data-filter="glow">{% if current_lang == 'ar' %}إشراقة ✨{% else %}Soft Glow{% endif %}</button>
+                    </div>
+
+                    <label class="pe-slider-row">
+                        <span>{% if current_lang == 'ar' %}السطوع{% else %}Brightness{% endif %}</span>
+                        <input type="range" id="peBrightness" min="60" max="150" value="100">
+                    </label>
+                    <label class="pe-slider-row">
+                        <span>{% if current_lang == 'ar' %}التباين{% else %}Contrast{% endif %}</span>
+                        <input type="range" id="peContrast" min="60" max="150" value="100">
+                    </label>
+                </div>
+
+                <!-- Selected Sticker / Text Controls -->
+                <div class="pe-selected-box" id="peSelectedControls" style="display:none;">
+                    <label class="pe-slider-row">
+                        <span><i class="fas fa-expand-arrows-alt"></i> {% if current_lang == 'ar' %}حجم العنصر المحدد{% else %}Selected Size{% endif %}</span>
+                        <input type="range" id="peOverlaySize" min="24" max="260" value="96">
+                    </label>
+                    <label class="pe-slider-row">
+                        <span><i class="fas fa-sync-alt"></i> {% if current_lang == 'ar' %}تدوير{% else %}Rotate{% endif %}</span>
+                        <input type="range" id="peOverlayRotation" min="-180" max="180" value="0">
+                    </label>
+                    <button type="button" class="btn btn-danger btn-sm" id="peDeleteOverlayBtn">
+                        <i class="fas fa-trash"></i> {% if current_lang == 'ar' %}حذف العنصر المحدد{% else %}Remove Selected{% endif %}
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="pe-footer">
+            <div class="pe-footer-left">
+                <button type="button" class="btn btn-secondary btn-sm" id="peUndoBtn">
+                    <i class="fas fa-undo"></i> {% if current_lang == 'ar' %}تراجع{% else %}Undo{% endif %}
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="peClearAllBtn">
+                    <i class="fas fa-eraser"></i> {% if current_lang == 'ar' %}مسح الكل{% else %}Reset{% endif %}
+                </button>
+            </div>
+            <div class="pe-footer-right">
+                <button type="button" class="btn btn-secondary btn-sm" id="peCancelBtn">{% trans "Cancel" %}</button>
+                <button type="button" class="btn btn-primary btn-sm" id="peApplyBtn">
+                    <i class="fas fa-check"></i> {% if current_lang == 'ar' %}حفظ التعديلات على الصورة{% else %}Apply to Photo{% endif %}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+window.POST_STUDIO_CONFIG = {
+    editPhotoLabel: "{% if current_lang == 'ar' %}تعديل وإيموجي{% elif current_lang == 'fr' %}Éditer & Emojis{% else %}Edit & Emojis{% endif %}",
+    editedBadgeLabel: "{% if current_lang == 'ar' %}معدّلة{% elif current_lang == 'fr' %}Modifiée{% else %}Edited{% endif %}",
+    previewPlaceholder: "{% if current_lang == 'ar' %}ستظهر معاينة منشورك هنا مباشرة...{% elif current_lang == 'fr' %}Votre aperçu apparaîtra ici…{% else %}Your live post preview will appear here…{% endif %}",
+    initialStyle: {}
+};
+</script>
+<script src="{% static 'posts/post_studio.js' %}"></script>
+{% endblock %}

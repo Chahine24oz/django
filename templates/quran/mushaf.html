@@ -1,0 +1,186 @@
+{% extends 'quran/base_quran.html' %}
+
+{% block quran_content %}
+<div class="rq-mushaf-toolbar">
+    <div class="rq-toolbar-group">
+        <label for="rqMushafSurahSelect" style="font-weight:700;font-size:0.88rem;">السورة:</label>
+        <select id="rqMushafSurahSelect" class="rq-select" data-mode="{{ mode }}">
+            {% for s in surahs %}
+            <option value="{{ s.number }}" {% if current_surah and s.number == current_surah.number %}selected{% endif %}>
+                {{ s.number }}. سورة {{ s.name_ar }} ({{ s.verses_count }} آية)
+            </option>
+            {% endfor %}
+        </select>
+
+        {% if current_surah %}
+            {% if mode == 'page' %}
+            <a href="{% url 'quran:mushaf_surah' current_surah.number %}?mode=scroll" class="rq-btn rq-btn-outline rq-btn-sm">
+                <i class="fas fa-stream"></i> القراءة المستمرة
+            </a>
+            {% else %}
+            <a href="{% url 'quran:mushaf_surah' current_surah.number %}?mode=page" class="rq-btn rq-btn-outline rq-btn-sm">
+                <i class="fas fa-columns"></i> وضع الصفحات
+            </a>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <div class="rq-toolbar-group">
+        <button type="button" class="rq-btn rq-btn-outline rq-btn-sm" id="rqFontMinus" title="تصغير الخط" aria-label="تصغير الخط">
+            <i class="fas fa-minus"></i> أ
+        </button>
+        <button type="button" class="rq-btn rq-btn-outline rq-btn-sm" id="rqFontPlus" title="تكبير الخط" aria-label="تكبير الخط">
+            <i class="fas fa-plus"></i> أ
+        </button>
+        <button type="button" class="rq-btn rq-btn-outline rq-btn-sm" id="rqMushafThemeBtn" title="تبديل خلفية المصحف">
+            <i class="fas fa-adjust"></i> ورقي / ليلي
+        </button>
+        {% if current_surah %}
+        <a href="{% url 'quran:tafsir_surah' current_surah.number %}" class="rq-btn rq-btn-gold rq-btn-sm">
+            <i class="fas fa-scroll"></i> التفسير والمفردات
+        </a>
+        <a href="{% url 'quran:memorize_surah' current_surah.number %}" class="rq-btn rq-btn-primary rq-btn-sm">
+            <i class="fas fa-feather-alt"></i> احفظ هذه السورة
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+{% include 'quran/_audio_player.html' %}
+
+{% if surah_info %}
+<details class="rq-mushaf-info-details">
+    <summary><i class="fas fa-info-circle"></i> معلومات عن سورة {{ current_surah.name_ar }} (الفضل، المقاصد، سبب النزول)</summary>
+    <div class="rq-mushaf-info-body">
+        <p><strong>التعريف بالسورة:</strong> {{ surah_info.summary_ar }}</p>
+        {% if surah_info.virtues_ar %}<p><strong>فضلها:</strong> {{ surah_info.virtues_ar }}</p>{% endif %}
+        {% if surah_info.revelation_context_ar %}<p><strong>مناسبتها:</strong> {{ surah_info.revelation_context_ar }}</p>{% endif %}
+    </div>
+</details>
+{% endif %}
+
+<!-- Authentic Mushaf Page -->
+<article class="rq-mushaf-page" id="rqMushafPage"
+         data-surah="{{ current_surah.number }}"
+         data-mode="{{ mode }}"
+         data-authenticated="{% if user.is_authenticated %}1{% else %}0{% endif %}"
+         data-save-pos-url="{% url 'quran:api_save_position' %}"
+         data-status-url="{% url 'quran:api_verse_status' %}">
+
+    <div class="rq-mushaf-meta-bar">
+        <span>الجزء الثلاثون • جزء عمّ</span>
+        <span>
+            {% if mode == 'page' %}
+                الصفحة {{ current_page }} (مصحف حفص)
+            {% else %}
+                سورة {{ current_surah.name_ar }} • {{ current_surah.verses_count }} آية
+            {% endif %}
+        </span>
+        <span>رواية حفص عن عاصم</span>
+    </div>
+
+    {% for block in surah_blocks %}
+        {% if block.starts_surah or mode == 'scroll' %}
+        <div class="rq-surah-banner">
+            <h2>سورة {{ block.surah.name_ar }}</h2>
+            <small>{{ block.surah.get_revelation_place_display }} • آياتها {{ block.surah.verses_count }}</small>
+        </div>
+        <div class="rq-basmalah quran-text">{{ basmalah }}</div>
+        {% endif %}
+
+        <div class="rq-mushaf-body quran-text">
+            {% for v in block.verses %}
+            <span class="rq-ayah-span status-{{ v.user_status }}"
+                  data-verse-id="{{ v.id }}"
+                  data-surah-name="{{ block.surah.name_ar }}"
+                  data-surah-num="{{ block.surah.number }}"
+                  data-verse-num="{{ v.number }}"
+                  data-status="{{ v.user_status }}"
+                  title="اضغط لتحديد حالة حفظ الآية {{ v.number }}">{{ v.text_uthmani }}</span>
+            {% endfor %}
+        </div>
+    {% empty %}
+        <p style="text-align:center;padding:2rem;">لا توجد آيات للعرض في هذا الموضع.</p>
+    {% endfor %}
+
+    <div class="rq-mushaf-meta-bar" style="border-bottom:0;border-top:1px solid rgba(200,155,60,0.4);padding-top:0.75rem;padding-bottom:0;margin-top:1.4rem;margin-bottom:0;">
+        <span>اضغط على أي آية لتحديث حالة حفظها</span>
+        <span>
+            {% if mode == 'page' %}صفحة {{ current_page }} من 604{% else %}سورة {{ current_surah.name_ar }}{% endif %}
+        </span>
+    </div>
+</article>
+
+<!-- Pager -->
+<div class="rq-mushaf-pager">
+    {% if mode == 'page' %}
+        {% if prev_page %}
+        <a href="{% url 'quran:mushaf' %}?mode=page&page={{ prev_page }}" class="rq-btn rq-btn-outline">
+            <i class="fas fa-arrow-right"></i> الصفحة السابقة ({{ prev_page }})
+        </a>
+        {% else %}
+        <span></span>
+        {% endif %}
+
+        <span style="font-weight:700;color:var(--rq-ink-muted);">صفحة {{ current_page }}</span>
+
+        {% if next_page %}
+        <a href="{% url 'quran:mushaf' %}?mode=page&page={{ next_page }}" class="rq-btn rq-btn-primary">
+            الصفحة التالية ({{ next_page }}) <i class="fas fa-arrow-left"></i>
+        </a>
+        {% else %}
+        <span></span>
+        {% endif %}
+    {% else %}
+        {% if prev_surah %}
+        <a href="{% url 'quran:mushaf_surah' prev_surah.number %}?mode=scroll" class="rq-btn rq-btn-outline">
+            <i class="fas fa-arrow-right"></i> سورة {{ prev_surah.name_ar }}
+        </a>
+        {% else %}
+        <span></span>
+        {% endif %}
+
+        <span style="font-weight:700;color:var(--rq-ink-muted);">سورة {{ current_surah.name_ar }}</span>
+
+        {% if next_surah %}
+        <a href="{% url 'quran:mushaf_surah' next_surah.number %}?mode=scroll" class="rq-btn rq-btn-primary">
+            سورة {{ next_surah.name_ar }} <i class="fas fa-arrow-left"></i>
+        </a>
+        {% else %}
+        <span></span>
+        {% endif %}
+    {% endif %}
+</div>
+
+<!-- Quick Verse Status Popover -->
+<div class="rq-popover-backdrop" id="rqVersePopover" role="dialog" aria-modal="true" aria-labelledby="rqPopTitle">
+    <div class="rq-popover-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+            <strong id="rqPopTitle" style="color:var(--rq-emerald);">سورة ...</strong>
+            <button type="button" class="rq-btn rq-btn-outline rq-btn-sm" id="rqPopClose" aria-label="إغلاق">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="rqPopVerseText" class="rq-verse-stage quran-text" style="font-size:1.7rem;padding:0.9rem;"></div>
+        <div id="rqPopAudioRow" style="display:none;margin-bottom:0.75rem;text-align:center;">
+            <button type="button" class="rq-btn rq-btn-gold rq-btn-sm" id="rqPopPlayVerseBtn">
+                <i class="fas fa-play"></i> استماع لهذه الآية
+            </button>
+        </div>
+        <div id="rqPopStudyBox" class="rq-pop-study" style="display:none;"></div>
+        {% if user.is_authenticated %}
+        <div style="font-size:0.85rem;color:var(--rq-ink-muted);margin-bottom:0.55rem;">حدّد حالة حفظك لهذه الآية:</div>
+        <div class="rq-status-pills" id="rqPopStatusBtns">
+            <button type="button" class="rq-status-btn" data-status="not_started">غير محفوظة</button>
+            <button type="button" class="rq-status-btn" data-status="memorizing">قيد الحفظ</button>
+            <button type="button" class="rq-status-btn" data-status="memorized">محفوظة</button>
+            <button type="button" class="rq-status-btn" data-status="needs_revision">تحتاج مراجعة</button>
+        </div>
+        {% else %}
+        <div style="text-align:center;margin-top:0.75rem;">
+            <a href="{% url 'login' %}?next={{ request.path }}" class="rq-btn rq-btn-primary rq-btn-sm">سجّل دخولك لحفظ حالة الآية</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
