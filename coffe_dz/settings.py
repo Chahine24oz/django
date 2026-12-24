@@ -35,11 +35,15 @@ _env_hosts = os.environ.get('DJANGO_ALLOWED_HOSTS', '').strip()
 if _env_hosts:
     ALLOWED_HOSTS = [h.strip() for h in _env_hosts.split(',') if h.strip()]
 else:
-    ALLOWED_HOSTS = ['*'] if DEBUG else ['localhost', '127.0.0.1', '.onrender.com', '.koyeb.app']
+    ALLOWED_HOSTS = ['*'] if DEBUG else ['localhost', '127.0.0.1', '.onrender.com', '.koyeb.app', '.vercel.app']
 
 _render_host = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '').strip()
 if _render_host and _render_host not in ALLOWED_HOSTS and '*' not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(_render_host)
+
+_vercel_host = os.environ.get('VERCEL_URL', '').strip()
+if _vercel_host and _vercel_host not in ALLOWED_HOSTS and '*' not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_vercel_host)
 
 _env_csrf = os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').strip()
 if _env_csrf:
@@ -48,10 +52,13 @@ else:
     CSRF_TRUSTED_ORIGINS = [
         'https://*.onrender.com',
         'https://*.koyeb.app',
+        'https://*.vercel.app',
         'https://*.trycloudflare.com',
     ]
     if _render_host:
         CSRF_TRUSTED_ORIGINS.append(f'https://{_render_host}')
+    if _vercel_host:
+        CSRF_TRUSTED_ORIGINS.append(f'https://{_vercel_host}')
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 X_FRAME_OPTIONS = 'SAMEORIGIN'
@@ -247,7 +254,13 @@ if importlib.util.find_spec('whitenoise'):
     }
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+_env_media_root = os.environ.get('DJANGO_MEDIA_ROOT', '').strip()
+if _env_media_root:
+    MEDIA_ROOT = Path(_env_media_root)
+elif os.environ.get('VERCEL') or os.environ.get('VERCEL_ENV'):
+    MEDIA_ROOT = Path('/tmp/media')
+else:
+    MEDIA_ROOT = BASE_DIR / 'media'
 
 LOGIN_REDIRECT_URL = 'home'
 LOGIN_URL = 'login'
