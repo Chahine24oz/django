@@ -35,8 +35,15 @@
 }
 
 /* ---------- Shell & Dynamic Turn Spotlight ---------- */
+.ludo-shell *,
+.ludo-shell *::before,
+.ludo-shell *::after {
+    box-sizing: border-box;
+}
+
 .ludo-shell {
     min-height: calc(100vh - 68px);
+    max-width: 100vw;
     background:
         radial-gradient(circle at 50% 42%, var(--turn-glow), transparent 52%),
         radial-gradient(circle at 12% 16%, rgba(239, 59, 74, 0.13), transparent 34%),
@@ -361,24 +368,30 @@
 }
 
 .invite-row {
-    margin: 22px auto 0;
+    margin: 18px auto 0;
+    width: 100%;
     max-width: 560px;
     background: rgba(0, 0, 0, 0.28);
     border: 1px solid var(--ludo-border);
     border-radius: 14px;
-    padding: 8px 8px 8px 14px;
+    padding: 8px 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
     color: var(--ludo-muted);
     font-size: 0.82rem;
+    min-width: 0;
 }
 
 .invite-row span {
+    flex: 1 1 0;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    direction: ltr;
+    text-align: left;
 }
 
 /* ---------- Main Game Arena Layout ---------- */
@@ -1693,25 +1706,30 @@
 
 @media (max-width: 840px) {
     .game-arena {
-        grid-template-columns: 1fr;
-        padding: 12px;
+        grid-template-columns: minmax(0, 1fr);
+        padding: 10px 8px 20px;
+        gap: 12px;
     }
-    .board-column { order: 1; }
-    .players-panel { order: 2; }
-    .social-panel { order: 3; height: 420px; }
+    .board-column { order: 1; min-width: 0; width: 100%; }
+    .players-panel { order: 2; min-width: 0; width: 100%; }
+    .social-panel { order: 3; min-width: 0; width: 100%; height: 390px; }
     .player-list {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .board-outer-frame {
-        width: min(94vw, 560px);
-        padding: 10px;
-        border-radius: 22px;
+        width: min(96vw, 560px);
+        max-width: 100%;
+        padding: 8px;
+        border-radius: 18px;
     }
     .dice-dock {
-        width: min(94vw, 560px);
+        width: min(96vw, 560px);
+        max-width: 100%;
         flex-wrap: wrap;
         justify-content: center;
+        padding: 10px 12px;
+        gap: 10px;
     }
     .action-hint {
         text-align: center;
@@ -1719,10 +1737,92 @@
     }
 }
 
-@media (max-width: 520px) {
-    .player-list { grid-template-columns: 1fr; }
-    .ludo-topbar { padding: 0 12px; }
+@media (max-width: 600px) {
+    .ludo-topbar {
+        height: auto;
+        min-height: 54px;
+        padding: 8px 10px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .topbar-left {
+        min-width: 0;
+        flex: 1 1 auto;
+        gap: 8px;
+    }
+    .topbar-right {
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+    .icon-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        font-size: 0.85rem;
+    }
+    .room-heading { min-width: 0; flex: 1 1 auto; }
+    .room-heading-meta { min-width: 0; }
+    .room-heading-meta strong {
+        font-size: 0.9rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 44vw;
+    }
     .mode-pill { display: none; }
+
+    /* Mobile Waiting Room & Invite */
+    .waiting-shell {
+        padding: 12px 8px 24px;
+        align-items: start;
+    }
+    .waiting-card {
+        width: 100%;
+        padding: 18px 14px;
+        border-radius: 20px;
+    }
+    .waiting-card h1 { font-size: 1.45rem; }
+    .waiting-sub { font-size: 0.85rem; margin-bottom: 14px; }
+    .waiting-players {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin: 14px 0;
+    }
+    .waiting-player { padding: 12px 8px; border-radius: 16px; }
+    .waiting-avatar { width: 48px; height: 48px; font-size: 1.2rem; }
+    .waiting-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+    .waiting-actions form,
+    .waiting-actions .ludo-btn {
+        width: 100%;
+    }
+    .bot-fill-bar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px;
+        gap: 8px;
+    }
+    .bot-fill-bar select,
+    .bot-fill-bar .ludo-btn {
+        width: 100%;
+    }
+    .invite-row {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px;
+        gap: 8px;
+    }
+    .invite-row span {
+        text-align: center;
+        font-size: 0.78rem;
+    }
+    .invite-row .ludo-btn {
+        width: 100%;
+    }
+    .player-list { grid-template-columns: 1fr; }
 }
 
 
@@ -2145,8 +2245,10 @@
 
 @media (max-width: 840px) {
     .board-scene {
-        width: min(94vw, 560px);
-        --board-tilt: 16deg;
+        width: min(96vw, 560px);
+        max-width: 100%;
+        --board-tilt: 12deg;
+        padding: 14px 0 18px;
     }
     .board-scene.flat {
         --board-tilt: 0deg;
