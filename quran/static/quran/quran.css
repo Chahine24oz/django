@@ -972,13 +972,37 @@ html[data-theme="dark"] .rq-verse-stage {
 }
 
 @media (max-width: 640px) {
-    .rq-hero-card { flex-direction: column; text-align: center; }
-    .rq-hero-actions { justify-content: center; }
-    .rq-mushaf-page { padding: 1.3rem 1.05rem; box-shadow: 0 0 0 4px var(--rq-ivory), 0 0 0 6px rgba(180, 134, 42, 0.4); }
-    .rq-mushaf-body { font-size: var(--mushaf-font-size, 1.55rem); line-height: 2.25; }
-    .rq-verse-stage { font-size: 1.55rem; padding: 1rem 0.85rem; }
-    .rq-days-strip { grid-template-columns: repeat(7, 1fr); }
-    .rq-container { padding: 1rem 0.85rem; }
+    .rq-shell, .rq-shell * { box-sizing: border-box; }
+    .rq-shell { overflow-x: clip; max-width: 100vw; }
+    .rq-topbar-inner { padding: 0.85rem 0.75rem 0; }
+    .rq-brand-row { gap: 0.65rem; margin-bottom: 0.65rem; }
+    .rq-emblem { width: 38px; height: 38px; font-size: 1.05rem; border-radius: 11px; }
+    .rq-brand-title h1 { font-size: 1.2rem; }
+    .rq-brand-title p { font-size: 0.78rem; }
+    .rq-narration-pill { font-size: 0.74rem; padding: 0.28rem 0.65rem; }
+    .rq-subnav { gap: 0.25rem; padding-bottom: 0.25rem; }
+    .rq-subnav a { padding: 0.55rem 0.75rem; font-size: 0.82rem; border-radius: 10px; }
+    .rq-container { padding: 0.85rem 0.65rem 1.4rem; }
+    .rq-card { padding: 0.95rem 0.85rem; border-radius: 16px; }
+    .rq-hero-card { flex-direction: column; text-align: center; padding: 1.1rem 0.9rem; gap: 0.9rem; }
+    .rq-hero-actions { justify-content: center; width: 100%; }
+    .rq-hero-actions > * { flex: 1 1 auto; justify-content: center; }
+    .rq-stats-grid,
+    .rq-surah-grid,
+    .rq-cards-grid,
+    .rq-tools-grid { grid-template-columns: 1fr !important; }
+    .rq-mushaf-toolbar { flex-direction: column; align-items: stretch; gap: 0.6rem; }
+    .rq-mushaf-toolbar > * { width: 100%; justify-content: center; }
+    .rq-mushaf-page {
+        padding: 1.1rem 0.8rem;
+        border-radius: 16px;
+        box-shadow: 0 0 0 3px var(--rq-ivory), 0 0 0 5px rgba(180, 134, 42, 0.4);
+    }
+    .rq-mushaf-body { font-size: var(--mushaf-font-size, 1.45rem); line-height: 2.15; }
+    .rq-verse-stage { font-size: 1.4rem; padding: 0.9rem 0.75rem; }
+    .rq-days-strip { grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .rq-audio-player { padding: 0.75rem; border-radius: 14px; }
+    .rq-source-footer { padding: 0.85rem 0.75rem; font-size: 0.75rem; flex-direction: column; text-align: center; }
 }
 
 /* ==========================================================================

@@ -91,11 +91,14 @@ class Command(BaseCommand):
                 for row in s_rows:
                     pg_str = str(row['page']).strip()
                     pg_num = int(pg_str.split('-')[0].split('–')[0].strip())
+                    gid = int(row['id'])
+                    aya_no = int(row['aya_no'])
+                    Verse.objects.filter(global_id=gid).exclude(surah=surah, number=aya_no).delete()
                     Verse.objects.update_or_create(
                         surah=surah,
-                        number=int(row['aya_no']),
+                        number=aya_no,
                         defaults={
-                            'global_id': int(row['id']),
+                            'global_id': gid,
                             'text_uthmani': row['aya_text'],  # Verbatim! Zero modification!
                             'page': pg_str,
                             'page_num': pg_num,

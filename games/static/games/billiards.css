@@ -793,26 +793,50 @@
 
 @media (max-width: 560px) {
     .pool-arena {
-        padding: 8px 8px 16px;
+        padding: 4px 4px 12px;
+        gap: 6px;
     }
+    .pool-topbar {
+        padding: 6px 8px;
+        gap: 6px;
+        border-radius: 14px;
+    }
+    .pool-eyebrow { display: none; }
+    .pool-logo-ball { width: 32px; height: 32px; }
+    .pool-brand h1 { font-size: 0.96rem; }
+    .pool-toolbar { gap: 4px; width: 100%; justify-content: space-between; }
+    .pool-seg { padding: 5px 8px; font-size: 0.72rem; }
+    .pool-scoreboard { gap: 6px; }
     .pool-player-card {
-        padding: 7px 9px;
-        gap: 7px;
+        padding: 6px 8px;
+        gap: 6px;
+        border-radius: 12px;
     }
     .p-avatar {
-        width: 32px;
-        height: 32px;
-        font-size: 0.78rem;
+        width: 28px;
+        height: 28px;
+        font-size: 0.74rem;
     }
     .hud-ball {
-        width: 16px;
-        height: 16px;
+        width: 14px;
+        height: 14px;
     }
     .hud-ball::after {
-        width: 9px;
-        height: 9px;
-        font-size: 0.48rem;
+        width: 8px;
+        height: 8px;
+        font-size: 0.45rem;
     }
+    .pool-canvas-shell {
+        width: 100%;
+        border-radius: 14px;
+    }
+    .pool-controls-dock {
+        padding: 8px 10px;
+        gap: 8px;
+        border-radius: 14px;
+    }
+    .spin-ball-pad { width: 48px; height: 48px; }
+    .power-track { height: 36px; }
     .hint-keys {
         display: none;
     }

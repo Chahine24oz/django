@@ -1972,10 +1972,24 @@
         }
 
         if (state.phase !== 'aim') return;
+        const cue = getCueBall();
+        if (!cue) return;
         canvas.setPointerCapture(e.pointerId);
+
+        if (e.pointerType === 'touch') {
+            // Touch-first aiming: touching or dragging anywhere on the table aims the cue stick cleanly!
+            // Then pull the Power Slider below to shoot without losing aim.
+            state.isTouchAiming = true;
+            state.isDraggingCanvas = false;
+            const targetAngle = Math.atan2(pt.y - cue.y, pt.x - cue.x);
+            state.aimAngle = targetAngle;
+            lastPointerAngle = targetAngle;
+            return;
+        }
+
+        state.isTouchAiming = false;
         state.isDraggingCanvas = true;
         state.dragStart = pt;
-        const cue = getCueBall();
         lastPointerAngle = Math.atan2(pt.y - cue.y, pt.x - cue.x);
     });
 
@@ -1995,6 +2009,18 @@
         }
 
         if (state.phase !== 'aim') return;
+
+        if (e.pointerType === 'touch' && state.isTouchAiming) {
+            const targetAngle = Math.atan2(pt.y - cue.y, pt.x - cue.x);
+            if (state.fineAim && lastPointerAngle !== null) {
+                let delta = ((targetAngle - lastPointerAngle + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+                state.aimAngle += delta * 0.28;
+            } else {
+                state.aimAngle = targetAngle;
+            }
+            lastPointerAngle = targetAngle;
+            return;
+        }
 
         if (state.isDraggingCanvas && state.dragStart) {
             // Pull back along opposite of aimAngle to charge shot power!
@@ -2017,6 +2043,7 @@
     });
 
     const releaseCanvasDrag = () => {
+        state.isTouchAiming = false;
         if (!state.isDraggingCanvas) return;
         state.isDraggingCanvas = false;
         state.dragStart = null;
