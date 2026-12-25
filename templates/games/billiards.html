@@ -5,7 +5,7 @@
 {% block main_class %}full-bleed-main{% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="{% static 'games/billiards.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'games/billiards.css' %}?v=3">
 
 <div class="pool-arena" id="poolArena" data-lang="{{ current_lang|default:'ar' }}" data-felt="emerald">
     <!-- Top Luxury Club Bar -->
@@ -178,5 +178,5 @@ window.TABLE_ROOM_CONFIG = {
 {% endif %}
 <script>window.GAME_INTRO_TYPE = 'billiards';</script>
 <script src="{% static 'games/game_intro_video.js' %}?v=1"></script>
-<script src="{% static 'games/billiards.js' %}?v=2"></script>
+<script src="{% static 'games/billiards.js' %}?v=3"></script>
 {% endblock %}

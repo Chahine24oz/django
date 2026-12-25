@@ -1785,6 +1785,7 @@
 (function () {
     const ACTIVE_USER = '{{ other_user.username|default:"" }}';
     const ACTIVE_ROOM_ID = '{{ active_room.id|default:"" }}';
+    const CURRENT_USER_ID = {{ request.user.id|default:0 }};
     const LANG = '{{ current_lang|default:"en" }}'.slice(0, 2);
 
     function getCookie(name) {
@@ -2146,8 +2147,11 @@
         if (!feed || feed.querySelector(`.msg-row[data-msg-id="${m.id}"]`)) return;
         document.getElementById('threadEmpty')?.remove();
 
+        const isMine = (m.sender_id !== undefined && m.sender_id !== null)
+            ? (Number(m.sender_id) === CURRENT_USER_ID)
+            : Boolean(m.is_mine);
         const row = document.createElement('div');
-        row.className = `msg-row ${m.is_mine ? 'mine' : 'theirs'}`;
+        row.className = `msg-row ${isMine ? 'mine' : 'theirs'}`;
         row.dataset.msgId = m.id;
         row.innerHTML = `
             <div class="msg-bubble">
@@ -2155,7 +2159,7 @@
                 ${m.content ? `<p class="msg-text">${linkifyText(m.content)}</p>` : ''}
                 <div class="msg-meta">
                     <span>${esc(m.time_str || '')}</span>
-                    ${m.is_mine ? `<span class="msg-receipt ${m.is_read ? 'read' : ''}" data-receipt-id="${m.id}"><i class="fas ${m.is_read ? 'fa-check-double' : 'fa-check'}"></i></span>` : ''}
+                    ${isMine ? `<span class="msg-receipt ${m.is_read ? 'read' : ''}" data-receipt-id="${m.id}"><i class="fas ${m.is_read ? 'fa-check-double' : 'fa-check'}"></i></span>` : ''}
                 </div>
             </div>
         `;

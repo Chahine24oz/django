@@ -48,6 +48,17 @@ def _media_prefix() -> str:
     return '/' + str(settings.MEDIA_URL).lstrip('/') + 'quran_audio/'
 
 
+def _static_prefix() -> str:
+    return '/' + str(settings.STATIC_URL).lstrip('/') + 'quran/audio/'
+
+
+def _audio_sources() -> List[tuple]:
+    return [
+        (_audio_root(), _media_prefix()),
+        (Path(settings.BASE_DIR) / 'quran' / 'static' / 'quran' / 'audio', _static_prefix()),
+    ]
+
+
 def _display_name(slug: str) -> str:
     key = slug.strip().lower()
     if key in RECITER_NAMES_AR:
@@ -57,33 +68,37 @@ def _display_name(slug: str) -> str:
 
 def get_surah_audio_catalog(surah_number: int) -> Dict:
     """Return available local reciters & MP3 URLs for a specific Surah."""
-    root = _audio_root()
-    if not root.exists() or not root.is_dir():
-        return {'surah_number': surah_number, 'has_audio': False, 'reciters': []}
-
-    prefix = _media_prefix()
     surah_code = f'{int(surah_number):03d}'
-    reciters: List[Dict] = []
+    by_slug: Dict[str, Dict] = {}
 
-    for rec_dir in sorted(root.iterdir(), key=lambda p: p.name.lower()):
-        if not rec_dir.is_dir():
+    for root, prefix in _audio_sources():
+        if not root.exists() or not root.is_dir():
             continue
-        slug = rec_dir.name
-        full_url = None
-        verses_map: Dict[str, str] = {}
 
-        for f in rec_dir.iterdir():
-            if not f.is_file() or f.suffix.lower() != '.mp3':
+        for rec_dir in sorted(root.iterdir(), key=lambda p: p.name.lower()):
+            if not rec_dir.is_dir():
                 continue
-            m_surah = SURAH_FILE_RE.match(f.name)
-            if m_surah and m_surah.group(1) == surah_code:
-                full_url = f'{prefix}{slug}/{f.name}'
-                continue
-            m_verse = VERSE_FILE_RE.match(f.name)
-            if m_verse and m_verse.group(1) == surah_code:
-                v_num = int(m_verse.group(2))
-                verses_map[str(v_num)] = f'{prefix}{slug}/{f.name}'
+            slug = rec_dir.name
+            entry = by_slug.setdefault(slug, {'full_url': None, 'verses': {}})
 
+            for f in rec_dir.iterdir():
+                if not f.is_file() or f.suffix.lower() != '.mp3':
+                    continue
+                m_surah = SURAH_FILE_RE.match(f.name)
+                if m_surah and m_surah.group(1) == surah_code:
+                    if not entry['full_url']:
+                        entry['full_url'] = f'{prefix}{slug}/{f.name}'
+                    continue
+                m_verse = VERSE_FILE_RE.match(f.name)
+                if m_verse and m_verse.group(1) == surah_code:
+                    v_key = str(int(m_verse.group(2)))
+                    entry['verses'].setdefault(v_key, f'{prefix}{slug}/{f.name}')
+
+    reciters: List[Dict] = []
+    for slug in sorted(by_slug.keys(), key=str.lower):
+        entry = by_slug[slug]
+        full_url = entry['full_url']
+        verses_map = entry['verses']
         if full_url or verses_map:
             reciters.append({
                 'slug': slug,
@@ -103,22 +118,22 @@ def get_surah_audio_catalog(surah_number: int) -> Dict:
 
 def get_surahs_with_audio() -> Set[int]:
     """Return set of Surah numbers (78..114) that have at least one MP3 file."""
-    root = _audio_root()
     found: Set[int] = set()
-    if not root.exists() or not root.is_dir():
-        return found
-
-    for rec_dir in root.iterdir():
-        if not rec_dir.is_dir():
+    for root, _ in _audio_sources():
+        if not root.exists() or not root.is_dir():
             continue
-        for f in rec_dir.iterdir():
-            if not f.is_file() or f.suffix.lower() != '.mp3':
+
+        for rec_dir in root.iterdir():
+            if not rec_dir.is_dir():
                 continue
-            m1 = SURAH_FILE_RE.match(f.name)
-            if m1:
-                found.add(int(m1.group(1)))
-                continue
-            m2 = VERSE_FILE_RE.match(f.name)
-            if m2:
-                found.add(int(m2.group(1)))
+            for f in rec_dir.iterdir():
+                if not f.is_file() or f.suffix.lower() != '.mp3':
+                    continue
+                m1 = SURAH_FILE_RE.match(f.name)
+                if m1:
+                    found.add(int(m1.group(1)))
+                    continue
+                m2 = VERSE_FILE_RE.match(f.name)
+                if m2:
+                    found.add(int(m2.group(1)))
     return found

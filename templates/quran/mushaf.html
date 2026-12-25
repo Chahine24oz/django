@@ -47,6 +47,12 @@
 </div>
 
 {% include 'quran/_audio_player.html' %}
+{% if not has_audio %}
+<div class="rq-card" style="margin:0 auto 1rem;max-width:820px;padding:0.75rem 1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.6rem;">
+    <span style="font-size:0.9rem;font-weight:700;"><i class="fas fa-headphones-alt"></i> التلاوة الصوتية الموثّقة متوفرة حالياً في سورة الناس</span>
+    <a href="{% url 'quran:mushaf_surah' 114 %}" class="rq-btn rq-btn-gold rq-btn-sm">استمع لسورة الناس 🎧</a>
+</div>
+{% endif %}
 
 {% if surah_info %}
 <details class="rq-mushaf-info-details">

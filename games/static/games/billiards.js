@@ -1498,8 +1498,25 @@
     // =========================================================================
     // Luxury 2D Canvas Renderer (60fps Retina-Crisp)
     // =========================================================================
+    let isPortraitTable = false;
+    function syncCanvasOrientation() {
+        const shouldPortrait = window.innerWidth <= 640 && window.innerHeight > window.innerWidth;
+        if (shouldPortrait !== isPortraitTable) {
+            isPortraitTable = shouldPortrait;
+            canvas.width = isPortraitTable ? H : W;
+            canvas.height = isPortraitTable ? W : H;
+            document.getElementById('canvasShell')?.classList.toggle('portrait-table', isPortraitTable);
+        }
+    }
+    window.addEventListener('resize', syncCanvasOrientation);
+    syncCanvasOrientation();
+
     function render() {
         ctx.save();
+        if (isPortraitTable) {
+            ctx.translate(H, 0);
+            ctx.rotate(Math.PI / 2);
+        }
 
         // Micro screen shake on hard break / impacts
         if (state.screenShake > 0.2) {
@@ -1943,6 +1960,11 @@
     // =========================================================================
     function canvasCoords(e) {
         const rect = canvas.getBoundingClientRect();
+        if (isPortraitTable) {
+            const px = ((e.clientX - rect.left) / rect.width) * H;
+            const py = ((e.clientY - rect.top) / rect.height) * W;
+            return { x: py, y: H - px };
+        }
         return {
             x: ((e.clientX - rect.left) / rect.width) * W,
             y: ((e.clientY - rect.top) / rect.height) * H,
